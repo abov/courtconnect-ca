@@ -130,7 +130,6 @@ NAV = """<nav class="site-nav" aria-label="RacketConnect pages">
       <a href="dashboard/">Data quality</a>
       <a href="hub.html" aria-current="page">Hub</a>
       <a href="run-history.html">Run history</a>
-      <a href="./?ask">Ask</a>
       <a href="https://github.com/abov/courtconnect-ca">Source</a>
     </nav>"""
 
