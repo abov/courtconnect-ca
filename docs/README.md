@@ -8,8 +8,7 @@ One free map of every racket sport, from park courts to private clubs. Pick the 
 
 For players. Nothing to install, no sign-in.
 
-- [Open the live map](https://abov.github.io/courtconnect-ca/): find a court, an event to watch or a group to play with.
-- [Ask a question](https://abov.github.io/courtconnect-ca/?ask): the map's Ask box answers plain-English questions about places and the data (counts, rankings, how sure the names are).
+- [Open the live map](https://abov.github.io/courtconnect-ca/): find a court, an event to watch or a group to play with. Its Ask box answers plain-English questions about places and the data (counts, rankings, how sure the names are).
 - Something wrong or missing? Use "Fix or add your listing" in the map's About card, or see [how to contribute](../CONTRIBUTING.md).
 
 ## 2. See how it's built
@@ -19,7 +18,7 @@ For reviewers and hiring managers: the whole story in about five minutes.
 1. [How it's built](https://abov.github.io/courtconnect-ca/how-its-built.html): the pipeline, its checks and live numbers.
 2. [Architecture](architecture.md): the layers and how data flows, in one diagram.
 3. [Data quality dashboard](https://abov.github.io/courtconnect-ca/dashboard/): freshness, coverage and service levels, live.
-5. [Decision records](decisions): one short record per design decision.
+4. [Decision records](decisions): one short record per design decision.
 
 ## 3. Run it
 
