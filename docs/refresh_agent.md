@@ -6,7 +6,7 @@ The prompt for the data-refresh cloud routine (Part 5, "RacketConnect data refre
 
 | Setting | Value |
 |---|---|
-| `EXTRACT_AUTHORIZED` | `no` (set to `yes` only with the owner's OK; step 3 then runs the documented extract when the raw data is 20+ days old) |
+| `EXTRACT_AUTHORIZED` | `no` until the extract wrapper from `docs/self_service_plan.md` (2026-11-28 update) exists; then `yes` as a standing budget: step 3 runs the documented extract when the raw data is 20+ days old and the weekly/monthly cap is not spent, with no per-cycle OK |
 | Weekly / monthly spend cap | $5 / $10 (owner 2026-10-23; stricter than ADR 0019's $20 a month, which stays the project-wide ceiling) |
 | Agent PR cap | 10 PRs in 7 days |
 

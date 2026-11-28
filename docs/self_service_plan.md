@@ -7,7 +7,7 @@ Goal (ADR 0015, long-term): the project runs itself with as little human review 
 |---|---|---|
 | **M** mechanical | Same command, pass/fail result, no judgment | run and open a PR; auto-merge once ADR 0019 lets this class |
 | **E** evidence | Needs a page read; the answer is a fact with a quote or a date | propose with quote + URL; auto-merge only after the class earns it (ADR 0019 track record) |
-| **J** judgment | A choice about scope, risk, money or what the project says | draft only; the owner decides |
+| **J** judgment | A choice about scope, risk, money or what the project says | decide by the pre-set default in "Update 2026-11-28" (never wait for a person); the owner may overrule later |
 
 ## Runbook steps
 | # | Step | Class | What a machine does | What blocks full automation |
@@ -66,9 +66,9 @@ The table above is the 2026-10-18 classification. Since then the chain went live
 |---|---|---|---|
 | Noticing a stuck or red PR, a failing SLA, a stopped chain | read GitHub and the scorecard by hand | `make exception-queue` | built (this PR) |
 | Owner calls buried in leads and PR bodies ("owner call before pinning") | found by chance | the queue lists open leads that name an owner call and any "needs owner decision" section in open or recently merged PR bodies | built (this PR) |
-| Authorizing an extract (cost and time control) | owner says yes each cycle | a time and spend budget instead of a yes; the cloud sandbox cannot reach Overpass, so OSM extracts stay on the owner's machine | proposed, needs owner |
-| Refreshing `abov/courtconnect-data` after a local extract | manual gzip, split, push; skipping it broke the cloud build on 2026-11-15 | one script, `ingestion/push_data_bundle.py` (`make push-data`, dry run by default, `--push` to push, refuses files that shrank >10%); the queue warns when the data repo is behind `data/raw` | script done 2026-11-18; the owner runs it after each extract |
-| `approved` label on issues, form-report review | person | stays human until the page reader's quote check exists (ADR 0019 section 6) | unchanged |
+| Authorizing an extract (cost and time control) | owner says yes each cycle | a time and spend budget instead of a yes; the cloud sandbox cannot reach Overpass, so OSM extracts stay on the owner's machine | proposed; superseded by the standing budget in "Update 2026-11-28" |
+| Refreshing `abov/courtconnect-data` after a local extract | manual gzip, split, push; skipping it broke the cloud build on 2026-11-15 | one script, `ingestion/push_data_bundle.py` (`make push-data`, dry run by default, `--push` to push, refuses files that shrank >10%); the queue warns when the data repo is behind `data/raw` | script done 2026-11-18; the extract wrapper now runs it (see 2026-11-28 update) |
+| `approved` label on issues, form-report review | person | replaced by the automated screen in "Update 2026-11-28" | planned |
 | Weekly audit digest, "no chain PR in 20 days" alert | the watchdog covers only "Tournaments" PRs | `weekly-audit.yml` (Mondays): digest issue plus a failing run when no chain PR in 20 days; the queue shows the same signal on demand | built 2026-11-22 (rule-based; no second-model re-check yet) |
 | A routine's model, cron, enabled flag | claude.ai/code/routines only | cannot be edited from the repo | owner |
 
@@ -98,7 +98,7 @@ All must pass; a failure is an exception, never a bypass.
 Always an exception, whatever is green: anything on the ADR 0019 R3 list (closing a venue on one source, raising a confirmation level, home-like pins, new sources, edits to ADRs, workflows, models, tests, macros or `ingestion/`).
 
 ## Owner decisions list
-Reserved to the owner by CLAUDE.md and the ADRs. A session records one as a line under "Needs owner decision" in its PR body, or as a `venue_leads.csv` row whose next step says "owner call"; the queue then surfaces it. Nobody works around these.
+Rulings reserved to the owner by CLAUDE.md and the ADRs. Since 2026-11-28 nothing waits on them: the work applies the safe default (next section), records the call as a line under "Needs owner decision" in its PR body or a `venue_leads.csv` row ("owner call"), and carries on; the queue surfaces it for a later overrule. Nobody works around the rulings themselves.
 - Resorts and hotels with courts, in every state (ADR 0028): case by case, access stated.
 - Military bases and other restricted access (Fort Bliss, Davis-Monthan, JBPHH): pin or not.
 - New regions and countries (the 2026-11-13 ruling keeps OK, CO and Montana off).
@@ -121,3 +121,25 @@ Reserved to the owner by CLAUDE.md and the ADRs. A session records one as a line
 3. The Haiku 5.5 trial for Part 5 and the quarterly routine.
 4. Queue warning **done 2026-11-18** (`ci/exception_queue.py` compares the newest local extract CSV with the data repo's latest commit; skipped silently if `gh` or the repo is unreachable). Data-repo refresh scripted **2026-11-18** (`make push-data`; dry run by default).
 5. One branch prefix for refresh PRs (`claude/refresh-*` in the gate vs `claude/monthly-*` in the runbook).
+
+---
+
+# Update 2026-11-28: no step waits on a person
+
+Owner direction: nothing in the plans requires manual intervention. Rule: a step never blocks on a person. It either runs behind an automated gate, or it takes the safe default below, logs the call in the PR body and the exception queue, and moves on. The owner can overrule afterwards; that is review, not a gate.
+
+| Was manual | Automated replacement | Default when no gate can decide |
+|---|---|---|
+| `approved` label on issues (`issue-to-pr.yml`) | triage agent drafts the row; page reader fetches the cited page and stores the quote (ADR 0017); the existing evidence checks (`check_seed_evidence`, `check_sport_names`) gate it. Issue text stays untrusted | no quote on a public page: no PR, post the question on the issue, leave it open |
+| Google Form report review (`approved` column) | `make sync-reports` imports every row; a screen drops spam, links that are not https, personal details (phones, emails) and rows with no date; 2+ distinct reports or a quote from an official page lets it become a `reported` pin | one anonymous report: `reported`, labelled so; never raised a level (ADR 0008) |
+| Creating the Google Form | one-time account step the repo cannot do; until it exists the GitHub route is the only one and nothing is blocked | skip Step 3; the plan stands without it |
+| Authorizing an extract | standing weekly time and spend budget (the $5/week and $10/month caps); extract wrapper runs `make push-data --push` itself afterwards | budget spent: skip the extract, keep last data, flag it in the queue |
+| Cloud sandbox cannot reach Overpass | OSM extract runs from a scheduled task on the owner's machine, not by hand | machine off: the next scheduled run catches up |
+| Routine model, cron, enabled flag (claude.ai/code/routines only) | not editable from the repo; leave as set. Gate failures revert the Haiku trial by rule, with no one to approve it | keep current setting |
+| Sheet-owned sports (J) | agent drafts the row and carries it through seeds; sheet edits stay with the owner | a new sport not in the sheet is a lead, not a sport |
+| Resorts, bases, restricted access | pin it, labelled with the access stated (CLAUDE.md "always pin found courts"); Hawaii resorts stay unpinned and listed as an owner call | restricted: pin with access flagged; Hawaii resort: skip and log |
+| Closing a venue on thin evidence; level raise on one source; home-like pins | no automatic change | leave the venue as it is, add a lead, log the call |
+| Mexico `mx-auto-unverified-overture` | automatic layer stays shown labelled inferred (ADR 0034) | no change |
+| New regions, ADRs, `CLAUDE.md`, workflows, merge-gate rules, partnerships, Google Places | stay out of scope for agents; not a to-do for anyone | agents never start them |
+
+Order: (1) screen and quote check for issues and form rows; (2) extract wrapper with budget and `push-data`; (3) retire the "proposed, needs owner" labels in the table above and in `docs/status.md` as each lands.
