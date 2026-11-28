@@ -1,6 +1,6 @@
 # Community reports: plan (2026-10-16)
 
-Status: steps 1-2 BUILT and merged (#149, #152); step 3 BUILT 2026-10-18: the form is live and the response sheet is set up (owner), the popup has the "Report without a GitHub account" link (`REPORT_FORM` in `app/index.html`) and `make sync-reports` (`ci/sync_reports.py`) imports approved rows. Owner step left: put the approved tab's published-CSV link in `.env` as `REPORTS_CSV_URL`.
+Status: steps 1-2 BUILT and merged (#149, #152); step 3 BUILT 2026-10-18: the form is live and the response sheet is set up (owner), the popup has the "Report without a GitHub account" link (`REPORT_FORM` in `app/index.html`) and `make sync-reports` (`ci/sync_reports.py`) imports approved rows. One-time setup left (an agent cannot do it, the credentials file is off limits): the approved tab's published-CSV link as `REPORTS_CSV_URL` there. Until it is set `make sync-reports` skips, and nothing else waits on it.
 
 ## Why
 The owner can't visit venues, and court-finder apps are off limits (Places2Play needs a sign-in; Pickleheads' terms forbid
@@ -50,7 +50,7 @@ its confirmations read "N confirmations waiting for review" (not "confirmed by")
   optional "name or handle to credit you" (shown in git history like GitHub handles today). **No email field** and no sign-in, so no
   personal data reaches the repo.
 - The popup gets a second link, "Report without a GitHub account", with a prefilled URL (Google Forms `entry.<id>=` parameters). GitHub stays for people who have it.
-- The owner reviews in the sheet: adds `approved` in a review column (a plausibility and spam check only, since the owner can't visit).
+- No manual review (2026-11-28): `make sync-reports` screens every row automatically (spam, non-https links, personal details, missing date; see `docs/self_service_plan.md`), so the `review` column is optional and the owner may still reject a row afterwards.
 - `make sync-reports` (new, read-only fetch of the sheet's CSV, like `make sync-sports`) runs the same row-writing code as
   `issue_to_pr.py` (refactor into a shared function) for approved rows not yet imported, then a normal PR. Run it at the twice-monthly
   sync, runbook step 2b, next to `make issues`.
@@ -64,7 +64,7 @@ its confirmations read "N confirmations waiting for review" (not "confirmed by")
    - `Venue name` (short answer, required) - `City` (short answer, required) - `Map ID` (short answer, optional; the popup fills it)
    - `What are you reporting?` (multiple choice, required): `A racket sport is played here` / `I visited, or the operator's page says so` /
      `Something is wrong or it closed`
-   - Hitting walls (added 2026-11-12, owner step: the repo side is done, the Google Form is not): add a fourth `What are you reporting?` option
+   - Hitting walls (added 2026-11-12, one-time form edit: the repo side is done, the Google Form is not; wall reports work through GitHub meanwhile): add a fourth `What are you reporting?` option
      `A hitting wall to add (backboard or handball wall)` and an optional multiple-choice question titled exactly
      `How many walls? (only for a hitting wall)` with options `One wall` / `Three walls` / `Four walls (a closed court)` / `Not sure`.
      `make sync-reports` puts the answer in the lead text as `[walls: one_wall]` so a reviewer can type the wall in `manual_walls.csv`;
@@ -89,5 +89,5 @@ ADR 0008 ("Update: community reports" section), `CONTRIBUTING.md` (the no-GitHub
 README roadmap line.
 
 ## Effort and order
-Step 1 then 2 (one session each, small). Step 3 needs the owner to create the Form (about 10 minutes, steps written when we get there) and one session.
+Step 1 then 2 (one session each, small). Step 3 needs the Form to exist (a one-time account step, about 10 minutes; if it does not exist, skip it, nothing else waits) and one session.
 Suggested order: 1 -> 2 -> 3, or 3 first if the beta round (replies due 10-28) shows that the GitHub login is what stops people.

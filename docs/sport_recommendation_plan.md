@@ -70,5 +70,5 @@ Ask in `docs/feedback.md`: "Would you like a nudge to try a similar sport?" and 
 
 ## Open questions for the owner
 - OK that "consistent" is local-only and approximate (clearing the browser resets it)?
-- Who writes the reasons for the first ~15 pairs: Claude drafts, owner approves?
+- Who writes the reasons for the first ~15 pairs: Claude drafts and ships them labelled `inferred` with a source; the owner may overrule later, nothing waits (2026-11-28)
 - Email variant: fold into ADR 0025 later, or leave out?
