@@ -81,3 +81,6 @@ Added as pins from the club's own or Playtomic page (Playtomic club pages carry 
 - **SLC Padel Club, Woods Cross:** pinned from its own site (4 indoor courts, pay and play $16-20 per person per hour, no membership needed). Booking system (PlayByPoint) not used. The OSM padel tag rejected earlier is probably the same place; the build merges by position.
 - **The Hive Padel Club (1915 S 4800 W, SLC):** still a lead. A PadelBrowser post says opening weekend was 2026-09-26, its club page still says 'Opening soon'; own site not re-read this pass.
 - **Courts coming:** no Utah padel project dated 2027 found (searched). Black Diamonds (South Jordan) stays a lead.
+
+## Utah (2026-11-28, pass 5)
+- **The Hive Padel Club (1915 S 4800 W, SLC):** own site re-read 2026-11-28. Still mixed: hours, 5 indoor courts, "Book Now" (OpenCourt schedule page loads empty) and listings dated Nov 2 and Nov 10 (past), against a FAQ on Founding packages "before you open". No dated opening; stays a lead, not pinned.
