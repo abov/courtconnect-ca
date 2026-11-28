@@ -38,7 +38,7 @@ Every doc, runbook, monitor and tool, grouped by purpose, with a search box. Doc
 
 ### Understand it
 - [Source repository](https://github.com/abov/courtconnect-ca) and [`../README.md`](../README.md): what it is, quick start, how to edit the data. Reports and PRs: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
-- [Decision records](decisions) (ADRs 0001-0041).
+- [Decision records](decisions) (ADRs 0001-0042).
 - [`architecture.md`](architecture.md) (with `architecture.svg`): layers and flow.
 - [`tools_and_strategies.md`](tools_and_strategies.md): tools, sources, governance, ML, CI. The tool dictionary (every tool, lifecycle, license) is a private [Google Sheet](https://docs.google.com/spreadsheets/d/1RWONK-tLDJh5lRNyAISlNMEY4UH9ZHWGSW2ytlo5k1c/edit?gid=0#gid=0) (owner); update its row and this file's in the same task whenever a tool, library, service or data source is added or removed.
 - [`data_guide.md`](data_guide.md): sources, seeds and how to edit them.
