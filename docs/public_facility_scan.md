@@ -242,3 +242,8 @@ Pinned (14, all `official`, read as text with the project User-Agent): Coquitlam
 - **Added (`manual_venues`):** Black Desert Resort pickleball, Ivins (21 courts; resort's own page says "Now Open"; guests and members only, so `access` members; non-guest day access not stated). The lead is removed. The resort sits in Ivins, not St. George.
 - **Black Diamonds Pickleball Center (South Jordan):** stays a lead; the club's domain is parked for sale, and no 2026 page confirms an opening or court count.
 - **Not done:** YMCA, Life Time South Jordan, 24 Hour / LA Fitness, Hill AFB, Utah Tech, SUU, Weber State, UVU, and the Northwest, Fairmont and Gene Fullmer centres. Left for a later pass.
+
+## Utah (2026-11-28, pass 6)
+- **Added (`manual_venues`, 2 rows):** Life Time South Jordan (pickleball, members; court count not stated; no tennis/squash/racquetball/padel listed on its pages); Gene Fullmer Recreation Center, West Jordan (3 indoor pickleball for open play, county page; fees not read; pin position inferred from the street grid).
+- **Searched, nothing pinned:** Northwest Recreation Center (its own page lists no pickleball, only the county pickleball list does); Fairmont (SLC city park, 6 outdoor pickleball, automatic layer); Little Valley Pickleball Complex, St. George (city: 33 free outdoor courts; check it is in the automatic layer); Hill AFB (Warrior Fitness Center racquetball per old listings; hill.af.mil refused automated reads, access ID-holders unconfirmed, so lead only).
+- **Not done:** YMCA, 24 Hour / LA Fitness, Utah Tech, SUU, Weber State, UVU, Westminster, SLCC, Provo/Lehi/Spanish Fork/Springville/Ogden/Logan city pages.

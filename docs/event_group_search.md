@@ -383,3 +383,7 @@ Searched: the club site (southbaytt.com) and its activity calendar, which is an 
 
 ## Utah (2026-11-28, pass 5)
 - **Watch events (none added):** Utah Summer Games 2027 (utahsummergames.org sport pages): tennis June 8-12, July 9-10, Aug 20-21; pickleball June 2-6; table tennis and racquetball June 11-12. No venue is stated on the pages or in the SUU news release (tentative calendar), so no pin location and nothing added. USTA Intermountain 2027 listings are leagues with registration not open. mypickleballconnect returned HTTP 429. Recheck when venues post.
+
+## Utah (2026-11-28, pass 6)
+- **Groups (none added):** Ogden Pickleball Meetup page returned "Group not found" on 2026-11-28; Pickleheads' Salt Lake County Pickleballers shows 0 members. No verified group link; recheck Meetup directly.
+- **Events:** no new dated 2027 arena or convention-centre racket event found.
