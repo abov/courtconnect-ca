@@ -380,3 +380,6 @@ Searched: the club site (southbaytt.com) and its activity calendar, which is an 
 ## Utah (2026-11-28, pass 4)
 - **Watch events:** searched Utah pickleball for 2027 dates (PPA Red Rock Open, Southern Utah Shootout, Springville Art City Days): no dated 2027 event with an organizer page found; still logged empty. Recheck in January when 2027 calendars post.
 - **Arenas and convention centers:** not searched this pass.
+
+## Utah (2026-11-28, pass 5)
+- **Watch events (none added):** Utah Summer Games 2027 (utahsummergames.org sport pages): tennis June 8-12, July 9-10, Aug 20-21; pickleball June 2-6; table tennis and racquetball June 11-12. No venue is stated on the pages or in the SUU news release (tentative calendar), so no pin location and nothing added. USTA Intermountain 2027 listings are leagues with registration not open. mypickleballconnect returned HTTP 429. Recheck when venues post.

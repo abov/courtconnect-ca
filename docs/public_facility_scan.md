@@ -237,3 +237,8 @@ Pinned (14, all `official`, read as text with the project User-Agent): Coquitlam
 - **Added (`manual_venues`, 5 rows):** SLC Padel Club, Woods Cross (4 indoor padel, pay and play $16-20 per person per hour, public; own site read, was a lead); Sports Mall, Murray (racquetball and handball, private club, count not on page); BYU Richards Building (13 racquetball), University of Utah Student Life Center (2) and Utah State campus rec (6), all campus members. Link-out for SLC Padel Club in `venue_actions.csv`.
 - **Walls (1 `manual_walls`, `other`):** Liberty Park 'Wall Ball or Handball Courts', south side of the tennis center, from the city's own park page; wall count and type unknown, so not counted as one-wall. The old lead is closed.
 - **Not done:** Utah State and BYU squash/handball not found; Life Time South Jordan, Orem Family Fitness, YMCA, military and resorts not read; SLC Table Tennis address conflicts across sources, already in the automatic layer.
+
+## Utah (2026-11-28, pass 5)
+- **Added (`manual_venues`):** Black Desert Resort pickleball, Ivins (21 courts; resort's own page says "Now Open"; guests and members only, so `access` members; non-guest day access not stated). The lead is removed. The resort sits in Ivins, not St. George.
+- **Black Diamonds Pickleball Center (South Jordan):** stays a lead; the club's domain is parked for sale, and no 2026 page confirms an opening or court count.
+- **Not done:** YMCA, Life Time South Jordan, 24 Hour / LA Fitness, Hill AFB, Utah Tech, SUU, Weber State, UVU, and the Northwest, Fairmont and Gene Fullmer centres. Left for a later pass.
