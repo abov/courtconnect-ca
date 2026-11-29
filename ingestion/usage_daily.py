@@ -53,7 +53,7 @@ def main() -> None:
             merged = {r["day"]: [int(r["page_views"]), int(r["events"])] for r in csv.DictReader(f)}
     merged.update(fresh)
     with OUT.open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["day", "page_views", "events"])
         w.writerows([d, *merged[d]] for d in sorted(merged))
     print(f"{len(merged)} days ({len(fresh)} refreshed) -> {OUT}")
@@ -66,7 +66,7 @@ def main() -> None:
     rows = old + [[d, n, x, str(c)] for (d, n, x), c in ev.items()]
     rows.sort(key=lambda r: (r[0], r[1], r[2]))
     with EVENTS_OUT.open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["day", "event", "detail", "count"])
         w.writerows(rows)
     print(f"{len(rows)} event rows -> {EVENTS_OUT}")
