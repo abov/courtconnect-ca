@@ -7,6 +7,7 @@ Moved out of `CLAUDE.md` on 2026-11-17 so every session does not load it (token 
 - `make app-data`   export `app/data/venues.json` for the map (commit it after any seed change; CI runs `ci/check_export_fresh.py`), then split it into `map.json` + `details.json` (`ingestion/split_app_data.py`, not committed; the Pages deploy makes them too); `make app` serves it at localhost:8765
 - `make hub`   regenerate `app/hub.html` (the project hub: three doors, then every doc and tool) from `docs/README.md`; run after editing it, CI (`ci/check_docs_hub.py`) fails when it is stale
 - `make extract` / `make load`   refresh raw data (extract takes ~15 min; don't run unless asked)
+- `make extract-osm AREA=texas` / `make extract-walls AREA=texas`   one state at a time; add `RESUME=1` to continue a dropped run from its per-tile checkpoint (`data/raw/*.progress.jsonl`). `make extract RESUME=1` resumes the whole loop.
 - `make push-data`   after extract + load: dry-run list of what differs from the private data repo `abov/courtconnect-data`; `ARGS=--push` commits and pushes it (`ingestion/push_data_bundle.py`; refuses files that shrank >10% unless `--force`)
 - `make check-links` / `make check-websites`   verify link-outs / flag dead venue sites
 - `make check-pages`   list verified pages that changed or vanished since the last look (conditional requests + text hash, no model); recheck only those

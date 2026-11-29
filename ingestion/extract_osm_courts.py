@@ -88,21 +88,12 @@ def main() -> None:
 
     tiles = overpass.area_tiles(args.area)
     ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    seen: dict[tuple, dict] = {}
     failed: list = []
     # Checkpoint: one JSON line per finished tile, so a dropped connection or killed run loses nothing (2026-11-26, Mexico run died at tile 123/192).
-    prog = Path(args.out + ".progress.jsonl")
-    done: set[int] = set()
-    if (args.resume or args.finalize) and prog.exists():
-        for line in prog.read_text(encoding="utf-8").splitlines():
-            rec = json.loads(line)
-            done.add(rec["tile"])
-            for row in rec["rows"]:
-                seen[(row["osm_type"], row["osm_id"])] = row
-        print(f"resumed {len(done)}/{len(tiles)} tiles, {len(seen):,} unique rows from {prog}")
-    elif not args.finalize:
-        prog.parent.mkdir(parents=True, exist_ok=True)
-        prog.write_text("", encoding="utf-8")
+    ck = overpass.Checkpoint(args.out, args.resume, args.finalize)
+    seen, done = ck.seen, ck.done
+    if done:
+        print(f"resumed {len(done)}/{len(tiles)} tiles, {len(seen):,} unique rows from {ck.path}")
     for i, bbox in enumerate(tiles, 1):
         if args.finalize:
             break
@@ -118,8 +109,7 @@ def main() -> None:
                 seen[(e["type"], e["id"])] = row
                 tile_rows.append(row)
         if len(failed) == nfail:   # only fully fetched tiles are checkpointed, so --resume retries failed ones
-            with prog.open("a", encoding="utf-8") as pf:
-                pf.write(json.dumps({"tile": i, "rows": tile_rows}) + "\n")
+            ck.add(i, tile_rows)
         print(f"tile {i}/{len(tiles)} {bbox}: {len(els):>6,} elements (running unique: {len(seen):,})", flush=True)
         time.sleep(2)  # be polite to the free public API
 

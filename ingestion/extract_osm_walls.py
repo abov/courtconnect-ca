@@ -78,19 +78,29 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--area", choices=[*overpass.BBOXES, "metros", *overpass.STATE_AREAS], default="la")
     ap.add_argument("--out", default=raw_path("osm_walls.csv"))
+    ap.add_argument("--resume", action="store_true", help="continue from <out>.progress.jsonl (tiles already fetched are skipped)")
     args = ap.parse_args()
 
     tiles = (METROS if args.area == "metros" else overpass.area_tiles(args.area))
     ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    seen: dict[tuple, dict] = {}
     failed: list = []
+    ck = overpass.Checkpoint(args.out + "." + args.area, args.resume)   # per-area file: --out is shared by every state
+    seen = ck.seen
+    if ck.done:
+        print(f"resumed {len(ck.done)}/{len(tiles)} tiles, {len(seen):,} unique rows from {ck.path}")
     for i, bbox in enumerate(tiles, 1):
+        if i in ck.done:
+            continue
+        nfail, tile_rows = len(failed), []
         els = overpass.fetch_adaptive(build_query, bbox, f"tile {i}/{len(tiles)}", failed)
         for e in els:
             row = to_row(e, ts)
             if overpass.keep(row["lat"], row["lon"], "california" if args.area == "metros" else args.area):
                 row["region"] = overpass.region_at(row["lat"], row["lon"])   # CA / NV from the border polygon (ADR 0014)
                 seen[(e["type"], e["id"])] = row
+                tile_rows.append(row)
+        if len(failed) == nfail:   # only fully fetched tiles are checkpointed, so --resume retries failed ones
+            ck.add(i, tile_rows)
         print(f"tile {i}/{len(tiles)} {bbox}: {len(els):>6,} elements (running unique: {len(seen):,})", flush=True)
         time.sleep(2)
 
