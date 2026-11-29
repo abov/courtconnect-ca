@@ -143,3 +143,51 @@ day,event,detail,count
 2026-11-02,venue-open,,1
 2026-11-03,sport,,1
 2026-11-03,sport-pick,Padel,1
+2026-11-05,mode,play,1
+2026-11-05,search-miss,zip-outside,1
+2026-11-06,empty-play,Downside Ball Game,1
+2026-11-06,mode,play,1
+2026-11-06,mode,trips,1
+2026-11-06,mode,watch,1
+2026-11-06,players-open,header,1
+2026-11-06,sport,,1
+2026-11-06,sport-pick,Australian Racquetball,1
+2026-11-06,sport-pick,Beach Tennis,1
+2026-11-06,sport-pick,Downside Ball Game,1
+2026-11-07,mode,play,1
+2026-11-07,sport,,1
+2026-11-07,sport-pick,Tenis criollo,1
+2026-11-09,demand-sport-where,1-wall Paddleball El Segundo,1
+2026-11-09,demand-when,mon-am,1
+2026-11-09,demand-where,El Segundo CA,1
+2026-11-09,sport,,1
+2026-11-09,sport-pick,1-wall Paddleball,1
+2026-11-09,venue-open,,1
+2026-11-12,demand-when,thu-pm,1
+2026-11-12,demand-where,Santa Fe NM,1
+2026-11-12,demand-where,Sunland Park NM,1
+2026-11-12,search-miss,no-match,1
+2026-11-12,suggest-pick,venue,1
+2026-11-12,venue-open,,1
+2026-11-17,demand-when,tue-am,1
+2026-11-17,demand-where,Los Angeles CA,1
+2026-11-17,linkout,,1
+2026-11-17,linkout-domain,github.com,1
+2026-11-17,sport,,1
+2026-11-17,sport-pick,Padel,1
+2026-11-17,sport-pick,Pickleball,1
+2026-11-17,sport-pick,Tennis,1
+2026-11-17,suggest-shown,Pickleball-Tennis,1
+2026-11-17,venue-open,,1
+2026-11-18,court-open,header,1
+2026-11-18,mode,play,1
+2026-11-18,mode,trips,1
+2026-11-18,mode,watch,1
+2026-11-18,players-open,header,1
+2026-11-21,demand-sport-where,Crossminton Carlsbad,1
+2026-11-21,demand-when,sat-eve,1
+2026-11-21,demand-where,Carlsbad CA,1
+2026-11-21,mode,play,1
+2026-11-21,sport,,1
+2026-11-21,sport-pick,Crossminton,1
+2026-11-21,venue-open,,1
