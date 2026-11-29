@@ -387,3 +387,6 @@ Searched: the club site (southbaytt.com) and its activity calendar, which is an 
 ## Utah (2026-11-28, pass 6)
 - **Groups (none added):** Ogden Pickleball Meetup page returned "Group not found" on 2026-11-28; Pickleheads' Salt Lake County Pickleballers shows 0 members. No verified group link; recheck Meetup directly.
 - **Events:** no new dated 2027 arena or convention-centre racket event found.
+
+## Utah (2026-11-28, pass 7)
+- **Player group:** Ogden Pickleball on Meetup (meetup.com/ogden-pickleball) still returns "Group not found" when opened directly; not added. No verified club or Meetup group link found for another Utah city; ci/parity_logged_empty.csv rows stay.
