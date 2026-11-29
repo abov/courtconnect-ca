@@ -186,3 +186,28 @@ def region_at(lat, lon):
         if s <= lat <= n and w <= lon <= e and in_region(lat, lon, code):
             return code
     return None
+
+
+class Checkpoint:
+    """Per-tile progress file (<out>.progress.jsonl) so a dropped connection or killed run loses at most one tile.
+
+    One JSON line per fully fetched tile. `resume` keeps and reuses the file, `finalize` only reads it, otherwise it starts empty.
+    Rows must carry osm_type + osm_id (they are the dedupe key)."""
+
+    def __init__(self, out: str, resume: bool = False, finalize: bool = False):
+        self.path = Path(out + ".progress.jsonl")
+        self.done: set[int] = set()
+        self.seen: dict[tuple, dict] = {}
+        if (resume or finalize) and self.path.exists():
+            for line in self.path.read_text(encoding="utf-8").splitlines():
+                rec = json.loads(line)
+                self.done.add(rec["tile"])
+                for row in rec["rows"]:
+                    self.seen[(row["osm_type"], row["osm_id"])] = row
+        elif not finalize:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text("", encoding="utf-8")
+
+    def add(self, tile: int, rows: list[dict]) -> None:
+        with self.path.open("a", encoding="utf-8") as pf:
+            pf.write(json.dumps({"tile": tile, "rows": rows}) + "\n")

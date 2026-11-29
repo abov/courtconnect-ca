@@ -50,20 +50,27 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--area", choices=[*overpass.BBOXES, *overpass.STATE_AREAS], default="la")
     ap.add_argument("--out", default=None, help="default: data/raw/osm_parents.csv for California, osm_parents_<code>.csv for another state")
+    ap.add_argument("--resume", action="store_true", help="continue from <out>.progress.jsonl (tiles already fetched are skipped)")
     args = ap.parse_args()
     args.out = args.out or raw_path(overpass.out_name("osm_parents", args.area))
 
     tiles = overpass.area_tiles(args.area)
     ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    seen: dict[tuple, dict] = {}
     failed: list = []
+    ck = overpass.Checkpoint(args.out, args.resume)
+    seen = ck.seen
+    if ck.done:
+        print(f"resumed {len(ck.done)}/{len(tiles)} tiles, {len(seen):,} unique rows from {ck.path}")
     for i, bbox in enumerate(tiles, 1):
+        if i in ck.done:
+            continue
+        nfail, tile_rows = len(failed), []
         els = overpass.fetch_adaptive(build_query, bbox, f"tile {i}/{len(tiles)}", failed)
         for e in els:
             b = e.get("bounds")
             if not b or not overpass.keep((b["minlat"] + b["maxlat"]) / 2, (b["minlon"] + b["maxlon"]) / 2, args.area):
                 continue
-            seen[(e["type"], e["id"])] = {
+            row = {
                 "osm_type": e["type"], "osm_id": e["id"], "name": e["tags"]["name"], "kind": kind_of(e["tags"]),
                 "minlat": b["minlat"], "minlon": b["minlon"], "maxlat": b["maxlat"], "maxlon": b["maxlon"],
                 "extracted_at": ts,
@@ -72,6 +79,10 @@ def main() -> None:
                 "addr_city": e["tags"].get("addr:city", ""),
                 "region": overpass.region_at((b["minlat"] + b["maxlat"]) / 2, (b["minlon"] + b["maxlon"]) / 2),   # ADR 0014
             }
+            seen[(e["type"], e["id"])] = row
+            tile_rows.append(row)
+        if len(failed) == nfail:   # only fully fetched tiles are checkpointed, so --resume retries failed ones
+            ck.add(i, tile_rows)
         print(f"tile {i}/{len(tiles)} {bbox}: {len(els):>6,} features (running unique: {len(seen):,})", flush=True)
         time.sleep(2)
 
