@@ -11,6 +11,7 @@ from rawdir import raw_path
 from useragent import HEADERS
 
 URLS = [  # ordered by observed reliability; the first healthy one wins
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",   # reachable when the others time out or 403 (2026-11-29)
     "https://overpass.openstreetmap.fr/api/interpreter",
     "https://overpass-api.de/api/interpreter",
     "https://z.overpass-api.de/api/interpreter",
@@ -77,7 +78,7 @@ def run(query: str, label: str = "", attempts: int = 4, urls: list[str] | None =
     for url in urls or URLS:
         for attempt in range(attempts):
             try:
-                r = requests.post(url, data={"data": query}, timeout=330,
+                r = requests.post(url, data={"data": query}, timeout=(15, 330),
                                   headers=HEADERS)
                 r.raise_for_status()
                 return r.json()["elements"]
