@@ -1,7 +1,7 @@
 """Weekly "what is behind" check for the two things Dependabot cannot see (docs/dependency_watch.md).
 
 1. Libraries loaded from a CDN with a pinned version in `app/*.html` (unpkg / jsDelivr `name@x.y.z`): compared with the latest npm release.
-2. The deliberately held-back Python majors (dbt-core, dbt-duckdb, duckdb are capped `<2` in requirements.txt, and Dependabot ignores their majors):
+2. The deliberately held-back Python majors (dbt-core and dbt-duckdb are capped `<2`, duckdb `<3`, in requirements.txt, and Dependabot ignores their majors):
    compared with the latest PyPI release.
 Exit 0 always; prints a markdown report, and with --post opens one GitHub issue only when something is behind (skips if an open issue with the same title exists).
 """

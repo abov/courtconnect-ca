@@ -14,7 +14,7 @@ make observability    # writes observability/elementary_report.html (git-ignored
 ```
 One-time setup for the report: the CLI pins its own dbt, so it lives in `.venv-edr` next to the main `.venv` (a short path matters on Windows: inside a deep worktree path its own packages exceed the 260-character limit):
 ```bash
-python -m venv /c/dev/courtconnect-ca/.venv-edr && /c/dev/courtconnect-ca/.venv-edr/Scripts/pip install "elementary-data[duckdb]" "duckdb<2"
+python -m venv /c/dev/courtconnect-ca/.venv-edr && /c/dev/courtconnect-ca/.venv-edr/Scripts/pip install "elementary-data[duckdb]" "duckdb>=2"
 ```
 
 ## Limits (be honest about them)
