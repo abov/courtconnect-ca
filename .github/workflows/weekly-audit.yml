@@ -27,3 +27,8 @@ jobs:
         run: |
           git fetch --no-tags --shallow-since="10 days ago" origin main
           python ci/weekly_audit.py --post
+      - name: Dependencies behind (CDN pins, held-back majors)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python ci/check_outdated.py --post
