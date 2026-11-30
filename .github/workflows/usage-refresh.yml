@@ -24,7 +24,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GOATCOUNTER_API_TOKEN: ${{ secrets.GOATCOUNTER_API_TOKEN }}
-      COURTCONNECT_DATA_DIR: ${{ runner.temp }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -33,6 +32,7 @@ jobs:
       - name: Pull and roll up the counts
         run: |
           if [ -z "$GOATCOUNTER_API_TOKEN" ]; then echo "::notice::no GOATCOUNTER_API_TOKEN repo secret; nothing to refresh"; exit 0; fi
+          export COURTCONNECT_DATA_DIR="$RUNNER_TEMP"   # the runner context is not available in job-level env
           python ingestion/extract_goatcounter.py --days 60
           python ingestion/usage_daily.py
       - name: Guard - only the two usage CSVs changed
