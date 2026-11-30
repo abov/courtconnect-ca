@@ -1,6 +1,6 @@
 dbt-core>=1.12,<2   # stay on v1.x (Apache 2.0); v2/Fusion untested with dbt-duckdb and our adapter.dispatch macros
 dbt-duckdb>=1.11,<2
-duckdb>=2.0,<3   # 2.0 tested 2026-11-30 (fixture load + CI build); cap at the next major
+duckdb>=2.0.1,<3   # 2.0 tested 2026-11-30 (fixture load + CI build); cap at the next major
 requests>=2.31
 pandas>=3.1.1
 python-dotenv>=1.0
