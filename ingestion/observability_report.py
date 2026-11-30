@@ -6,7 +6,7 @@ Reads the tables dbt build writes into the `elementary` schema of courtconnect.d
 snapshots: aggregates and column names, no venue rows) and writes observability/elementary_report.html (git-ignored). Uses the separate
 .venv-edr (next to the main .venv, so its path stays short: Windows' 260-character limit breaks the CLI's own dbt packages inside a deep
 worktree path) because the CLI pins its own dbt version; set it up once with:
-    python -m venv <main checkout>/.venv-edr && <main checkout>/.venv-edr/Scripts/pip install "elementary-data[duckdb]" "duckdb<2"
+    python -m venv <main checkout>/.venv-edr && <main checkout>/.venv-edr/Scripts/pip install "elementary-data[duckdb]" "duckdb>=2"
 Anonymous usage tracking is off (transform/edr_config/config.yml). Run `make build` first; build closes the db file, so nothing else may have it open.
 """
 from __future__ import annotations

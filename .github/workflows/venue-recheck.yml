@@ -71,7 +71,7 @@ jobs:
           python ci/check_seed_evidence.py
       - name: Keep the queue for a person
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reconfirm-queue
           path: data/raw/reconfirm_queue.csv
