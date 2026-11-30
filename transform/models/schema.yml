@@ -411,11 +411,13 @@ seeds:
       - name: tie
         tests:
           - accepted_values:
-              values: [court, equipment, skills, feel]
+              arguments:
+                values: [court, equipment, skills, feel]
       - name: effort
         tests:
           - accepted_values:
-              values: [easy, medium]
+              arguments:
+                values: [easy, medium]
 
   - name: osm_court_sport_overrides
     description: >
@@ -527,7 +529,8 @@ seeds:
       - name: confirmation
         tests:
           - accepted_values:
-              values: ['reported', 'official', 'tagged', 'inferred']
+              arguments:
+                values: ['reported', 'official', 'tagged', 'inferred']
       - name: access
         description: "Same vocabulary as venues and courts (access_type): public, customers, private (campus programs, apartments, not open to walk-up use), members, or blank = not known."
         tests:
@@ -600,7 +603,7 @@ seeds:
       - name: kind
         tests:
           - not_null
-          - accepted_values: {values: [buy, rent, both]}
+          - accepted_values: {arguments: {values: [buy, rent, both]}}
       - name: lat
         tests: [not_null]
       - name: lon
@@ -849,12 +852,10 @@ models:
     description: One row per physical court / sports-centre record from OpenStreetMap.
     tests:   # observability (docs/data_observability.md): warn only, they never block a build
       - elementary.volume_anomalies:
-          tags: [observability]
-          config: {severity: warn}
+          config: {severity: warn, tags: [observability]}
           arguments: {days_back: 90, min_training_set_size: 3}
       - elementary.dimension_anomalies:
-          tags: [observability]
-          config: {severity: warn}
+          config: {severity: warn, tags: [observability]}
           arguments: {dimensions: [region], days_back: 90, min_training_set_size: 3}
     columns:
       - name: court_id
@@ -1364,16 +1365,13 @@ models:
       ingestion/export_app_data.py.
     tests:   # observability (docs/data_observability.md): warn only, they never block a build
       - elementary.volume_anomalies:
-          tags: [observability]
-          config: {severity: warn}
+          config: {severity: warn, tags: [observability]}
           arguments: {days_back: 90, min_training_set_size: 3}
       - elementary.dimension_anomalies:
-          tags: [observability]
-          config: {severity: warn}
+          config: {severity: warn, tags: [observability]}
           arguments: {dimensions: [region], days_back: 90, min_training_set_size: 3}
       - elementary.schema_changes:
-          tags: [observability]
-          config: {severity: warn}
+          config: {severity: warn, tags: [observability]}
     config:
       contract: {enforced: true}
     columns:
