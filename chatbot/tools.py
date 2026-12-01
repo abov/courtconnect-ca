@@ -57,7 +57,10 @@ def _flags(f: int) -> dict:
 def _bits(b: int) -> list[str]:
     # bit 2 without 256 = outdoor assumed for an untagged mapped court (inferred), 256 = confirmed outdoor, 512 = indoor inferred (no stated setting)
     inferred_in = ["likely indoor (inferred)"] if b & 512 and not b & 1 else []
-    return inferred_in + [("likely outdoor (inferred)" if bit == 2 and not b & 256 else label) for bit, label in SURFACE_BITS.items() if b & bit]
+    # 16384 = the surface bits (sand 4, hard 32, turf 64) are inferred: no tag, hand entry or venue page states a surface
+    return inferred_in + [("likely outdoor (inferred)" if bit == 2 and not b & 256
+                           else f"likely {label} (inferred)" if b & 16384 and bit in (4, 32, 64) else label)
+                          for bit, label in SURFACE_BITS.items() if b & bit]
 
 
 def _km(a_lat, a_lon, b_lat, b_lon) -> float:

@@ -235,6 +235,26 @@ seeds:
       - name: verified_on
         tests: [not_null]
 
+  - name: venue_surface
+    description: >
+      Playing surface (hard / clay / grass / turf / sand) as a venue's own public page states it (quoted in evidence with the URL), for pins whose
+      OSM courts carry no surface tag. mart_venue_finder adds it to the stated surfaces with surface_basis manual_seed (confirmed); several rows
+      for one venue and sport combine. Keyed by venue_id or the 10-character app id plus the pin's lat/lon (ignored once the pin moves ~70 m);
+      a blank sport applies to every sport. Hand-curated venues keep their surface in manual_venues.surface_type. Never from photos (ADR 0017).
+    columns:
+      - name: venue_id
+        tests: [not_null]
+      - name: lat
+        tests: [not_null]
+      - name: lon
+        tests: [not_null]
+      - name: surface
+        tests: [not_null]
+      - name: evidence
+        tests: [not_null]
+      - name: verified_on
+        tests: [not_null]
+
   - name: venue_court_counts
     description: >
       A person's court count for one sport at one venue where the OpenStreetMap count is wrong (core.bridge_venue_sport replaces the count for a
@@ -1509,15 +1529,37 @@ models:
           - accepted_values:
               arguments:
                 values: ['in_building', 'sport', 'name']
+      - name: surface_inferred_reason
+        description: "Why the surface is INFERRED (only where no OSM surface tag, hand entry or venue_surface row states any surface for this venue and sport), first match wins: 'sport_turf' (the sheet's special surface is turf: Padel), 'sport_sand' (the sheet lists sand only: Beach Tennis, Frescoball, ...), 'basketball' (outdoor; every court for the sport is also tagged sport=basketball), 'sport_hard' (outdoor; the sheet lists concrete only: Pickleball, Pop Tennis, ...), 'park_tennis' (outdoor Tennis in a mapped park or a venue named park, no restricted access, not members-only, no club/country/resort/hotel/racquet/swim/estates/HOA in the name). Outdoor = has_outdoor with no stated or inferred indoor. Clay and grass are never inferred. Null when not inferred."
+        data_type: varchar
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['sport_turf', 'sport_sand', 'basketball', 'sport_hard', 'park_tennis']
+      - name: surface_inferred
+        description: "True exactly when surface_inferred_reason is set. Never a confirmed fact; export surfaceMask bit 16384 (32768 too for the basketball reason). The map labels it 'Likely hard court (inferred: ...)'."
+        data_type: boolean
+      - name: surface_basis
+        description: "Where the surface columns come from: manual_seed (seeds/venue_surface.csv, the venue's own page), osm_tag (an OSM surface=* tag on a court for this sport), manual_entry (manual_venues.surface_type), inferred (surface_inferred), unknown. Stated sources add up; inference only fills unknown."
+        data_type: varchar
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['manual_seed', 'osm_tag', 'manual_entry', 'inferred', 'unknown']
       - name: has_sand_beach
+        description: Sand courts, stated (OSM tag, hand entry, venue_surface) or inferred (surface_inferred_reason sport_sand).
         data_type: boolean
       - name: has_clay
+        description: Clay courts, stated only (OSM tag, hand entry, venue_surface); never inferred.
         data_type: boolean
       - name: has_grass
+        description: Grass courts, stated only; never inferred.
         data_type: boolean
       - name: has_hard
+        description: Hard courts, stated or inferred (basketball, sport_hard, park_tennis); surface_basis says which.
         data_type: boolean
       - name: has_turf
+        description: Turf courts, stated or inferred (sport_turf).
         data_type: boolean
       - name: has_lit_courts
         data_type: boolean
@@ -1875,6 +1917,7 @@ models:
       Indoor / outdoor coverage per region, counted in venues (what the map's Indoor / Outdoor / Unknown chips filter), so each indoor/outdoor pass shows its effect.
       One bucket per venue, strongest evidence first: indoor_confirmed, indoor_inferred (export bit 512, never confirmed), outdoor_confirmed (tag or hand entry, bit 256),
       outdoor_likely (untagged pitch assumed outdoor, inferred) and unknown. Covered courts count as outdoor_confirmed (no separate bit yet). Hitting-wall pins and wall-only sports are left out.
+      Playing surface has its own three buckets per venue (surface_confirmed > surface_inferred > surface_unknown), which also add up to venues.
     columns:
       - name: region
         description: Region code of the venue (state, province or country pilot).

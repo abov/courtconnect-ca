@@ -14,9 +14,53 @@ with osm_facts as (
         max(case when c.surface_type = 'clay' then 1 else 0 end) = 1                                as has_clay,
         max(case when c.surface_type = 'grass' then 1 else 0 end) = 1                               as has_grass,
         max(case when c.surface_type = 'hard' then 1 else 0 end) = 1                                as has_hard,
-        max(case when c.surface_type = 'turf' then 1 else 0 end) = 1                                as has_turf
+        max(case when c.surface_type = 'turf' then 1 else 0 end) = 1                                as has_turf,
+        max(case when c.surface_type <> 'unknown' then 1 else 0 end) = 1                           as has_surface_tag,   -- any OSM surface=* value (carpet, wood, other too): blocks surface inference
+        -- signals for the surface inference below (all courts for the sport must agree, so one odd court blocks it)
+        min(case when c.parent_kind = 'park' then 1 else 0 end) = 1                                 as all_in_park,   -- every court sits in a mapped leisure=park / garden / recreation_ground
+        min(case when sc.sport_tag_delimited like '%;basketball;%' then 1 else 0 end) = 1           as all_basketball_lines,   -- every court is also tagged sport=basketball (shared markings)
+        max(case when c.access_type in ('private', 'members', 'customers') then 1 else 0 end) = 1  as any_restricted_access
     from {{ ref('dim_court') }} c
     join {{ ref('bridge_court_sport') }} b on b.court_id = c.court_id
+    join {{ ref('stg_osm_courts') }} sc on sc.court_id = c.court_id
+    group by 1, 2
+),
+
+-- Surfaces stated by a person: a hand-curated venue's surface_type (manual_venues.csv) and a venue's own page (seeds/venue_surface.csv, keyed like
+-- venue_setting: venue id or 10-character app id + pin lat/lon, ignored once the pin moves ~70 m; a blank sport applies to every sport there).
+-- Both are confirmed and add to what OSM tags say; neither is ever replaced by the inference below.
+manual_surface as (
+    select
+        mm.effective_venue_id                                                    as venue_id,
+        s.sport_id,
+        max(case when m.surface_type = 'sand' then 1 else 0 end) = 1            as has_sand,
+        max(case when m.surface_type = 'clay' then 1 else 0 end) = 1            as has_clay,
+        max(case when m.surface_type = 'grass' then 1 else 0 end) = 1           as has_grass,
+        max(case when m.surface_type = 'hard' then 1 else 0 end) = 1            as has_hard,
+        max(case when m.surface_type = 'turf' then 1 else 0 end) = 1            as has_turf
+    from {{ ref('stg_manual_venues') }} m
+    join {{ ref('int_manual_venue_match') }} mm on mm.venue_key = m.venue_key
+    join {{ ref('dim_sport') }} s on s.sport_name = m.sport_name
+    where coalesce(m.surface_type, 'unknown') not in ('', 'unknown')
+    group by 1, 2
+),
+
+seed_surface as (
+    select
+        bvs.venue_id,
+        bvs.sport_id,
+        max(case when o.surface = 'sand' then 1 else 0 end) = 1                 as has_sand,
+        max(case when o.surface = 'clay' then 1 else 0 end) = 1                 as has_clay,
+        max(case when o.surface = 'grass' then 1 else 0 end) = 1                as has_grass,
+        max(case when o.surface = 'hard' then 1 else 0 end) = 1                 as has_hard,
+        max(case when o.surface = 'turf' then 1 else 0 end) = 1                 as has_turf
+    from {{ ref('venue_surface') }} o
+    join {{ ref('dim_venue') }} dv
+      on starts_with(dv.venue_id, trim(o.venue_id))
+     and abs(dv.lat - o.lat) < 0.0007 and abs(dv.lon - o.lon) < 0.0007
+    join {{ ref('bridge_venue_sport') }} bvs on bvs.venue_id = dv.venue_id
+    join {{ ref('dim_sport') }} sp on sp.sport_id = bvs.sport_id
+    where coalesce(trim(o.sport), '') = '' or sp.sport_name = trim(o.sport)
     group by 1, 2
 ),
 
@@ -61,9 +105,23 @@ report_setting as (
     group by 1, 2
 )
 
+{% set surface_stated -%}
+(coalesce(f.has_surface_tag, false) or ms.venue_id is not null or sf.venue_id is not null or (v.venue_source = 'manual' and coalesce(v.has_sand, false)))
+{%- endset %}
+
 {% set reported -%}
 (rs.venue_id is not null and ss.venue_id is null
  and (case when v.venue_source = 'manual' then v.indoor_basis = 'unknown' else f.has_indoor is null and not coalesce(f.has_outdoor_tagged, false) end))
+{%- endset %}
+{#- outdoor (likely counts) with no stated or inferred indoor: the same has_outdoor / has_indoor as the columns below, spelled out (lateral aliases are ambiguous here) -#}
+{% set setting_inferred_free -%}
+((case when ss.venue_id is not null then ss.is_outdoor or coalesce(f.has_outdoor_tagged, false)
+       when {{ reported }} then rs.is_outdoor
+       when v.venue_source = 'manual' then v.has_outdoor else coalesce(f.has_outdoor, false) end)
+ and not coalesce(case when ss.venue_id is not null then ss.is_indoor
+                       when {{ reported }} then rs.is_indoor
+                       when v.venue_source = 'manual' then v.has_indoor else f.has_indoor end, false)
+ and not indoor_inferred)
 {%- endset %}
 
 select
@@ -131,11 +189,41 @@ select
         when regexp_matches(lower(coalesce(v.venue_name, '')), '\bindoor\b') and not regexp_matches(lower(coalesce(v.venue_name, '')), 'outdoor') then 'name'
     end end                                                   as indoor_inferred_reason,
     indoor_inferred_reason is not null                        as indoor_inferred,
-    case when v.venue_source = 'manual' then v.has_sand else coalesce(f.has_sand_beach, false) end   as has_sand_beach,
-    coalesce(f.has_clay, false)                               as has_clay,
-    coalesce(f.has_grass, false)                              as has_grass,
-    coalesce(f.has_hard, false)                               as has_hard,
-    coalesce(f.has_turf, false)                               as has_turf,
+    -- PLAYING SURFACE. Stated: an OSM surface tag, a hand entry (manual_venues.surface_type) or a venue_surface row (the venue's own page);
+    -- the three add up. INFERRED, only where none of them states any surface for this venue and sport (reason, first match wins):
+    --   'sport_turf'  the sheet's one special surface for the sport is turf (Padel)                                  -> turf
+    --   'sport_sand'  the sheet lists sand and nothing else for the sport (Beach Tennis, Frescoball, Smashball, ...) -> sand
+    --   'basketball'  outdoor, and every court for the sport is also tagged sport=basketball (shared lines)        -> hard
+    --   'sport_hard'  outdoor, and the sheet lists concrete and nothing else for the sport (Pickleball, Pop Tennis)  -> hard
+    --   'park_tennis' outdoor Tennis, every court in a mapped park or the venue name has "park"; no private/members/customers
+    --                 access, not members-only, and no club / country / resort / hotel / racquet / swim / estates / HOA in the name -> hard
+    -- "Outdoor" here is has_outdoor (likely outdoor counts) with no stated or inferred indoor: gym floors are wood, not hard courts.
+    -- The has_* columns below include the inferred surface (as has_outdoor includes likely outdoor); surface_basis says which.
+    case when not {{ surface_stated }} then case
+        when s.special_surface = 'turf' then 'sport_turf'
+        when s.plays_on_sand and not s.plays_on_concrete and not s.plays_on_grass and not s.plays_indoors and s.special_surface is null then 'sport_sand'
+        when {{ setting_inferred_free }} and coalesce(f.all_basketball_lines, false) then 'basketball'
+        when {{ setting_inferred_free }} and s.plays_on_concrete_only then 'sport_hard'
+        when {{ setting_inferred_free }} and s.sport_name = 'Tennis'
+             and (coalesce(f.all_in_park, false) or regexp_matches(lower(coalesce(v.venue_name, '')), '\bparks?\b'))
+             and not coalesce(f.any_restricted_access, false) and not coalesce(v.is_members_only, false)
+             and not regexp_matches(lower(coalesce(v.venue_name, '')), '\b(club|country|resort|hotel|inn|racquet|racket|swim|estates?|hoa|villas?|apartments?|condos?)\b') then 'park_tennis'
+    end end                                                   as surface_inferred_reason,
+    surface_inferred_reason is not null                       as surface_inferred,
+    case when sf.venue_id is not null then 'manual_seed'
+         when coalesce(f.has_surface_tag, false) then 'osm_tag'
+         when ms.venue_id is not null or (v.venue_source = 'manual' and coalesce(v.has_sand, false)) then 'manual_entry'
+         when surface_inferred then 'inferred'
+         else 'unknown' end                                   as surface_basis,
+    (case when v.venue_source = 'manual' then coalesce(v.has_sand, false) else coalesce(f.has_sand_beach, false) end)
+      or coalesce(ms.has_sand, false) or coalesce(sf.has_sand, false)
+      or surface_inferred_reason = 'sport_sand'               as has_sand_beach,
+    coalesce(f.has_clay, false) or coalesce(ms.has_clay, false) or coalesce(sf.has_clay, false)    as has_clay,
+    coalesce(f.has_grass, false) or coalesce(ms.has_grass, false) or coalesce(sf.has_grass, false) as has_grass,
+    coalesce(f.has_hard, false) or coalesce(ms.has_hard, false) or coalesce(sf.has_hard, false)
+      or surface_inferred_reason in ('basketball', 'sport_hard', 'park_tennis')                        as has_hard,
+    coalesce(f.has_turf, false) or coalesce(ms.has_turf, false) or coalesce(sf.has_turf, false)
+      or surface_inferred_reason = 'sport_turf'               as has_turf,
     v.has_lit_courts,
     v.has_unlit_courts,
     v.is_confirmed_public,
@@ -152,6 +240,8 @@ left join {{ ref('city_label_fixes') }} cf on cf.region = v.region and lower(cf.
 left join osm_facts f on f.venue_id = bvs.venue_id and f.sport_id = bvs.sport_id
 left join seed_setting ss on ss.venue_id = bvs.venue_id and ss.sport_id = bvs.sport_id
 left join report_setting rs on rs.venue_id = bvs.venue_id and rs.sport_id = bvs.sport_id
+left join manual_surface ms on ms.venue_id = bvs.venue_id and ms.sport_id = bvs.sport_id
+left join seed_surface sf on sf.venue_id = bvs.venue_id and sf.sport_id = bvs.sport_id
 -- exclude_private_members = yes (Pitton on badminton courts): a members-only venue does not get the sport by inference, even when its
 -- own court is unmarked; a seed row that lists the sport itself is kept.
 -- Hitting walls (ADR 0032) are rows here too: venue_kind 'hitting_wall' venues, and wall-supported sports at court venues (in_wall, not in_courts).

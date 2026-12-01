@@ -364,6 +364,15 @@ seeds:
         last_report_on: varchar
         evidence: varchar
         verified_on: varchar
+    venue_surface:   # playing surface a venue's own page states; starts empty, so columns are pinned
+      +column_types:
+        venue_id: varchar
+        lat: double
+        lon: double
+        sport: varchar
+        surface: varchar
+        evidence: varchar
+        verified_on: varchar
     venue_court_counts:   # starts empty in a fork: columns are pinned so an empty file is not guessed as INTEGER (numbers stay numbers)
       +column_types:
         venue_id: varchar

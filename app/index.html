@@ -391,10 +391,10 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     <div id="surfBox">
       <span class="l">Surface</span>
       <div class="chips" id="chipsPlay">
-        <button class="chip" data-k="sand" aria-pressed="false">Sand / beach</button>
+        <button class="chip" data-k="sand" aria-pressed="false" title="Includes courts of sand-only sports with no surface tag (inferred)">Sand / beach</button>
         <button class="chip" data-k="clay" aria-pressed="false">Clay</button>
         <button class="chip" data-k="grass" aria-pressed="false">Grass</button>
-        <button class="chip" data-k="hard" aria-pressed="false">Hard</button>
+        <button class="chip" data-k="hard" aria-pressed="false" title="Includes untagged outdoor pickleball, park tennis and basketball-shared courts, most likely hard (inferred)">Hard</button>
       </div>
     </div>
     <div>
@@ -1232,6 +1232,24 @@ const famOf = n => { const i = n.indexOf(": "); return i > 0 ? n.slice(0, i) : n
 const indoorWhy = (v, entry) => { const ps = entry ? [entry] : v.p.filter(p => p[2] & 512); return ps.some(p => p[2] & 4096) ? "inside a mapped building" : ps.some(p => sports[p[0]] && sports[p[0]].sx === "i") ? "indoor-only sport" : "name says indoor"; };
 // 8192 = the setting comes from players' reports (venue_setting_reports, reviewed; never over a tag or an official page); v.sr = month of the newest report
 const reportedBy = (m, v) => m & 8192 ? " (reported by players" + (v.sr ? ", " + fmtDate(v.sr + "-01", {month: "short", year: "numeric"}) : "") + ")" : "";
+// 16384 = the surface bits on that sport are INFERRED (mart_venue_finder.surface_inferred_reason; no tag, hand entry or venue page states one); 32768 = from shared basketball markings.
+// Venue-wide (no entry), a surface stated for any sport is shown plain and an inferred one only when no sport states it.
+const SURF_LABEL = [["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"], ["turf", "Turf"]];
+function surfWhy(k, e) {
+  const n = sports[e[0]] ? sports[e[0]].n : "this sport";
+  if (k === "hard") return e[2] & 32768 ? "shares a basketball court" : n === "Tennis" ? "outdoor tennis in a public park" : "outdoor " + n + " courts are hard courts";
+  return n + " is played on " + k;
+}
+function surfLabels(v, entry) {
+  const ps = entry ? [entry] : v.p.filter(p => p[2] !== 128), out = [];
+  const stated = ps.reduce((a, p) => p[2] & 16384 ? a : a | p[2], 0);
+  for (const [k, label] of SURF_LABEL) {
+    if (stated & SURF[k]) { out.push(label); continue; }
+    const e = ps.find(p => (p[2] & 16384) && (p[2] & SURF[k]));
+    if (e) out.push("Likely " + label.toLowerCase() + " (inferred: " + surfWhy(k, e) + ")");
+  }
+  return out;
+}
 function facts(v, entry) {
   const out = [], m = entry ? entry[2] : v.m, rep = reportedBy(m, v);
   if (m & 1) out.push("Indoor" + rep);
@@ -1239,7 +1257,7 @@ function facts(v, entry) {
   if (m & 2048) out.push("Covered (roofed, open sides)" + rep);   // 2048 = a court is tagged covered; also outdoor, so Outdoor still matches it
   else if (m & 2) out.push(m & 256 ? "Outdoor" + rep : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
   if (!(m & 515) && !(m & 128)) out.push("Indoor or outdoor: unknown");
-  for (const [k, label] of [["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"]]) if (m & SURF[k]) out.push(label);
+  out.push(...surfLabels(v, entry));
   if (v.f & 1) out.push("Lights (tagged)"); else if (v.f & 16) out.push("No lights (tagged)"); else if (v.f & 64) out.push("Likely lit (inferred: indoor courts)"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
 }
 // "Indoor or outdoor? Tell us": only where no tag, page or report states the setting. Opens the existing GitHub issue form prefilled (label setting-report); no new backend.
@@ -1747,6 +1765,7 @@ function readHash() {
   if (p.get("access") === "members") state.on.add("members");  // old links
 }
 // Surface chips only make sense for tennis and for "All racket sports" (owner 2026-10-21); regular tennis is never played on sand.
+// Sand and Hard include INFERRED surfaces (export bit 16384: sand-only sports, untagged outdoor pickleball / park tennis), labelled inferred in the popup, as Outdoor includes likely outdoor.
 // A chip that stops applying is also dropped from the filters, so nothing stays on invisibly.
 function syncSurface() {
   const name = state.sport >= 0 && sports[state.sport] ? sports[state.sport].n : "", show = (state.sport < 0 && !state.solo) || name === "Tennis";
