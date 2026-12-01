@@ -104,6 +104,9 @@ def import_rows(rows):
     for r in rows:
         if not (r.get("Timestamp") or "").strip():
             continue
+        if (r.get("What are you reporting?") or "").strip().lower().startswith("the setting of the courts"):
+            skipped += 1   # counted by ci/aggregate_setting_reports.py (make setting-reports), not an edit to a venue row
+            continue
         try:
             stamp, form = row_to_form(r)
             if f"community form response {stamp}".lower() in seed_text():
