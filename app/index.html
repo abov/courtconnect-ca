@@ -55,7 +55,7 @@
   header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
   h1 { font: 800 22px/1.2 var(--font-head); letter-spacing: -.02em; margin: 0 0 4px; color: var(--accent); }
   header { position: relative; }
-  .hublink { position: absolute; top: 14px; right: 16px; font-size: 13px; text-decoration: none; padding: 2px 6px; border-radius: 6px; }
+  .hublink { font-size: 13px; text-decoration: none; padding: 2px 6px; border-radius: 6px; }
   .hublink:hover { background: var(--tint, transparent); text-decoration: underline; }
   header { border-bottom: 3px solid var(--hi); background: linear-gradient(180deg, color-mix(in srgb, var(--hi) 16%, var(--panel)), var(--panel)); }
   h2, h3, h4, .nm, .seg .chip, .callout b, #list li.lh, #list li.thisweek .lh2, label.l, .join h3 { font-family: var(--font-head); }
@@ -183,6 +183,7 @@
   footer { padding: 8px 16px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); }
   footer a { color: var(--accent); }
   .chip[hidden] { display: none; }
+  #moreFilters2, #otherWays { margin-top: 2px; } #moreFilters2 > summary, #otherWays > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
   #moreSummary .link { margin-left: 10px; font-weight: 400; }   /* "Clear" sits on the Filters line: no extra row of chips */
   footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
   footer .footlinks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
@@ -250,7 +251,7 @@
     .maplibregl-popup-content button.share, .maplibregl-popup-content a.btn { min-height: 44px; }
     .maplibregl-popup-content a.btn { display: inline-flex; align-items: center; }
     .maplibregl-popup-content p a:not(.btn):not(.act) { display: inline-block; padding: 13px 4px; margin: -13px -4px; }
-    details.srcs summary, #moreFilters > summary, .sportinfo > summary { padding: 13px 0; }
+    details.srcs summary, #moreFilters > summary, #moreFilters2 > summary, #otherWays > summary, .sportinfo > summary { padding: 13px 0; }
     .maplibregl-popup-close-button { width: 44px; height: 44px; font-size: 22px; }
     .maplibregl-popup-content h2 { padding-right: 36px; }
     .maplibregl-ctrl-group button { width: 44px; height: 44px; }
@@ -333,7 +334,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 <aside id="panel" aria-label="Filters and results">
   <button id="sheetHandle" type="button" aria-expanded="false" aria-controls="panel" aria-label="Show more results"><span aria-hidden="true"></span></button>
   <header>
-    <a class="hublink" href="hub.html">Project hub</a>
     <h1 translate="no"><img src="favicon.svg" alt="" width="24" height="24" style="vertical-align:-4px;margin-right:8px">RacketConnect</h1>
     <div id="headline">Find a court for any racket sport near you.</div>
     <p class="sub welcome">Free parks to private clubs in the western U.S., Texas, Hawaii, British Columbia and parts of Mexico. Each place is labelled by how sure we are. We link out and never book or charge.</p>
@@ -370,14 +370,38 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
     <div class="seg finds" role="group" aria-label="Other ways to look">
       <button class="chip find" id="modePlayers" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.2 4.2 2.2 4.2 4.8"/></svg>Find players</button>
+    </div>
+    <details id="otherWays">
+    <summary>Other ways to look</summary>
+    <div class="seg finds" style="margin-top:8px">
       <button class="chip find" id="modeCourt" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M12 6v12M3 12h18"/></svg>Find by court</button>
     </div>
     <div class="locrow" role="group" aria-label="Zoom the map to a place">
       <div><label class="l" for="country">Country</label><select id="country"></select></div>
       <div id="stateWrap" hidden><label class="l" for="usState">State</label><select id="usState"></select></div>
     </div>
+    </details>
     <details class="playonly" id="moreFilters">
     <summary id="moreSummary"><span id="moreLabel">Filters</span><button class="link" id="clearFilters" type="button" hidden>Clear</button></summary>
+    <div style="display:grid; gap:10px; margin-top:10px">
+    <div>
+      <span class="l">Indoor or outdoor</span>
+      <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
+        <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
+        <button class="chip" data-k="outdoor" aria-pressed="false" title="Includes courts mapped without a tag, which are most likely outdoor (inferred)">Outdoor</button>
+      </div>
+    </div>
+    <div>
+      <span class="l">Access and info</span>
+      <div class="chips" id="chipsInfo">
+        <button class="chip" data-k="public" aria-pressed="false">Public</button>
+        <button class="chip" data-k="members" aria-pressed="false">Private / members</button>
+        <button class="chip" data-k="opennow" aria-pressed="false" title="Only places whose posted OpenStreetMap hours say open at this moment, in the place's own time zone. Places with no posted hours, or hours we cannot read, are left out">Open now (posted hours)</button>
+      </div>
+      <p class="meta" id="openNote" hidden>Open now uses hours posted on OpenStreetMap, which RacketConnect has not checked, and ignores holidays. Places with no posted hours (most courts) are left out, not closed.</p>
+    </div>
+    <details id="moreFilters2">
+    <summary>More filters</summary>
     <div style="display:grid; gap:10px; margin-top:10px">
     <div id="tierBox">
       <span class="l">How organized the sport is</span>
@@ -398,14 +422,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       </div>
     </div>
     <div>
-      <span class="l">Indoor or outdoor</span>
-      <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
-        <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
-        <button class="chip" data-k="outdoor" aria-pressed="false" title="Includes courts mapped without a tag, which are most likely outdoor (inferred)">Outdoor</button>
-        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Unknown</button>
-      </div>
-    </div>
-    <div>
       <span class="l">Lights</span>
       <div class="chips" id="chipsLights" role="group" aria-label="Lights (only what the map tags: most courts are not tagged either way)">
         <button class="chip" data-k="lit" aria-pressed="false" title="Courts tagged as lit in OpenStreetMap. Hand-added places are not checked for lights, so many lit courts are not listed here">Lit (tagged)</button>
@@ -415,15 +431,12 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       </div>
     </div>
     <div>
-      <span class="l">Access and info</span>
-      <div class="chips" id="chipsInfo">
-        <button class="chip" data-k="public" aria-pressed="false">Public</button>
-        <button class="chip" data-k="members" aria-pressed="false">Private / members</button>
+      <span class="l">Data gaps</span>
+      <div class="chips" id="chipsGaps" role="group" aria-label="Data gaps">
         <button class="chip" data-k="web" aria-pressed="false">Has website</button>
         <button class="chip" data-k="named" aria-pressed="false">Named only</button>
-        <button class="chip" data-k="opennow" aria-pressed="false" title="Only places whose posted OpenStreetMap hours say open at this moment, in the place's own time zone. Places with no posted hours, or hours we cannot read, are left out">Open now (posted hours)</button>
+        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Unknown</button>
       </div>
-      <p class="meta" id="openNote" hidden>Open now uses hours posted on OpenStreetMap, which RacketConnect has not checked, and ignores holidays. Places with no posted hours (most courts) are left out, not closed.</p>
     </div>
     <div id="offerBox" hidden>
       <span class="l">What they offer</span>
@@ -437,6 +450,8 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
         <button class="chip" data-o="E" aria-pressed="false">Leagues</button>
       </div>
     </div>
+    </div>
+    </details>
     </div>
     </details>
     <button id="reset" type="button" hidden>Clear filters</button>   <!-- script hook only: the "Clear" link on the Filters line is the visible way -->
@@ -459,7 +474,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
   </div>
   <ul id="list"></ul>
-  <footer><div id="stats"></div><div class="footlinks"><button class="link" id="openAbout" type="button">About this project</button><span>We link out, never book or charge</span></div><div id="attr"></div></footer>
+  <footer><div id="stats"></div><div class="footlinks"><button class="link" id="openAbout" type="button">About this project</button><a class="hublink" href="hub.html">Project hub</a><span>We link out, never book or charge</span></div><div id="attr"></div></footer>
 </aside>
 
 <main id="map" aria-label="Map of racket-sport venues in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico"></main>
@@ -1794,6 +1809,7 @@ function syncControls() {
   $("modePlay").setAttribute("aria-pressed", state.mode === "play"); $("modeWatch").setAttribute("aria-pressed", state.mode === "watch"); $("modeTrips").setAttribute("aria-pressed", state.mode === "trips");
   if (HAS_UNLIT !== null) { $("chipUnlit").hidden = !HAS_UNLIT; if (!HAS_UNLIT) state.on.delete("unlit"); }
   for (const b of document.querySelectorAll("[data-k]")) b.setAttribute("aria-pressed", state.on.has(b.dataset.k));
+  if (state.tier || state.offers.size || document.querySelector('#moreFilters2 [data-k][aria-pressed="true"]')) $("moreFilters2").open = true;   // an active chip is never left hidden
   $("openNote").hidden = !state.on.has("opennow");
   for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", state.offers.has(b.dataset.o));
 }
