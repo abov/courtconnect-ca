@@ -65,6 +65,8 @@ def main() -> None:
     sett = con.sql("select setting, count(*) from core.dim_court group by 1 order by 2 desc").fetchall()
     setting = con.sql("""select region, venues, indoor_confirmed, indoor_inferred, outdoor_confirmed, outdoor_likely, unknown, confirmed_pct, unknown_pct
                          from marts.mart_venue_setting_coverage order by venues desc, region""").fetchall()
+    surf_cov = con.sql("""select region, venues, surface_confirmed, surface_inferred, surface_unknown, surface_unknown_pct
+                          from marts.mart_venue_setting_coverage order by venues desc, region""").fetchall()
     status: dict[str, int] = {}
     for r in rows:
         status[r[1]] = status.get(r[1], 0) + 1
@@ -96,6 +98,10 @@ def main() -> None:
           "| Region | Venues | Confirmed % | Unknown % | Indoor confirmed | Indoor inferred | Outdoor confirmed | Outdoor likely | Unknown |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
           *[f"| {r[0]} | {r[1]:,} | {r[7]} | {r[8]} | {r[2]:,} | {r[3]:,} | {r[4]:,} | {r[5]:,} | {r[6]:,} |" for r in setting],
           "\nInferred indoor and likely outdoor are guesses, labelled inferred on the map; only the confirmed columns come from a tag or a hand entry.\n",
+          "Venues by playing surface (`marts.mart_venue_setting_coverage`; stated for some sport = an OSM surface tag, a hand entry or a venue_surface row; inferred = `mart_venue_finder.surface_inferred_reason`, labelled inferred on the map):\n",
+          "| Region | Venues | Surface stated | Surface inferred | Surface unknown | Unknown % |", "|---|---:|---:|---:|---:|---:|",
+          *[f"| {r[0]} | {r[1]:,} | {r[2]:,} | {r[3]:,} | {r[4]:,} | {r[5]} |" for r in surf_cov],
+          "",
           """**Read this before using the surface or indoor filters.**
 - Most OpenStreetMap courts have **no surface tag**, so "unknown" is the biggest bucket. Clay, grass and sand courts exist,
   but only a handful are tagged as such.

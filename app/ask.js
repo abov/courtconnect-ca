@@ -214,7 +214,8 @@
       if (v.xu) bits.push("public access not confirmed");
       if (f & 4) bits.push("free"); if (f & 1) bits.push("lit (tagged)"); else if (f & 16) bits.push("no lights (tagged)"); else if (f & 64) bits.push("likely lit (inferred: indoor courts)");
       if (p[1]) bits.push(p[1] + " court" + (p[1] > 1 ? "s" : ""));
-      const surf = Object.entries(SURF).filter(([b]) => p[2] & b).map(([b, l]) => b === "2" && !(p[2] & 256) ? "likely outdoor (inferred)" : l);   // 256 = outdoor confirmed
+      const surf = Object.entries(SURF).filter(([b]) => p[2] & b).map(([b, l]) => b === "2" && !(p[2] & 256) ? "likely outdoor (inferred)"
+        : (p[2] & 16384) && ["4", "32", "64"].includes(b) ? "likely " + l + " (inferred)" : l);   // 256 = outdoor confirmed; 16384 = surface inferred (no tag or page states it)
       if (!(p[2] & 1) && (p[2] & 512)) surf.unshift("likely indoor (inferred)");   // 512 = indoor inferred (indoor-only sport or "indoor" in the name)
       if (surf.length) bits.push(surf.join("/"));
       const off = [...(v.o || "")].map(c => OFFER[c]).filter(Boolean); if (off.length) bits.push("offers " + off.join(", "));
