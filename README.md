@@ -15,14 +15,18 @@ Builders and AI tools: [`app/data/venues.json`](app/data/venues.json), the [data
 **Stack:** Python ingestion, a tested dbt project on DuckDB, a static MapLibre page on GitHub Pages. No server, accounts or cookies. Map data from OpenStreetMap and Overture Maps ([`NOTICE.md`](NOTICE.md)); Google Places is not used ([ADR 0005](docs/decisions/0005-overture-places-and-google-terms.md)) and only public pages are read ([ADR 0007](docs/decisions/0007-confirmation-levels-and-leads.md)). Architecture: [`docs/architecture.md`](docs/architecture.md).
 
 ## Run it
+Python 3.12. No database or account needed to look around:
 ```bash
-pip install -r requirements.txt
-make fresh-db   # rebuild the database from the shared raw data (~1 min)
-make demo       # or extract, load, build and test from public sources (extract ~15 min)
-make app-data   # export the map data
-make app        # open http://localhost:8765
+pip install -r requirements.txt            # or `make setup` for a .venv
+python ingestion/split_app_data.py         # builds the map's two data files from the committed venues.json
+make app                                   # open http://localhost:8765 (no `make`: python -m http.server 8765 --directory app)
 ```
-`make build` (dbt seeds, models and tests) is the main check after any change to `transform/`. Every `make` target: [`docs/commands.md`](docs/commands.md). Routes without a full extract, the sample-data build and the Windows helpers are in [`docs/data_guide.md`](docs/data_guide.md). The raw data is not stored in this repo, and the `.duckdb` file is never committed.
+To build the data yourself, use the small committed sample (Pasadena area, what CI runs; no extract, a few minutes):
+```bash
+python ingestion/load_raw.py --data-dir ci/fixtures
+make build                                 # dbt seeds, models and tests: the main check after any change to `transform/`
+```
+Do not run `make app-data` on a sample build: it would overwrite the committed `app/data/venues.json` with sample data. For the real data, `make demo` extracts, loads and builds from public sources (extract ~15 min); maintainers with the shared raw folder use `make fresh-db` (~1 min) and then `make app-data`. Every `make` target: [`docs/commands.md`](docs/commands.md). The raw data is not stored in this repo, and the `.duckdb` file is never committed.
 
 ## Edit the data
 Data lives in seeds under `transform/seeds/`: edit them, then `make build` and `make app-data`. Which seed does what, and how the sports list is synced from its sheet: [data guide](docs/data_guide.md).
