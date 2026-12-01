@@ -30,7 +30,7 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
      q name quality: c confirmed (court/operator name or hand-curated), p business listing, i inferred from nearby park/school, u unnamed
                 (q i names shared in a city carry a computed "(north courts, 6 courts)" suffix: position + court count, not a source)
      s source: o OpenStreetMap, p places, b both, m hand-curated
-     f venue bits: 1 lit (tagged lit=yes), 2 public, 4 free, 8 members-only (marked private/members, not marked public), 16 tagged unlit (a court is tagged lit=no and none is lit; neither 1 nor 16 = lights unknown)      p[i][2] sport bits: 1 indoor, 2 outdoor (tagged or likely), 4 sand, 8 clay, 16 grass, 32 hard, 64 turf, 256 outdoor confirmed (tag or hand entry; 2 without 256 = inferred), 512 indoor INFERRED (no stated setting; indoor-only sport per the sheet or 'indoor' in the venue name; never with 1), 2048 covered (roofed, open sides; always with 2 and 256: still outdoor),
+     f venue bits: 1 lit (tagged lit=yes), 2 public, 4 free, 8 members-only (marked private/members, not marked public), 16 tagged unlit (a court is tagged lit=no and none is lit; neither 1 nor 16 = lights unknown)      p[i][2] sport bits: 1 indoor, 2 outdoor (tagged or likely), 4 sand, 8 clay, 16 grass, 32 hard, 64 turf, 256 outdoor confirmed (tag or hand entry; 2 without 256 = inferred), 512 indoor INFERRED (no stated setting; untagged pitch inside a mapped building, indoor-only sport per the sheet or 'indoor' in the venue name; never with 1), 4096 = that inference is 'inside a mapped building' (always with 512), 2048 covered (roofed, open sides; always with 2 and 256: still outdoor),
         128 = only hitting walls support this sport here (inferred from the wall type, courts = walls); no surface bits then
   meta.venues counts every venue in `venues`; meta.hitting_walls the hitting-wall ones (kd 'w'); meta.walls the individual walls; meta.walls_unchecked the mapped handball/wall courts of unchecked type (left out)
 """
@@ -157,7 +157,7 @@ def main() -> None:
 
     rows = con.execute("""
         select venue_id, venue_name, name_source, venue_source, venue_kind, in_courts, sport_name, courts_for_sport, lat, lon, city, region, address_line,
-               website_usable, offerings, address_source, address_distance_m, has_indoor, has_outdoor, has_outdoor_tagged, has_covered, indoor_inferred, has_sand_beach, has_clay, has_grass, has_hard, has_turf,
+               website_usable, offerings, address_source, address_distance_m, has_indoor, has_outdoor, has_outdoor_tagged, has_covered, indoor_inferred, indoor_inferred_reason, has_sand_beach, has_clay, has_grass, has_hard, has_turf,
                has_lit_courts, has_unlit_courts, is_confirmed_public, has_free_courts, is_members_only, also_listed_as, near_street, is_home_like
         from marts.mart_venue_finder""").fetchall()
 
@@ -220,7 +220,7 @@ def main() -> None:
 
     venues: dict[str, dict] = {}
     entries: dict[str, list] = defaultdict(list)
-    for (vid, name, nsrc, vsrc, kind, in_courts, sport, courts, lat, lon, city, region, addr, web, offers, asrc, adist, indoor, outdoor, outdoor_tagged, covered, indoor_inf, sand, clay, grass, hard, turf,
+    for (vid, name, nsrc, vsrc, kind, in_courts, sport, courts, lat, lon, city, region, addr, web, offers, asrc, adist, indoor, outdoor, outdoor_tagged, covered, indoor_inf, indoor_why, sand, clay, grass, hard, turf,
          lit, unlit, public, free, members, also, near, home) in rows:
         if lat is None or lon is None:
             continue
@@ -253,7 +253,7 @@ def main() -> None:
                 venues[vid]["ns"] = near
             if also:
                 venues[vid]["al"] = also   # other listed names at the same address (merged duplicates)
-        mask = sum(bit for flag, bit in ((indoor, 1), (outdoor, 2), (sand, 4), (clay, 8), (grass, 16), (hard, 32), (turf, 64), (outdoor and outdoor_tagged, 256), (indoor_inf and not indoor, 512), (covered and outdoor, 2048)) if flag) if in_courts else 128   # 128: only walls support this sport here
+        mask = sum(bit for flag, bit in ((indoor, 1), (outdoor, 2), (sand, 4), (clay, 8), (grass, 16), (hard, 32), (turf, 64), (outdoor and outdoor_tagged, 256), (indoor_inf and not indoor, 512), (covered and outdoor, 2048), (indoor_inf and not indoor and indoor_why == 'in_building', 4096)) if flag) if in_courts else 128   # 128: only walls support this sport here
         entries[vid].append([sport_index[sport], int(courts or 0), mask])
         venues[vid]["_o"] = venues[vid].get("_o", set()) | {c for c in (venues[vid]["o"] or "")}
 

@@ -38,6 +38,15 @@ deduped as (
     )
 )
 
+-- the building way an UNTAGGED pitch's centre lies in (ingestion/extract_osm_court_buildings.py; empty table until that pass runs)
+, with_building as (
+    select d.*,
+           (select 'way/' || cast(min(cast(b.building_osm_id as bigint)) as varchar)
+            from {{ source('raw', 'osm_court_buildings') }} b
+            where b.osm_type = d.osm_type and b.osm_id = d.osm_id)   as host_building_id
+    from deduped d
+)
+
 select
     osm_type || '/' || cast(osm_id as varchar)                as court_id,
     nullif(trim(name), '')                                    as court_name,
@@ -73,6 +82,8 @@ select
         when building is not null and lower(building) <> 'no'                           then 'indoor'
         when lower(coalesce(covered, '')) = 'yes'                                       then 'covered'
         when lower(coalesce(indoor, '')) = 'no'                                         then 'outdoor'
+        -- untagged pitch whose centre is inside a mapped building way: INFERRED indoor (never shown as confirmed). Any indoor=* / covered=* value blocks it.
+        when leisure = 'pitch' and host_building_id is not null and indoor is null and covered is null and building is null then 'likely_indoor'
         when leisure = 'pitch'                                                          then 'likely_outdoor'  -- untagged: an assumption, not data
         else 'unknown'
     end                                                       as setting,
@@ -98,6 +109,7 @@ select
     nullif(trim(case when region = 'MX' then concat_ws(' ', addr_street, addr_housenumber) else concat_ws(' ', addr_housenumber, addr_street) end), '') as address_line,   -- Mexico writes street then number (ADR 0034)
     nullif(trim(addr_city), '')                               as city,
     lower(nullif(trim(building), ''))                       as building,
+    host_building_id,                                         -- building way around the pitch centre (inferred indoor evidence; set only for untagged pitches)
     extracted_at,
     {{ region_code('region') }}                               as region
-from deduped
+from with_building
