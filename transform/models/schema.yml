@@ -1467,6 +1467,10 @@ models:
         data_type: boolean
       - name: has_lit_courts
         data_type: boolean
+        description: Some court is tagged lit=yes in OpenStreetMap. False means not tagged lit, never "no lights".
+      - name: has_unlit_courts
+        data_type: boolean
+        description: Some court is tagged lit=no in OpenStreetMap (hand entries and Overture places are never flagged). The export calls a venue unlit only when no court is lit.
       - name: is_confirmed_public
         data_type: boolean
         description: True only when the data marks the courts public. False means unknown, not private.

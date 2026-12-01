@@ -67,6 +67,7 @@ osm_venues as (
         min(city)                                             as city,
         min(region)                                           as region,   -- one venue, one region (a cluster on the border takes the first code)
         max(case when is_lit then 1 else 0 end) = 1                   as has_lit_courts,
+        max(case when is_unlit then 1 else 0 end) = 1                 as has_unlit_courts,   -- some court tagged lit=no (the export flags a venue unlit only when none is lit)
         max(case when access_type = 'public' then 1 else 0 end) = 1   as is_confirmed_public,
         max(case when access_type in ('private', 'members') then 1 else 0 end) = 1 as has_members_courts,
         max(case when is_free then 1 else 0 end) = 1                  as has_free_courts,
@@ -130,7 +131,7 @@ osm_final as (
         coalesce(v.city, pl.city)                             as city,
         v.region,
         bm.offerings                                          as offerings,
-        v.has_lit_courts, (v.is_confirmed_public or coalesce(bm.is_public, false)) as is_confirmed_public, v.has_free_courts,
+        v.has_lit_courts, v.has_unlit_courts, (v.is_confirmed_public or coalesce(bm.is_public, false)) as is_confirmed_public, v.has_free_courts,
         -- members-only = marked private/members and nothing says public (the only access signal we hold; unmarked venues are NOT assumed public)
         ((v.has_members_courts or coalesce(bm.is_members, false)) and not (v.is_confirmed_public or coalesce(bm.is_public, false))) as is_members_only,
         v.has_indoor, v.has_outdoor, v.has_covered,
@@ -186,7 +187,7 @@ places_only as (
         p.city,
         p.region,
         bm.offerings                                          as offerings,
-        false as has_lit_courts, coalesce(bm.is_public, false) as is_confirmed_public, false as has_free_courts,
+        false as has_lit_courts, false as has_unlit_courts, coalesce(bm.is_public, false) as is_confirmed_public, false as has_free_courts,
         (coalesce(bm.is_members, false) and not coalesce(bm.is_public, false)) as is_members_only,
         cast(null as boolean) as has_indoor, false as has_outdoor, false as has_covered,   -- an Overture place says nothing about indoor/outdoor: unknown, not "outdoor"
         'unknown'                                             as indoor_basis,
@@ -225,6 +226,7 @@ manual_final as (
         min(region)                                           as region,
         min(offerings)                                        as offerings,
         false as has_lit_courts,
+        false as has_unlit_courts,
         max(case when access_type = 'public' then 1 else 0 end) = 1 as is_confirmed_public,
         false as has_free_courts,
         max(case when access_type in ('private', 'members') then 1 else 0 end) = 1

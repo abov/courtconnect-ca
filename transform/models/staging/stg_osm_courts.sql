@@ -78,6 +78,7 @@ select
     end                                                       as setting,
 
     lower(coalesce(lit, '')) = 'yes'                          as is_lit,
+    lower(coalesce(lit, '')) = 'no'                           as is_unlit,   -- tagged lit=no; blank = unknown, never "no lights"
     case lower(coalesce(access, ''))
         when 'yes' then 'public'
         when 'public' then 'public'

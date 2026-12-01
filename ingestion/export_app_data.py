@@ -30,7 +30,7 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
      q name quality: c confirmed (court/operator name or hand-curated), p business listing, i inferred from nearby park/school, u unnamed
                 (q i names shared in a city carry a computed "(north courts, 6 courts)" suffix: position + court count, not a source)
      s source: o OpenStreetMap, p places, b both, m hand-curated
-     f venue bits: 1 lit, 2 public, 4 free, 8 members-only (marked private/members, not marked public)      p[i][2] sport bits: 1 indoor, 2 outdoor (tagged or likely), 4 sand, 8 clay, 16 grass, 32 hard, 64 turf, 256 outdoor confirmed (tag or hand entry; 2 without 256 = inferred), 512 indoor INFERRED (no stated setting; indoor-only sport per the sheet or 'indoor' in the venue name; never with 1), 2048 covered (roofed, open sides; always with 2 and 256: still outdoor),
+     f venue bits: 1 lit (tagged lit=yes), 2 public, 4 free, 8 members-only (marked private/members, not marked public), 16 tagged unlit (a court is tagged lit=no and none is lit; neither 1 nor 16 = lights unknown)      p[i][2] sport bits: 1 indoor, 2 outdoor (tagged or likely), 4 sand, 8 clay, 16 grass, 32 hard, 64 turf, 256 outdoor confirmed (tag or hand entry; 2 without 256 = inferred), 512 indoor INFERRED (no stated setting; indoor-only sport per the sheet or 'indoor' in the venue name; never with 1), 2048 covered (roofed, open sides; always with 2 and 256: still outdoor),
         128 = only hitting walls support this sport here (inferred from the wall type, courts = walls); no surface bits then
   meta.venues counts every venue in `venues`; meta.hitting_walls the hitting-wall ones (kd 'w'); meta.walls the individual walls; meta.walls_unchecked the mapped handball/wall courts of unchecked type (left out)
 """
@@ -158,7 +158,7 @@ def main() -> None:
     rows = con.execute("""
         select venue_id, venue_name, name_source, venue_source, venue_kind, in_courts, sport_name, courts_for_sport, lat, lon, city, region, address_line,
                website_usable, offerings, address_source, address_distance_m, has_indoor, has_outdoor, has_outdoor_tagged, has_covered, indoor_inferred, has_sand_beach, has_clay, has_grass, has_hard, has_turf,
-               has_lit_courts, is_confirmed_public, has_free_courts, is_members_only, also_listed_as, near_street, is_home_like
+               has_lit_courts, has_unlit_courts, is_confirmed_public, has_free_courts, is_members_only, also_listed_as, near_street, is_home_like
         from marts.mart_venue_finder""").fetchall()
 
     # Hitting-wall venues (ADR 0032): one row per wall pin that stands at no listed court venue. Unknown lit / free flags are left out of hw, never exported as 0.
@@ -221,7 +221,7 @@ def main() -> None:
     venues: dict[str, dict] = {}
     entries: dict[str, list] = defaultdict(list)
     for (vid, name, nsrc, vsrc, kind, in_courts, sport, courts, lat, lon, city, region, addr, web, offers, asrc, adist, indoor, outdoor, outdoor_tagged, covered, indoor_inf, sand, clay, grass, hard, turf,
-         lit, public, free, members, also, near, home) in rows:
+         lit, unlit, public, free, members, also, near, home) in rows:
         if lat is None or lon is None:
             continue
         if vid not in venues:
@@ -237,7 +237,7 @@ def main() -> None:
                 "a": (addr.title() if addr and asrc == "overture_nearest" and addr.isupper() else addr) or "",   # county point data is often ALL CAPS
                 "w": web or "",
                 "o": "".join(OFFER_CODES[o] for o in (offers or "").split(";") if o in OFFER_CODES),
-                "f": (1 if lit else 0) | (2 if public else 0) | (4 if free else 0) | (8 if members else 0),
+                "f": (1 if lit else 0) | (2 if public else 0) | (4 if free else 0) | (8 if members else 0) | (16 if unlit and not lit else 0),
             }
             if kind == "hitting_wall":
                 venues[vid]["kd"] = "w"
