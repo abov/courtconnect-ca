@@ -153,7 +153,7 @@ def check(issue, venues, keys, mentions, today, owner=""):
         notes.append("already in seeds (" + ", ".join(sorted(mentions[issue["number"]])) + "): close the issue if the PR merged")
     if "approved" in labels:
         notes.append(f"approved: look for PR branch suggest/issue-{issue['number']}")
-    if age > STALE_DAYS and not issue.get("comments") and "approved" not in labels:
+    if age > STALE_DAYS and not issue.get("comments") and "approved" not in labels and "setting-report" not in labels:   # setting reports are counted by make setting-reports, not answered one by one
         notes.append(f"waiting {age} days with no reply")
 
     author = (issue.get("author") or {}).get("login", "?")

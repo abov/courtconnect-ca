@@ -24,6 +24,7 @@ The long version is the owner's Google Sheet [RacketConnect tool dictionary](htt
 ## Data quality and governance
 - Evidence required on every seed fact (`evidence` + `verified_on`); confirmation levels; `inferred` labels and provenance fields (`address_source`, `address_distance_m`).
 - Privacy: homes show the city only, no personal contact in outbound requests, phone numbers never exported.
+- Players' indoor/outdoor reports (map popup -> GitHub issue form, counted by `ci/aggregate_setting_reports.py`, rows only when 2+ reporters agree; ADR 0008 update 2026-12-01). The private tool dictionary sheet needs a row for it.
 - Quality scorecard with a 35-day freshness SLA and a no-regression check; link and website checkers; coverage reports; hand-labelled gold set for the match (`make eval-match`).
 - ADRs as the decision record.
 
