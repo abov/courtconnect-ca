@@ -191,3 +191,7 @@ day,event,detail,count
 2026-11-21,sport,,1
 2026-11-21,sport-pick,Crossminton,1
 2026-11-21,venue-open,,1
+2026-11-30,demand-when,mon-pm,1
+2026-11-30,demand-where,El Segundo CA,1
+2026-11-30,demand-where,Hawthorne CA,1
+2026-11-30,venue-open,,1
