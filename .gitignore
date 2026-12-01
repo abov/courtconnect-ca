@@ -14,8 +14,6 @@ transform/.user.yml
 !.claude/skills/
 !.claude/hooks/
 !.claude/settings.json
-.venv-aerial/
-data/aerial/
 data/reader_cache/
 dist/
 .venv-edr/
