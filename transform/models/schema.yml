@@ -1449,6 +1449,9 @@ models:
       - name: has_outdoor_tagged
         description: "Outdoor stated by an OSM tag (outdoor / covered) or a hand entry; has_outdoor without this is the untagged-pitch assumption (inferred)."
         data_type: boolean
+      - name: indoor_inferred
+        description: "INFERRED indoor where no tag or hand entry states a setting (has_indoor null, has_outdoor_tagged false): the sport sheet lists the sport as indoor-only (dim_sport.special_surface = 'indoor') and the venue name has no 'park'/'playground', or the venue name has the word 'indoor' (not 'outdoor'). Never a confirmed fact; export bit 512."
+        data_type: boolean
       - name: has_sand_beach
         data_type: boolean
       - name: has_clay

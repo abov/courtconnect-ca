@@ -402,7 +402,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
         <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
         <button class="chip" data-k="outdoor" aria-pressed="false" title="Includes courts mapped without a tag, which are most likely outdoor (inferred)">Outdoor</button>
-        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet (often gyms and clubs)">Unknown</button>
+        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Unknown</button>
       </div>
     </div>
     <div>
@@ -631,7 +631,7 @@ document.addEventListener("click", ev => {
     if (typeof state !== "undefined" && state.sport >= 0 && sports[state.sport]) trackD("linkout-sport", sports[state.sport].n);
   }
 });
-const SURF = {indoor: 1, outdoor: 2, sand: 4, clay: 8, grass: 16, hard: 32, turf: 64, setunk: 512};   // 256 = outdoor confirmed by a tag or a person (export); 512 is the app-only "setting unknown" pick
+const SURF = {indoor: 1, outdoor: 2, sand: 4, clay: 8, grass: 16, hard: 32, turf: 64, setunk: 1024};   // export: 256 = outdoor confirmed by a tag or a person, 512 = indoor inferred; 1024 is the app-only "setting unknown" pick
 const QNAME = {c: "Name confirmed", p: "Listed business", i: "Name guessed from nearby park or school", u: "No name known"};
 const QTIP = {c: "The name comes from a source that names this place.", p: "Listed in a business places directory.", i: "Inferred: the name is a guess from the park or school the courts sit inside, not confirmed.", u: "Courts are mapped but no name is known."};
 const QSHORT = {c: "Name confirmed", p: "Listed business", i: "Name guessed", u: "No name"};
@@ -711,7 +711,7 @@ function showResume() {
 function surfMask() { let m = 0; for (const k of ["sand", "clay", "grass", "hard"]) if (state.on.has(k)) m |= SURF[k]; return m; }
 function setMask() { let m = 0; for (const k of ["indoor", "outdoor", "setunk"]) if (state.on.has(k)) m |= SURF[k]; return m; }
 // Indoor / Outdoor / Unknown: picks are OR'd. Unknown = no indoor and no outdoor bit (Overture places, untagged hand entries, wall-only spots).
-const setOk = (mask, tm) => !!(mask & tm & 3) || (!!(tm & 512) && !(mask & 3));
+const setOk = (mask, tm) => !!(mask & tm & 3) || (!!(tm & 1) && !!(mask & 512)) || (!!(tm & 1024) && !(mask & 515));   // Indoor includes inferred indoor (512); Unknown = no stated or inferred setting
 // Sports played on another sport's courts (sport_also_played.csv; the export gives them b = the host sports: Typti, Pitton, Loboton, Soft Tennis...)
 // have no programs of their own (owner 2026-10-20): the venue's offers and join links belong to the host sport. The "What they offer" filters
 // then match nothing and the offers are not shown.
@@ -1207,11 +1207,14 @@ function sportParts(v, withOptional = true) {
 }
 const sportLine = v => sportParts(v, false).main;   // list rows stay short: the optional sports show in the popup's Plays line
 const famOf = n => { const i = n.indexOf(": "); return i > 0 ? n.slice(0, i) : null; };
+// why the export set bit 512: the sheet lists the sport as indoor-only (sx "i"), else the venue name says "indoor" (same rule as mart_venue_finder.indoor_inferred)
+const indoorWhy = (v, entry) => (entry ? [entry] : v.p.filter(p => p[2] & 512)).some(p => sports[p[0]] && sports[p[0]].sx === "i") ? "indoor-only sport" : "name says indoor";
 function facts(v, entry) {
   const out = [], m = entry ? entry[2] : v.m;
   if (m & 1) out.push("Indoor");
+  else if (m & 512) out.push("Likely indoor (inferred: " + indoorWhy(v, entry) + ")");   // 512 = export guess where nothing states a setting
   if (m & 2) out.push(m & 256 ? "Outdoor" : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
-  if (!(m & 3) && !(m & 128)) out.push("Indoor or outdoor: unknown");
+  if (!(m & 515) && !(m & 128)) out.push("Indoor or outdoor: unknown");
   for (const [k, label] of [["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"]]) if (m & SURF[k]) out.push(label);
   if (v.f & 1) out.push("Lights"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
 }
