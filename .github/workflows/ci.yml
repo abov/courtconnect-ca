@@ -49,8 +49,6 @@ jobs:
       - run: python ci/test_aggregate_setting_reports.py  # players' indoor/outdoor reports: agreement threshold, conflicts, no override of tags (ADR 0008), offline
       - run: python ingestion/split_app_data.py && node ci/test_split_data.js --measure  # the map's two data files rebuild venues.json exactly; prints the phone download size
       - run: python ci/test_opening_hours.py  # posted-hours parser, time zones and the browser evaluator, offline
-      - run: python ci/test_reconfirm_setting_rows.py  # monthly re-read of setting/surface/court rows: match rules, re-date vs lead vs queue, guard, offline
-      - run: python ci/test_setting_buckets_trend.py  # per-region bucket trend: one line per region per day, swing thresholds, offline
       - run: node chatbot/test_ask.js  # the Ask box's test questions (follow-ups, typos, dead ends); its pass count is shown on how-its-built.html
       - run: python ci/test_init_fork.py  # fork script (docs/fork_guide.md), offline
       - run: python ingestion/eval_match_gold.py --check
@@ -66,6 +64,8 @@ jobs:
       - run: python ci/check_page_reader.py  # ADR 0017 guard rail, offline (needs requests, pulled in by dbt)
       - run: python ci/test_osm_snapshot_diff.py  # OSM snapshot diff (ADR 0026) on a tiny fixture, offline (imports the extract module, needs requests)
       - run: python ci/test_reconfirm_manual_venues.py  # stale-venue re-read: re-dates only rows whose page names place + sport, offline
+      - run: python ci/test_reconfirm_setting_rows.py  # monthly re-read of setting/surface/court rows: match rules, re-date vs lead vs queue, guard, offline (needs requests, after the install)
+      - run: python ci/test_setting_buckets_trend.py  # per-region bucket trend: one line per region per day, swing thresholds, offline (needs duckdb, after the install)
       # CI never calls OpenStreetMap: it loads a small committed sample of real OSM data
       # (ci/fixtures, Pasadena area) and builds + tests the entire project on DuckDB.
       - run: python ingestion/load_raw.py --data-dir ci/fixtures
