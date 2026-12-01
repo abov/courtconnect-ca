@@ -1,6 +1,6 @@
 name: Weekly audit
 
-# ADR 0019 safety net, rule-based (docs/merge_gate_threat_model.md gap 4). Mondays: opens one issue listing last
+# ADR 0019 safety net, rule-based (docs/merge_gate_threat_model.md gap 4; the R0 merge gate itself was retired 2026-12-01). Mondays: opens one issue listing last
 # week's merged PRs that touched guarded paths or merged without a green dbt-build, plus a reproducible 10% sample
 # to spot-check. Also the "no scheduled-chain PR in 20 days" alert: the run fails (and GitHub emails the owner) when it fires.
 on:
