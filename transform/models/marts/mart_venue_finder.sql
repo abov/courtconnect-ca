@@ -8,6 +8,7 @@ with osm_facts as (
              when max(case when c.setting in ('outdoor', 'covered') then 1 else 0 end) = 1 then false end as has_indoor,   -- null = unknown
         max(case when c.setting in ('outdoor', 'likely_outdoor', 'covered') then 1 else 0 end) = 1  as has_outdoor,
         max(case when c.setting in ('outdoor', 'covered') then 1 else 0 end) = 1                    as has_outdoor_tagged,   -- outdoor from a tag, not the untagged-pitch assumption
+        max(case when c.setting = 'covered' then 1 else 0 end) = 1                                  as has_covered,   -- roofed, open sides (OSM covered=yes); also counted in has_outdoor and has_outdoor_tagged
         max(case when c.surface_type = 'sand' then 1 else 0 end) = 1                                as has_sand_beach,
         max(case when c.surface_type = 'clay' then 1 else 0 end) = 1                                as has_clay,
         max(case when c.surface_type = 'grass' then 1 else 0 end) = 1                               as has_grass,
@@ -26,7 +27,8 @@ seed_setting as (
         bvs.venue_id,
         bvs.sport_id,
         max(case when o.setting in ('indoor', 'both') then 1 else 0 end) = 1             as is_indoor,
-        max(case when o.setting in ('outdoor', 'covered', 'both') then 1 else 0 end) = 1 as is_outdoor
+        max(case when o.setting in ('outdoor', 'covered', 'both') then 1 else 0 end) = 1 as is_outdoor,
+        max(case when o.setting = 'covered' then 1 else 0 end) = 1                       as is_covered
     from {{ ref('venue_setting') }} o
     join {{ ref('dim_venue') }} dv
       on starts_with(dv.venue_id, trim(o.venue_id))
@@ -77,6 +79,8 @@ select
     case when ss.venue_id is not null then ss.is_outdoor or coalesce(f.has_outdoor_tagged, false)
          when v.venue_source = 'manual' then v.has_outdoor and v.indoor_basis <> 'unknown'
          else coalesce(f.has_outdoor_tagged, false) end       as has_outdoor_tagged,   -- outdoor stated by an OSM tag, a hand entry or a venue_setting row; false = inferred or unknown
+    case when ss.venue_id is not null then ss.is_covered or coalesce(f.has_covered, false)
+         when v.venue_source = 'manual' then v.has_covered else coalesce(f.has_covered, false) end    as has_covered,   -- a court is tagged (or a venue_setting row says) covered: roofed, open sides; still true in has_outdoor / has_outdoor_tagged
     -- INFERRED indoor, only where nothing states a setting (no indoor/outdoor tag, no hand-entered setting): (a) the sport sheet lists the sport as
     -- indoor-only (dim_sport.special_surface = 'indoor': squash, racquetball, 4-wall paddleball, ...) and the name has no "park"/"playground", or (b) the venue's own name has the word
     -- "indoor" and not "outdoor". Never overrides has_indoor; the map labels it "Likely indoor (inferred)". Kept tight on purpose: "club", "gym",
