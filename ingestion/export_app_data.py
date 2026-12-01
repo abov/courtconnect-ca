@@ -1,6 +1,7 @@
 """Export the venue finder to a compact JSON file for the static map app (app/data/venues.json).
 
     python ingestion/export_app_data.py            (or: make app-data)
+    python ingestion/export_app_data.py --allow-drop   write even if a region lost >20% of its venues vs the committed file
 
 Deliberately NOT exported: phone numbers (some belong to individual instructors), Google IDs, and raw record ids.
 Websites are exported only when `website_usable` is set, so dead links never reach the page.
@@ -37,6 +38,7 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from collections import defaultdict
 from datetime import date
@@ -106,8 +108,37 @@ def dump_lines(doc):
     return ("," + NL).join(parts) + "}" + NL
 
 
+def committed_region_counts() -> dict:
+    """Venues per region in the committed venues.json (git HEAD; the file on disk if git has none)."""
+    try:
+        text = subprocess.run(["git", "show", "HEAD:" + OUT.as_posix()], capture_output=True, text=True, encoding="utf-8",
+                              check=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        text = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+    counts: dict = defaultdict(int)
+    for v in (json.loads(text).get("venues", []) if text else []):
+        counts[v.get("r")] += 1
+    return counts
+
+
+def check_region_drop(out_venues: list, allow: bool) -> None:
+    """Stop before writing when a region loses >20% of its venues (100+ before) versus the committed file.
+
+    A cloud checkout missing a raw file (osm_courts_bc.csv, 2026-12-01: BC 1,272 -> 334) otherwise exports silently.
+    """
+    old, new = committed_region_counts(), defaultdict(int)
+    for v in out_venues:
+        new[v["r"]] += 1
+    drops = [f"{r} {old[r]:,} -> {new[r]:,}" for r in sorted(old, key=str) if old[r] >= 100 and new[r] < 0.8 * old[r]]
+    if drops and not allow:
+        sys.exit("venues.json NOT written: venues dropped sharply by region versus the committed file: " + "; ".join(drops)
+                 + ". A raw file is probably missing (cloud: compare data/raw with courtconnect-data raw/). "
+                 "Pass --allow-drop if the drop is real.")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    allow_drop = "--allow-drop" in sys.argv[1:]
     con = duckdb.connect("courtconnect.duckdb", read_only=True)
 
     gaps = con.execute("""
@@ -386,6 +417,7 @@ def main() -> None:
         "link_outs": sum(len(v.get("ac", [])) for v in out_venues),
         "attribution": "Venue data: OpenStreetMap contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive / Apache / CC0), plus hand-curated entries.",
     }
+    check_region_drop(out_venues, allow_drop)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(dump_lines({"meta": meta, "sports": sports, "venues": out_venues, "hours": hours_table, "events": events, "social": social, "vacations": vacations, "platforms": platforms, "gear": gear}),
                    encoding="utf-8", newline=NL)   # LF on Windows too: the merge driver and .gitattributes expect it

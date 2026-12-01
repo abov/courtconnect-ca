@@ -55,6 +55,13 @@ def unpack(src: Path, dest: Path) -> None:
         print(f"  {name}: {(dest / name).stat().st_size / 1e6:.1f} MB")
 
 
+def missing_region_files(dest: Path) -> list[str]:
+    """Per-region OSM files absent from the raw folder (CA uses the unsuffixed name); a gap silently drops that region's pins."""
+    regions = json.loads((ROOT / "ingestion" / "regions.json").read_text(encoding="utf-8"))["regions"]
+    want = [f"{stem}{'' if code == 'CA' else '_' + code.lower()}.csv" for code in regions for stem in ("osm_courts", "osm_parents")]
+    return [n for n in want if not (dest / n).exists()]
+
+
 HUB = "https://hub.getdbt.com/api/v1/{}.json"
 PKG_DIR = ROOT / "transform" / "dbt_packages"
 
@@ -125,6 +132,10 @@ def main() -> None:
     src, dest = find_data_repo(a.data_repo), raw_dir()
     print(f"unpacking {src} -> {dest}")
     unpack(src, dest)
+    missing = missing_region_files(dest)
+    if missing:   # 2026-12-01: no osm_courts_bc.csv, so BC exported 334 venues instead of 1,272
+        print("WARNING: raw region files missing (push them to courtconnect-data raw/; venues.json export will refuse "
+              "the drop): " + ", ".join(missing))
 
     if importlib.util.find_spec("dbt") is None:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")], check=True)
