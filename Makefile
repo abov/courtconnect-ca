@@ -5,7 +5,7 @@ STATES = $(shell $(PY) -c "import sys; sys.path.insert(0, 'ingestion'); import o
 RAW = $(shell $(PY) ingestion/rawdir.py)   # shared raw-CSV folder: the main checkout's data/raw, even from a worktree
 
 # Without this, `make app` and `make docs` see the app/ and docs/ directories and report "up to date".
-.PHONY: extract-court-buildings rank-rechecks check-pages reconfirm find-websites setup extract fetch-data push-data fresh-db extract-boundaries extract-boundaries-mx extract-boundaries-ca city-boundaries extract-addresses reverse-geocode extract-places search-terms extract-osm extract-walls extract-la sport-map sync-sports check-websites load deps build build-changed observability ops-metrics agent-activity demo refresh docs app-data changes app report check-links rank-review eval-match quality dashboard-data stats hub usage interest market-snapshot sync-reports issues feedback ask-feedback exception-queue
+.PHONY: extract-court-buildings rank-rechecks check-pages reconfirm find-websites setup extract fetch-data push-data fresh-db extract-boundaries extract-boundaries-mx extract-boundaries-ca city-boundaries extract-addresses reverse-geocode extract-places search-terms extract-osm extract-walls extract-la sport-map sync-sports check-websites load deps build build-changed observability ops-metrics agent-activity demo refresh docs app-data changes app report check-links rank-review eval-match quality dashboard-data stats hub usage interest market-snapshot sync-reports setting-reports issues feedback ask-feedback exception-queue
 
 setup:            ## one-time: create venv and install deps
 	$(PY) -m venv .venv && .venv/bin/pip install -r requirements.txt || .venv/Scripts/pip install -r requirements.txt
@@ -178,6 +178,9 @@ sync-reports:     ## import approved community-form reports (Google Form) as see
 
 exception-queue:  ## print what still needs the owner: stuck PRs, failing SLAs, owner-call leads, stale rows (needs gh; ARGS=--no-gh offline; docs/self_service_plan.md)
 	$(PY) ci/exception_queue.py $(ARGS)
+
+setting-reports:  ## count players' indoor/outdoor reports (needs gh); proposes venue_setting_reports rows only when 2+ reporters agree; ARGS=--write appends them
+	$(PY) ci/aggregate_setting_reports.py $(ARGS)
 
 issues:           ## check open GitHub issues: what is missing, already done, duplicate or waiting (needs gh, read-only)
 	$(PY) ci/check_issues.py

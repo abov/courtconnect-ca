@@ -211,6 +211,30 @@ seeds:
       - name: verified_on
         tests: [not_null]
 
+  - name: venue_setting_reports
+    description: >
+      Indoor / outdoor / covered / both as players reported it from the map popup (GitHub setting-report issues or the community form), aggregated and proposed as a
+      reviewed PR by ci/aggregate_setting_reports.py (at least 2 different reporters, none disagreeing). Evidence is "community report". mart_venue_finder uses a row
+      only where nothing else states the setting (no venue_setting row, OSM tag or hand entry), with indoor_basis community_report and export bit 8192, so a report
+      never overrides an official page or a tag. Same keying as venue_setting: venue_id or the 10-character app id plus the pin's lat/lon; a blank sport applies to every sport.
+    columns:
+      - name: venue_id
+        tests: [not_null]
+      - name: lat
+        tests: [not_null]
+      - name: lon
+        tests: [not_null]
+      - name: setting
+        tests: [not_null]
+      - name: reports
+        description: How many different reporters agreed.
+      - name: last_report_on
+        description: Date of the newest agreeing report (the popup shows its month).
+      - name: evidence
+        tests: [not_null]
+      - name: verified_on
+        tests: [not_null]
+
   - name: venue_court_counts
     description: >
       A person's court count for one sport at one venue where the OpenStreetMap count is wrong (core.bridge_venue_sport replaces the count for a
@@ -940,12 +964,12 @@ models:
               arguments:
                 values: ['osm', 'osm+places', 'places_only', 'manual', 'walls']
       - name: indoor_basis
-        description: Where has_indoor comes from. has_indoor is true/false only with a basis; null (unknown) otherwise. page_quote and footprint are reserved for later evidence.
+        description: Where has_indoor comes from. has_indoor is true/false only with a basis; null (unknown) otherwise. community_report = players agreed (seeds/venue_setting_reports.csv), used only where no tag, hand entry or venue_setting row states a setting. page_quote and footprint are reserved for later evidence.
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['osm_tag', 'manual_seed', 'page_quote', 'footprint', 'unknown']
+                values: ['osm_tag', 'manual_seed', 'community_report', 'page_quote', 'footprint', 'unknown']
       - name: name_source
         tests:
           - accepted_values:
@@ -1472,6 +1496,9 @@ models:
       - name: has_covered
         description: "A court is tagged covered (OSM covered=yes, or setting 'covered' on a hand entry): roofed with open sides. Still true in has_outdoor and has_outdoor_tagged (open-air). Export bit 2048."
         data_type: boolean
+      - name: setting_report_on
+        description: "Date of the newest player report behind the setting (indoor_basis community_report); null when the setting is not from player reports. Export bit 4096 and field sr."
+        data_type: date
       - name: indoor_inferred
         description: "INFERRED indoor where no tag or hand entry states a setting (has_indoor null, has_outdoor_tagged false); true exactly when indoor_inferred_reason is set. Never a confirmed fact; export bit 512 (4096 too when the reason is in_building)."
         data_type: boolean
