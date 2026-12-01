@@ -39,7 +39,7 @@ select region, bucket, venues from (
 ```
 
 ```sql setting_unknown_trend
-select cast(date as date) as date, round(100.0 * sum(unknown) / sum(venues), 1) as unknown_pct
+select cast(date as date) as date, round(100.0 * sum(unknown) / nullif(sum(venues), 0), 1) as unknown_pct
 from courtconnect.setting_coverage group by 1 order by 1
 ```
 

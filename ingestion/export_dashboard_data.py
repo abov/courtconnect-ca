@@ -73,8 +73,9 @@ def main() -> None:
     hist = ROOT / "docs" / "setting_coverage_history.csv"   # indoor/outdoor venue buckets per region per run; `make quality` writes it
     if hist.exists():
         shutil.copyfile(hist, OUT / "setting_coverage.csv")
-    else:   # before the first scorecard run that writes it: header only, the dashboard section stays empty
-        write("setting_coverage.csv", ["date", "region", "venues", "indoor_confirmed", "indoor_inferred", "outdoor_confirmed", "outdoor_likely", "unknown", "confirmed_pct", "unknown_pct"], [])
+    else:   # before the first scorecard run that writes it: one explicit "no data yet" row. A header-only CSV becomes an empty Parquet file that DuckDB rejects and fails the whole dashboard build (2026-12-01).
+        write("setting_coverage.csv", ["date", "region", "venues", "indoor_confirmed", "indoor_inferred", "outdoor_confirmed", "outdoor_likely", "unknown", "confirmed_pct", "unknown_pct"],
+              [[date.today().isoformat(), "(no data yet)", 0, 0, 0, 0, 0, 0, "", ""]])
 
     s = json.loads((ROOT / "app" / "data" / "build_stats.json").read_text(encoding="utf-8"))
     # Venue and sport counts come from the map file itself so they always match the map; quality numbers keep the scorecard's own date.
