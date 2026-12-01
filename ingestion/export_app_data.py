@@ -30,7 +30,7 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
      q name quality: c confirmed (court/operator name or hand-curated), p business listing, i inferred from nearby park/school, u unnamed
                 (q i names shared in a city carry a computed "(north courts, 6 courts)" suffix: position + court count, not a source)
      s source: o OpenStreetMap, p places, b both, m hand-curated
-     f venue bits: 1 lit (tagged lit=yes), 2 public, 4 free, 8 members-only (marked private/members, not marked public), 16 tagged unlit (a court is tagged lit=no and none is lit; neither 1 nor 16 = lights unknown)      p[i][2] sport bits: 1 indoor, 2 outdoor (tagged or likely), 4 sand, 8 clay, 16 grass, 32 hard, 64 turf, 256 outdoor confirmed (tag or hand entry; 2 without 256 = inferred), 512 indoor INFERRED (no stated setting; untagged pitch inside a mapped building, indoor-only sport per the sheet or 'indoor' in the venue name; never with 1), 4096 = that inference is 'inside a mapped building' (always with 512), 2048 covered (roofed, open sides; always with 2 and 256: still outdoor),
+     f venue bits: 1 lit (tagged lit=yes), 2 public, 4 free, 8 members-only (marked private/members, not marked public), 16 tagged unlit (a court is tagged lit=no and none is lit), 64 lit INFERRED (a court is indoor, stated or inferred, and no lit tag says otherwise; none of 1, 16, 64 = lights unknown)      p[i][2] sport bits: 1 indoor, 2 outdoor (tagged or likely), 4 sand, 8 clay, 16 grass, 32 hard, 64 turf, 256 outdoor confirmed (tag or hand entry; 2 without 256 = inferred), 512 indoor INFERRED (no stated setting; untagged pitch inside a mapped building, indoor-only sport per the sheet or 'indoor' in the venue name; never with 1), 4096 = that inference is 'inside a mapped building' (always with 512), 2048 covered (roofed, open sides; always with 2 and 256: still outdoor),
         128 = only hitting walls support this sport here (inferred from the wall type, courts = walls); no surface bits then
   meta.venues counts every venue in `venues`; meta.hitting_walls the hitting-wall ones (kd 'w'); meta.walls the individual walls; meta.walls_unchecked the mapped handball/wall courts of unchecked type (left out)
 """
@@ -270,6 +270,8 @@ def main() -> None:
     out_venues = []
     for vid, v in venues.items():
         v["p"] = sorted(entries[vid])
+        if not (v["f"] & 17) and any(e[2] != 128 and e[2] & (1 | 512) for e in v["p"]):
+            v["f"] |= 64   # lit INFERRED: indoor courts (stated or inferred) are almost always lit; never set over a lit=yes / lit=no tag
         codes = set(v.pop("_o", set())) | {ACTION_OFFER[a[0]] for a in actions.get(vid, []) if a[0] in ACTION_OFFER}
         v["o"] = "".join(sorted(codes))
         if actions.get(vid):

@@ -410,6 +410,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <span class="l">Lights</span>
       <div class="chips" id="chipsLights" role="group" aria-label="Lights (only what the map tags: most courts are not tagged either way)">
         <button class="chip" data-k="lit" aria-pressed="false" title="Courts tagged as lit in OpenStreetMap. Hand-added places are not checked for lights, so many lit courts are not listed here">Lit (tagged)</button>
+        <button class="chip" data-k="litinf" aria-pressed="false" title="Inferred, not tagged: indoor courts are almost always lit, so venues with indoor courts are listed here. Check the venue before you go">Lit (inferred, indoor)</button>
         <button class="chip" id="chipUnlit" data-k="unlit" aria-pressed="false" hidden title="Courts tagged as having no lights in OpenStreetMap">Unlit (tagged)</button>
         <button class="chip" data-k="litunk" aria-pressed="false" title="No lights information yet: the map does not say either way, so these may or may not be lit">Unknown</button>
       </div>
@@ -718,9 +719,9 @@ function showResume() {
 
 // ---------- filtering ----------
 function surfMask() { let m = 0; for (const k of ["sand", "clay", "grass", "hard"]) if (state.on.has(k)) m |= SURF[k]; return m; }
-// Lights: picks are OR'd. f bit 1 = tagged lit, 16 = tagged unlit, neither = unknown (litunk is an app-only pick, 32).
-function lightMask() { let m = 0; for (const [k, b] of [["lit", 1], ["unlit", 16], ["litunk", 32]]) if (state.on.has(k)) m |= b; return m; }
-const lightOk = (f, m) => !!(m & f & 17) || (!!(m & 32) && !(f & 17));
+// Lights: picks are OR'd. f bit 1 = tagged lit, 64 = inferred lit (indoor), 16 = tagged unlit, none of them = unknown (litunk is an app-only pick, 32).
+function lightMask() { let m = 0; for (const [k, b] of [["lit", 1], ["litinf", 64], ["unlit", 16], ["litunk", 32]]) if (state.on.has(k)) m |= b; return m; }
+const lightOk = (f, m) => !!(m & f & 81) || (!!(m & 32) && !(f & 81));   // 81 = 1 tagged lit | 16 tagged unlit | 64 inferred lit (indoor)
 let HAS_UNLIT = null;   // set on load: the Unlit chip shows only once the export carries lit=no tags (f bit 16)
 function setMask() { let m = 0; for (const k of ["indoor", "outdoor", "covered", "setunk"]) if (state.on.has(k)) m |= SURF[k]; return m; }
 // Indoor / Outdoor / Unknown: picks are OR'd. Unknown = no indoor and no outdoor bit (Overture places, untagged hand entries, wall-only spots).
@@ -795,6 +796,7 @@ function eventNode(ev) {
   const cityPin = /city/.test(ev.pr);
   box.append(el("p", {class: "meta", text: (cityPin ? ev.c + " · venue TBA (pin shows the city)" : ev.v + ", " + ev.c)}));
   if (SCREENING.has(ev.f)) box.append(el("p", {class: "meta", text: "Shown on a screen here; not played at this venue."}));
+  else box.append(el("p", {class: "meta", text: "Likely lit (inferred: events are usually lit; check the event page)"}));
   if (ev.t) box.append(el("p", {text: ev.t}));
   const row = el("div", {class: "btnrow"});
   const info = ev.u ? safeUrl(ev.u) : "", tix = ev.k ? safeUrl(ev.k) : "";
@@ -906,7 +908,7 @@ function socialBadges(s) {
 const phoneWidth = () => window.matchMedia("(max-width: 800px)").matches;
 const popupRoom = () => [0, Math.round(map.getContainer().clientHeight * (phoneWidth() ? 0 : 0.22))];   // desktop: leave room above the pin for the popup; phones: it is a bottom sheet, so the pin is centred
 function socialDetails(s) {                                              // everything below the name and schedule, shared by both layouts
-  const parts = [], bits = [s.sl, s.pi, s.ll ? "Listed through " + fmtDate(s.ll, {month: "short", day: "numeric"}) : ""].filter(Boolean);
+  const parts = [], bits = ["Likely lit (inferred)", s.sl, s.pi, s.ll ? "Listed through " + fmtDate(s.ll, {month: "short", day: "numeric"}) : ""].filter(Boolean);
   if (bits.length) parts.push(el("p", {class: "meta", text: bits.join(" · ")}));
   const row = el("div", {class: "btnrow"}), signup = s.g ? safeUrl(s.g) : "", info = s.u ? safeUrl(s.u) : "";
   if (signup) row.append(el("a", {class: "btn primary", href: signup, "data-kind": "signup", target: "_blank", rel: "noopener noreferrer", text: "Sign up"}));
@@ -1230,7 +1232,7 @@ function facts(v, entry) {
   else if (m & 2) out.push(m & 256 ? "Outdoor" : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
   if (!(m & 515) && !(m & 128)) out.push("Indoor or outdoor: unknown");
   for (const [k, label] of [["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"]]) if (m & SURF[k]) out.push(label);
-  if (v.f & 1) out.push("Lights (tagged)"); else if (v.f & 16) out.push("No lights (tagged)"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
+  if (v.f & 1) out.push("Lights (tagged)"); else if (v.f & 16) out.push("No lights (tagged)"); else if (v.f & 64) out.push("Likely lit (inferred: indoor courts)"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
 }
 function placeOf(v) {   // address line and its inferred-ness label, shared by the court and hitting-wall popups
   const place = [v.a || (v.ns ? "Near " + v.ns : ""), v.c, v.r].filter(Boolean).join(", ");   // r = state (ADR 0014, 0028); ns = nearest road, no address known
