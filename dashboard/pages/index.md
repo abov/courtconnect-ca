@@ -21,6 +21,28 @@ where cast(map_as_of as date) > (select max(date) from ${trend})
 order by 1
 ```
 
+```sql setting_latest
+select region, venues, indoor_confirmed, indoor_inferred, outdoor_confirmed, outdoor_likely, unknown, confirmed_pct, unknown_pct
+from courtconnect.setting_coverage
+where date = (select max(date) from courtconnect.setting_coverage)
+order by venues desc
+```
+
+```sql setting_buckets
+select region, bucket, venues from (
+  select region, 'Indoor confirmed' as bucket, indoor_confirmed as venues, 1 as ord from ${setting_latest}
+  union all select region, 'Indoor inferred', indoor_inferred, 2 from ${setting_latest}
+  union all select region, 'Outdoor confirmed', outdoor_confirmed, 3 from ${setting_latest}
+  union all select region, 'Outdoor likely (inferred)', outdoor_likely, 4 from ${setting_latest}
+  union all select region, 'Unknown', unknown, 5 from ${setting_latest}
+) order by ord
+```
+
+```sql setting_unknown_trend
+select cast(date as date) as date, round(100.0 * sum(unknown) / sum(venues), 1) as unknown_pct
+from courtconnect.setting_coverage group by 1 order by 1
+```
+
 ```sql coverage
 select sport, venues, status, next_step
 from courtconnect.sport_coverage
@@ -176,6 +198,24 @@ One point per refresh, so the lines are short for now.
 <LineChart data={venue_trend} x=date y=venues title="Venues on the map" yAxisTitle="Venues" />
 
 The scorecard and the map count venues the same way. The scorecard is re-run at each refresh, so its last point can be older than the map; the newest point here is the map's own count above.
+
+## Indoor or outdoor, by state
+
+Venues (not courts) sorted by what the map's Indoor / Outdoor / Unknown chips would say. Confirmed means a tag or a hand entry; inferred and likely-outdoor are guesses and are labelled that way on the map. Each indoor/outdoor pass should move venues from Unknown into the confirmed or inferred groups.
+
+<BarChart data={setting_buckets} x=region y=venues series=bucket type=stacked title="Venues by indoor/outdoor setting" yAxisTitle="Venues" />
+
+<DataTable data={setting_latest} rows=15>
+  <Column id=region title="Region" />
+  <Column id=venues fmt=num0 />
+  <Column id=confirmed_pct title="Confirmed %" fmt="0.0" />
+  <Column id=unknown_pct title="Unknown %" fmt="0.0" />
+  <Column id=unknown fmt=num0 title="Unknown venues" />
+</DataTable>
+
+<LineChart data={setting_unknown_trend} x=date y=unknown_pct title="Share of venues with no setting, all regions" yAxisTitle="% unknown" yMin=0 />
+
+One point per scorecard run; falling is better.
 
 ## Feedback issues, open and closed
 

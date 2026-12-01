@@ -1810,3 +1810,29 @@ models:
 
   - name: mart_sport_surface_coverage
     description: Courts and venues per sport, split by playing surface and indoor or outdoor setting. Answers "any indoor clay in California?".
+
+  - name: mart_venue_setting_coverage
+    description: >
+      Indoor / outdoor coverage per region, counted in venues (what the map's Indoor / Outdoor / Unknown chips filter), so each indoor/outdoor pass shows its effect.
+      One bucket per venue, strongest evidence first: indoor_confirmed, indoor_inferred (export bit 512, never confirmed), outdoor_confirmed (tag or hand entry, bit 256),
+      outdoor_likely (untagged pitch assumed outdoor, inferred) and unknown. Covered courts count as outdoor_confirmed (no separate bit yet). Hitting-wall pins and wall-only sports are left out.
+    columns:
+      - name: region
+        description: Region code of the venue (state, province or country pilot).
+        data_tests: [unique, not_null]
+      - name: venues
+        description: Court venues on the map in the region (hitting-wall pins excluded). Equals the five buckets added up.
+      - name: indoor_confirmed
+        description: Venues where a court is tagged or hand-entered as indoor.
+      - name: indoor_inferred
+        description: Venues with no stated setting that are inferred indoor (indoor-only sport on the sheet, or the word "indoor" in the name). Inferred, not confirmed.
+      - name: outdoor_confirmed
+        description: Venues whose outdoor (or covered) setting is stated by an OSM tag or a hand entry.
+      - name: outdoor_likely
+        description: Venues with only untagged courts, assumed outdoor. An assumption, not data.
+      - name: unknown
+        description: Venues with no stated or inferred setting (the map's Unknown chip).
+      - name: confirmed_pct
+        description: Share of venues (percent) with a confirmed setting, indoor or outdoor.
+      - name: unknown_pct
+        description: Share of venues (percent) with no stated or inferred setting. Falling is an improvement.

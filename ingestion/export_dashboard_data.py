@@ -70,6 +70,12 @@ def main() -> None:
     shutil.copyfile(ROOT / "docs" / "data_quality_trend.csv", OUT / "trend.csv")
     print("wrote dashboard/sources/courtconnect/trend.csv: copy of docs/data_quality_trend.csv")
 
+    hist = ROOT / "docs" / "setting_coverage_history.csv"   # indoor/outdoor venue buckets per region per run; `make quality` writes it
+    if hist.exists():
+        shutil.copyfile(hist, OUT / "setting_coverage.csv")
+    else:   # before the first scorecard run that writes it: header only, the dashboard section stays empty
+        write("setting_coverage.csv", ["date", "region", "venues", "indoor_confirmed", "indoor_inferred", "outdoor_confirmed", "outdoor_likely", "unknown", "confirmed_pct", "unknown_pct"], [])
+
     s = json.loads((ROOT / "app" / "data" / "build_stats.json").read_text(encoding="utf-8"))
     # Venue and sport counts come from the map file itself so they always match the map; quality numbers keep the scorecard's own date.
     mj = json.loads((ROOT / "app" / "data" / "venues.json").read_text(encoding="utf-8"))

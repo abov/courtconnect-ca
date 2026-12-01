@@ -5,6 +5,7 @@ with the last line of the same file on another git ref (`--base-ref origin/main`
 Regression = any of:
   - venues fell by more than --max-venue-drop-pct (default 1.0, the ADR 0019 value)
   - any dbt test fails (tests_fail > 0)
+A falling indoor/outdoor unknown share is reported as an improvement; a rising one is a warning only.
 Exit 1 on regression. "Seen in 35 days" falling and more SLAs failing are WARNINGS only (owner 2026-11-25): those
 move with the calendar as verified_on / last_seen_on dates age, not with a bad change in the diff. They stay visible in
 docs/data_quality.md and `ci/exception_queue.py`, and the refresh PR names them under "needs owner decision". Blank values (older lines) are skipped, not failed.
@@ -70,11 +71,23 @@ def main():
     met_old, tot_old, met_new, tot_new = (num(old, "sla_met"), num(old, "sla_total"), num(new, "sla_met"), num(new, "sla_total"))
     if None not in (met_old, tot_old, met_new, tot_new) and (tot_new - met_new) > (tot_old - met_old):
         warnings.append(f"SLAs failing rose ({int(tot_old - met_old)} -> {int(tot_new - met_new)})")
+    # Indoor/outdoor: a falling unknown share is the goal of every indoor/outdoor pass, so it is an improvement, never a regression.
+    # A rising one is only a warning (new venues arrive with no setting until the next pass). Older lines have no value and are skipped.
+    improvements = []
+    u_old, u_new = num(old, "setting_unknown_pct"), num(new, "setting_unknown_pct")
+    if u_old is not None and u_new is not None:
+        if u_new < u_old:
+            improvements.append(f"indoor/outdoor unknown share fell ({u_old}% -> {u_new}%)")
+        elif u_new > u_old:
+            warnings.append(f"indoor/outdoor unknown share rose ({u_old}% -> {u_new}%)")
     fails = num(new, "tests_fail")
     if fails:
         problems.append(f"{int(fails)} dbt test(s) failing")
 
     print(f"Scorecard {old['date']} -> {new['date']}")
+    if improvements:
+        print("Scorecard IMPROVEMENT:")
+        print("\n".join(f"- {i}" for i in improvements))
     if warnings:
         print("Scorecard WARNING (not a failure):")
         print("\n".join(f"- {w}" for w in warnings))
