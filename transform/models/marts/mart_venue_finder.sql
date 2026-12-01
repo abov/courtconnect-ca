@@ -7,6 +7,7 @@ with osm_facts as (
         case when max(case when c.setting = 'indoor' then 1 else 0 end) = 1 then true
              when max(case when c.setting in ('outdoor', 'covered') then 1 else 0 end) = 1 then false end as has_indoor,   -- null = unknown
         max(case when c.setting in ('outdoor', 'likely_outdoor', 'covered') then 1 else 0 end) = 1  as has_outdoor,
+        max(case when c.setting in ('outdoor', 'covered') then 1 else 0 end) = 1                    as has_outdoor_tagged,   -- outdoor from a tag, not the untagged-pitch assumption
         max(case when c.surface_type = 'sand' then 1 else 0 end) = 1                                as has_sand_beach,
         max(case when c.surface_type = 'clay' then 1 else 0 end) = 1                                as has_clay,
         max(case when c.surface_type = 'grass' then 1 else 0 end) = 1                               as has_grass,
@@ -49,7 +50,9 @@ select
     -- court-level facts come from OSM; hand-curated venues carry their own surface and setting
     case when v.venue_source = 'manual' then v.has_indoor else f.has_indoor end                       as has_indoor,   -- null = unknown (the export treats it as "not indoor")
     case when v.venue_source = 'manual' then v.indoor_basis when f.has_indoor is not null then 'osm_tag' else 'unknown' end as indoor_basis,
-    case when v.venue_source = 'manual' then v.has_outdoor else coalesce(f.has_outdoor, false) end   as has_outdoor,
+    case when v.venue_source = 'manual' then v.has_outdoor else coalesce(f.has_outdoor, false) end   as has_outdoor,   -- includes likely_outdoor (inferred)
+    case when v.venue_source = 'manual' then v.has_outdoor and v.indoor_basis <> 'unknown'
+         else coalesce(f.has_outdoor_tagged, false) end       as has_outdoor_tagged,   -- outdoor stated by an OSM tag or a hand entry; false = inferred or unknown
     case when v.venue_source = 'manual' then v.has_sand else coalesce(f.has_sand_beach, false) end   as has_sand_beach,
     coalesce(f.has_clay, false)                               as has_clay,
     coalesce(f.has_grass, false)                              as has_grass,

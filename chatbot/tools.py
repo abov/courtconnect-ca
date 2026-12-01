@@ -55,7 +55,8 @@ def _flags(f: int) -> dict:
 
 
 def _bits(b: int) -> list[str]:
-    return [label for bit, label in SURFACE_BITS.items() if b & bit]
+    # bit 2 without 256 = outdoor assumed for an untagged mapped court (inferred), 256 = confirmed outdoor
+    return [("likely outdoor (inferred)" if bit == 2 and not b & 256 else label) for bit, label in SURFACE_BITS.items() if b & bit]
 
 
 def _km(a_lat, a_lon, b_lat, b_lon) -> float:

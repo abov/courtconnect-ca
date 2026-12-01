@@ -1446,6 +1446,9 @@ models:
         data_type: varchar
       - name: has_outdoor
         data_type: boolean
+      - name: has_outdoor_tagged
+        description: "Outdoor stated by an OSM tag (outdoor / covered) or a hand entry; has_outdoor without this is the untagged-pitch assumption (inferred)."
+        data_type: boolean
       - name: has_sand_beach
         data_type: boolean
       - name: has_clay
