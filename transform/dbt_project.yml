@@ -343,6 +343,15 @@ seeds:
         trends_geo: varchar
         queries_es: varchar
         evidence: varchar
+    venue_setting:   # starts empty in a fork: columns are pinned so an empty file is not guessed as INTEGER
+      +column_types:
+        venue_id: varchar
+        lat: double
+        lon: double
+        sport: varchar
+        setting: varchar
+        evidence: varchar
+        verified_on: varchar
     venue_court_counts:   # starts empty in a fork: columns are pinned so an empty file is not guessed as INTEGER (numbers stay numbers)
       +column_types:
         venue_id: varchar

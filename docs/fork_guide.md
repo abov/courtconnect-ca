@@ -30,7 +30,7 @@ Check the clip with your own test points in `ci/check_regions.py` (replace the C
 
 These seeds hold the original owner's research for California, Nevada and the other regions it covers. Empty them (keep the header row) or replace them with your own:
 
-`manual_venues`, `manual_walls`, `venue_actions`, `venue_confirmations`, `venue_leads`, `watch_events`, `social_events`, `player_groups`, `closed_places`, `venue_court_counts`, `place_sport_overrides`, `osm_court_sport_overrides`, `venue_*_official`, `website_overrides`, `nominatim_addresses`, `venue_place_boundary`, `search_interest`, `search_metros`.
+`manual_venues`, `manual_walls`, `venue_actions`, `venue_confirmations`, `venue_leads`, `watch_events`, `social_events`, `player_groups`, `closed_places`, `venue_court_counts`, `venue_setting`, `place_sport_overrides`, `osm_court_sport_overrides`, `venue_*_official`, `website_overrides`, `nominatim_addresses`, `venue_place_boundary`, `search_interest`, `search_metros`.
 
 Keep the mapping seeds (`osm_sport_map`, `overture_category_map`, `sport_aliases`, `sport_search_terms`) and adjust them for your sports. `ci/gold/` and `ci/fixtures/` are CA/NV samples too: swap them or the match-evaluation check will not mean anything for you.
 

@@ -16,6 +16,25 @@ with osm_facts as (
     from {{ ref('dim_court') }} c
     join {{ ref('bridge_court_sport') }} b on b.court_id = c.court_id
     group by 1, 2
+),
+
+-- A venue's own page states the setting (seeds/venue_setting.csv): confirmed, basis manual_seed. Keyed by the venue id or its 10-character app id
+-- (the export's id), plus the pin position: a row is ignored once the pin has moved more than ~70 m. A blank sport applies to every sport there.
+-- Rows combine per sport: indoor + outdoor = both. covered counts as outdoor (roofed, open sides), as with OSM tags.
+seed_setting as (
+    select
+        bvs.venue_id,
+        bvs.sport_id,
+        max(case when o.setting in ('indoor', 'both') then 1 else 0 end) = 1             as is_indoor,
+        max(case when o.setting in ('outdoor', 'covered', 'both') then 1 else 0 end) = 1 as is_outdoor
+    from {{ ref('venue_setting') }} o
+    join {{ ref('dim_venue') }} dv
+      on starts_with(dv.venue_id, trim(o.venue_id))
+     and abs(dv.lat - o.lat) < 0.0007 and abs(dv.lon - o.lon) < 0.0007
+    join {{ ref('bridge_venue_sport') }} bvs on bvs.venue_id = dv.venue_id
+    join {{ ref('dim_sport') }} sp on sp.sport_id = bvs.sport_id
+    where coalesce(trim(o.sport), '') = '' or sp.sport_name = trim(o.sport)
+    group by 1, 2
 )
 
 select
@@ -48,16 +67,22 @@ select
     v.opening_hours,
     v.google_place_id,
     -- court-level facts come from OSM; hand-curated venues carry their own surface and setting
-    case when v.venue_source = 'manual' then v.has_indoor else f.has_indoor end                       as has_indoor,   -- null = unknown (the export treats it as "not indoor")
-    case when v.venue_source = 'manual' then v.indoor_basis when f.has_indoor is not null then 'osm_tag' else 'unknown' end as indoor_basis,
-    case when v.venue_source = 'manual' then v.has_outdoor else coalesce(f.has_outdoor, false) end   as has_outdoor,   -- includes likely_outdoor (inferred)
-    case when v.venue_source = 'manual' then v.has_outdoor and v.indoor_basis <> 'unknown'
-         else coalesce(f.has_outdoor_tagged, false) end       as has_outdoor_tagged,   -- outdoor stated by an OSM tag or a hand entry; false = inferred or unknown
+    -- a venue_setting row (the venue's own page) wins over both
+    case when ss.venue_id is not null then ss.is_indoor
+         when v.venue_source = 'manual' then v.has_indoor else f.has_indoor end                       as has_indoor,   -- null = unknown (the export treats it as "not indoor")
+    case when ss.venue_id is not null then 'manual_seed'
+         when v.venue_source = 'manual' then v.indoor_basis when f.has_indoor is not null then 'osm_tag' else 'unknown' end as indoor_basis,
+    case when ss.venue_id is not null then ss.is_outdoor or coalesce(f.has_outdoor_tagged, false)
+         when v.venue_source = 'manual' then v.has_outdoor else coalesce(f.has_outdoor, false) end   as has_outdoor,   -- includes likely_outdoor (inferred)
+    case when ss.venue_id is not null then ss.is_outdoor or coalesce(f.has_outdoor_tagged, false)
+         when v.venue_source = 'manual' then v.has_outdoor and v.indoor_basis <> 'unknown'
+         else coalesce(f.has_outdoor_tagged, false) end       as has_outdoor_tagged,   -- outdoor stated by an OSM tag, a hand entry or a venue_setting row; false = inferred or unknown
     -- INFERRED indoor, only where nothing states a setting (no indoor/outdoor tag, no hand-entered setting): (a) the sport sheet lists the sport as
     -- indoor-only (dim_sport.special_surface = 'indoor': squash, racquetball, 4-wall paddleball, ...) and the name has no "park"/"playground", or (b) the venue's own name has the word
     -- "indoor" and not "outdoor". Never overrides has_indoor; the map labels it "Likely indoor (inferred)". Kept tight on purpose: "club", "gym",
     -- "center" are not evidence. An untagged pitch can carry both this and the likely-outdoor assumption.
-    (case when v.venue_source = 'manual' then v.has_indoor else f.has_indoor end) is null
+    ss.venue_id is null   -- no venue_setting row (that states the setting)
+    and (case when v.venue_source = 'manual' then v.has_indoor else f.has_indoor end) is null
     and not (case when v.venue_source = 'manual' then v.has_outdoor and v.indoor_basis <> 'unknown'
                   else coalesce(f.has_outdoor_tagged, false) end)
     and (
@@ -83,6 +108,7 @@ left join {{ ref('int_venue_display_name') }} dn on dn.venue_id = bvs.venue_id
 join {{ ref('dim_sport') }} s on s.sport_id = bvs.sport_id
 left join {{ ref('city_label_fixes') }} cf on cf.region = v.region and lower(cf.city_from) = lower(a.city)
 left join osm_facts f on f.venue_id = bvs.venue_id and f.sport_id = bvs.sport_id
+left join seed_setting ss on ss.venue_id = bvs.venue_id and ss.sport_id = bvs.sport_id
 -- exclude_private_members = yes (Pitton on badminton courts): a members-only venue does not get the sport by inference, even when its
 -- own court is unmarked; a seed row that lists the sport itself is kept.
 -- Hitting walls (ADR 0032) are rows here too: venue_kind 'hitting_wall' venues, and wall-supported sports at court venues (in_wall, not in_courts).
