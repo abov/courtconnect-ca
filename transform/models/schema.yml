@@ -32,7 +32,7 @@ seeds:
         tests:
           - accepted_values:
               arguments:
-                values: ['indoor', 'covered', 'outdoor', 'likely_outdoor', 'unknown']
+                values: ['indoor', 'covered', 'outdoor', 'likely_outdoor', 'likely_indoor', 'unknown']   # likely_* = inferred, not tagged
       - name: access
         tests:
           - accepted_values:
@@ -889,7 +889,7 @@ models:
         tests:
           - accepted_values:
               arguments:
-                values: ['indoor', 'covered', 'outdoor', 'likely_outdoor', 'unknown']
+                values: ['indoor', 'covered', 'outdoor', 'likely_outdoor', 'likely_indoor', 'unknown']   # likely_* = inferred, not tagged
       - name: record_kind
         tests:
           - accepted_values:
@@ -1473,8 +1473,15 @@ models:
         description: "A court is tagged covered (OSM covered=yes, or setting 'covered' on a hand entry): roofed with open sides. Still true in has_outdoor and has_outdoor_tagged (open-air). Export bit 2048."
         data_type: boolean
       - name: indoor_inferred
-        description: "INFERRED indoor where no tag or hand entry states a setting (has_indoor null, has_outdoor_tagged false): the sport sheet lists the sport as indoor-only (dim_sport.special_surface = 'indoor') and the venue name has no 'park'/'playground', or the venue name has the word 'indoor' (not 'outdoor'). Never a confirmed fact; export bit 512."
+        description: "INFERRED indoor where no tag or hand entry states a setting (has_indoor null, has_outdoor_tagged false); true exactly when indoor_inferred_reason is set. Never a confirmed fact; export bit 512 (4096 too when the reason is in_building)."
         data_type: boolean
+      - name: indoor_inferred_reason
+        description: "Why indoor_inferred is set, strongest first: 'in_building' (an untagged pitch for this sport has its centre inside a mapped OSM building way, not building=roof; extract_osm_court_buildings.py), 'sport' (the sheet lists the sport as indoor-only, dim_sport.special_surface = 'indoor', and the venue name has no 'park'/'playground'), 'name' (the venue name has the word 'indoor', not 'outdoor'). Null when not inferred."
+        data_type: varchar
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['in_building', 'sport', 'name']
       - name: has_sand_beach
         data_type: boolean
       - name: has_clay
@@ -1707,7 +1714,9 @@ models:
   - name: stg_osm_courts
     description: >
       One row per OpenStreetMap element (a single court or a facility such as a sports centre), tags standardised. Keeps only records whose
-      sport tag maps to a racket sport on the sheet (osm_sport_map; ADR 0004) and drops the same court drawn twice.
+      sport tag maps to a racket sport on the sheet (osm_sport_map; ADR 0004) and drops the same court drawn twice. setting 'likely_indoor' (INFERRED)
+      = a pitch with no indoor / covered / building tag whose centre lies inside a mapped building way (host_building_id, from
+      raw.osm_court_buildings); 'likely_outdoor' = any other untagged pitch (an assumption).
 
   - name: stg_osm_parents
     description: Named areas (parks, schools, clubs, sports centres) with bounding boxes, grouped into a kind_group. Used to name unnamed courts.

@@ -9,6 +9,7 @@ with osm_facts as (
         max(case when c.setting in ('outdoor', 'likely_outdoor', 'covered') then 1 else 0 end) = 1  as has_outdoor,
         max(case when c.setting in ('outdoor', 'covered') then 1 else 0 end) = 1                    as has_outdoor_tagged,   -- outdoor from a tag, not the untagged-pitch assumption
         max(case when c.setting = 'covered' then 1 else 0 end) = 1                                  as has_covered,   -- roofed, open sides (OSM covered=yes); also counted in has_outdoor and has_outdoor_tagged
+        max(case when c.setting = 'likely_indoor' then 1 else 0 end) = 1                            as has_indoor_in_building,   -- untagged pitch inside a mapped building (inferred)
         max(case when c.surface_type = 'sand' then 1 else 0 end) = 1                                as has_sand_beach,
         max(case when c.surface_type = 'clay' then 1 else 0 end) = 1                                as has_clay,
         max(case when c.surface_type = 'grass' then 1 else 0 end) = 1                               as has_grass,
@@ -81,19 +82,23 @@ select
          else coalesce(f.has_outdoor_tagged, false) end       as has_outdoor_tagged,   -- outdoor stated by an OSM tag, a hand entry or a venue_setting row; false = inferred or unknown
     case when ss.venue_id is not null then ss.is_covered or coalesce(f.has_covered, false)
          when v.venue_source = 'manual' then v.has_covered else coalesce(f.has_covered, false) end    as has_covered,   -- a court is tagged (or a venue_setting row says) covered: roofed, open sides; still true in has_outdoor / has_outdoor_tagged
-    -- INFERRED indoor, only where nothing states a setting (no indoor/outdoor tag, no hand-entered setting): (a) the sport sheet lists the sport as
-    -- indoor-only (dim_sport.special_surface = 'indoor': squash, racquetball, 4-wall paddleball, ...) and the name has no "park"/"playground", or (b) the venue's own name has the word
-    -- "indoor" and not "outdoor". Never overrides has_indoor; the map labels it "Likely indoor (inferred)". Kept tight on purpose: "club", "gym",
-    -- "center" are not evidence. An untagged pitch can carry both this and the likely-outdoor assumption.
-    ss.venue_id is null   -- no venue_setting row (that states the setting)
-    and (case when v.venue_source = 'manual' then v.has_indoor else f.has_indoor end) is null
-    and not (case when v.venue_source = 'manual' then v.has_outdoor and v.indoor_basis <> 'unknown'
-                  else coalesce(f.has_outdoor_tagged, false) end)
-    and (
-        (coalesce(s.special_surface, '') = 'indoor'   -- ...except at a named park or playground: city parks have outdoor racquetball walls (e.g. Craig Park, Fullerton)
-         and not regexp_matches(lower(coalesce(v.venue_name, '')), '\b(park|playground)\b'))
-        or (regexp_matches(lower(coalesce(v.venue_name, '')), '\bindoor\b') and not regexp_matches(lower(coalesce(v.venue_name, '')), 'outdoor'))
-    )                                                         as indoor_inferred,
+    -- INFERRED indoor, only where nothing states a setting (no indoor/outdoor tag, no hand-entered setting). Reason, strongest first:
+    -- 'in_building': an untagged pitch for this sport has its centre inside a mapped building way (stg_osm_courts setting 'likely_indoor';
+    --                such a pitch no longer counts as likely outdoor); 'sport': the sport sheet lists the sport as indoor-only
+    -- (dim_sport.special_surface = 'indoor': squash, racquetball, 4-wall paddleball, ...) and the name has no "park"/"playground"; 'name': the
+    -- venue's own name has the word "indoor" and not "outdoor". Never overrides has_indoor; the map labels it "Likely indoor (inferred: ...)".
+    -- Kept tight on purpose: "club", "gym", "center" are not evidence. A venue can carry both this and the likely-outdoor assumption.
+    case when ss.venue_id is null   -- no venue_setting row (that states the setting)
+          and (case when v.venue_source = 'manual' then v.has_indoor else f.has_indoor end) is null
+          and not (case when v.venue_source = 'manual' then v.has_outdoor and v.indoor_basis <> 'unknown'
+                        else coalesce(f.has_outdoor_tagged, false) end)
+    then case
+        when coalesce(f.has_indoor_in_building, false) then 'in_building'
+        when coalesce(s.special_surface, '') = 'indoor'   -- ...except at a named park or playground: city parks have outdoor racquetball walls (e.g. Craig Park, Fullerton)
+             and not regexp_matches(lower(coalesce(v.venue_name, '')), '\b(park|playground)\b') then 'sport'
+        when regexp_matches(lower(coalesce(v.venue_name, '')), '\bindoor\b') and not regexp_matches(lower(coalesce(v.venue_name, '')), 'outdoor') then 'name'
+    end end                                                   as indoor_inferred_reason,
+    indoor_inferred_reason is not null                        as indoor_inferred,
     case when v.venue_source = 'manual' then v.has_sand else coalesce(f.has_sand_beach, false) end   as has_sand_beach,
     coalesce(f.has_clay, false)                               as has_clay,
     coalesce(f.has_grass, false)                              as has_grass,

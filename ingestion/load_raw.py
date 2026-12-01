@@ -16,6 +16,7 @@ TABLES = {
     "osm_courts": ("osm_courts.csv", ["osm_id", "lat", "lon"]),
     "osm_walls": ("osm_walls.csv", ["osm_id", "lat", "lon"]),
     "osm_parents": ("osm_parents.csv", ["osm_id", "minlat", "minlon", "maxlat", "maxlon"]),
+    "osm_court_buildings": ("osm_court_buildings.csv", ["osm_id", "lat", "lon", "building_osm_id", "building_area_m2"]),   # pitches inside a building (extract_osm_court_buildings.py)
     "overture_places": ("overture_places.csv", ["lat", "lon", "confidence"]),
     "overture_addresses": ("overture_addresses.csv", ["lat", "lon"]),
     "google_place_ids": ("google_place_ids.csv", []),
@@ -29,6 +30,7 @@ TABLES = {
 OPTIONAL = {"overture_addresses": ["address_id", "house_number", "street", "unit", "postcode", "city", "state", "lat", "lon", "release"],
             "osm_walls": ["osm_type", "osm_id", "lat", "lon", "name", "sport", "surface", "lit", "access", "fee", "operator", "leisure",
                          "tennis", "addr_city", "extracted_at", "region"],
+            "osm_court_buildings": ["osm_type", "osm_id", "lat", "lon", "building_osm_id", "building", "building_area_m2", "extracted_at", "region"],
             "google_place_ids": ["venue_id", "google_place_id", "resolved_at"],
             "website_checks": ["domain", "status", "resolved_host", "checked_at"],
             "census_boundaries": ["kind", "state_fips", "geoid", "name", "wkt", "source", "extracted_at"],

@@ -640,7 +640,7 @@ document.addEventListener("click", ev => {
     if (typeof state !== "undefined" && state.sport >= 0 && sports[state.sport]) trackD("linkout-sport", sports[state.sport].n);
   }
 });
-const SURF = {indoor: 1, outdoor: 2, sand: 4, clay: 8, grass: 16, hard: 32, turf: 64, setunk: 1024, covered: 2048};   // export: 256 = outdoor confirmed by a tag or a person, 512 = indoor inferred; 1024 is the app-only "setting unknown" pick
+const SURF = {indoor: 1, outdoor: 2, sand: 4, clay: 8, grass: 16, hard: 32, turf: 64, setunk: 1024, covered: 2048};   // export: 256 = outdoor confirmed by a tag or a person, 512 = indoor inferred (4096: inside a mapped building); 1024 is the app-only "setting unknown" pick
 const QNAME = {c: "Name confirmed", p: "Listed business", i: "Name guessed from nearby park or school", u: "No name known"};
 const QTIP = {c: "The name comes from a source that names this place.", p: "Listed in a business places directory.", i: "Inferred: the name is a guess from the park or school the courts sit inside, not confirmed.", u: "Courts are mapped but no name is known."};
 const QSHORT = {c: "Name confirmed", p: "Listed business", i: "Name guessed", u: "No name"};
@@ -1220,8 +1220,8 @@ function sportParts(v, withOptional = true) {
 }
 const sportLine = v => sportParts(v, false).main;   // list rows stay short: the optional sports show in the popup's Plays line
 const famOf = n => { const i = n.indexOf(": "); return i > 0 ? n.slice(0, i) : null; };
-// why the export set bit 512: the sheet lists the sport as indoor-only (sx "i"), else the venue name says "indoor" (same rule as mart_venue_finder.indoor_inferred)
-const indoorWhy = (v, entry) => (entry ? [entry] : v.p.filter(p => p[2] & 512)).some(p => sports[p[0]] && sports[p[0]].sx === "i") ? "indoor-only sport" : "name says indoor";
+// why the export set bit 512, same order as mart_venue_finder.indoor_inferred_reason: 4096 = an untagged court sits inside a mapped building, else the sheet lists the sport as indoor-only (sx "i"), else the venue name says "indoor"
+const indoorWhy = (v, entry) => { const ps = entry ? [entry] : v.p.filter(p => p[2] & 512); return ps.some(p => p[2] & 4096) ? "inside a mapped building" : ps.some(p => sports[p[0]] && sports[p[0]].sx === "i") ? "indoor-only sport" : "name says indoor"; };
 function facts(v, entry) {
   const out = [], m = entry ? entry[2] : v.m;
   if (m & 1) out.push("Indoor");
