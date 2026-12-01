@@ -398,6 +398,14 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       </div>
     </div>
     <div>
+      <span class="l">Indoor or outdoor</span>
+      <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
+        <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
+        <button class="chip" data-k="outdoor" aria-pressed="false" title="Includes courts mapped without a tag, which are most likely outdoor (inferred)">Outdoor</button>
+        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet (often gyms and clubs)">Unknown</button>
+      </div>
+    </div>
+    <div>
       <span class="l">Access and info</span>
       <div class="chips" id="chipsInfo">
         <button class="chip" data-k="public" aria-pressed="false">Public</button>
@@ -623,7 +631,7 @@ document.addEventListener("click", ev => {
     if (typeof state !== "undefined" && state.sport >= 0 && sports[state.sport]) trackD("linkout-sport", sports[state.sport].n);
   }
 });
-const SURF = {indoor: 1, outdoor: 2, sand: 4, clay: 8, grass: 16, hard: 32, turf: 64};
+const SURF = {indoor: 1, outdoor: 2, sand: 4, clay: 8, grass: 16, hard: 32, turf: 64, setunk: 512};   // 256 = outdoor confirmed by a tag or a person (export); 512 is the app-only "setting unknown" pick
 const QNAME = {c: "Name confirmed", p: "Listed business", i: "Name guessed from nearby park or school", u: "No name known"};
 const QTIP = {c: "The name comes from a source that names this place.", p: "Listed in a business places directory.", i: "Inferred: the name is a guess from the park or school the courts sit inside, not confirmed.", u: "Courts are mapped but no name is known."};
 const QSHORT = {c: "Name confirmed", p: "Listed business", i: "Name guessed", u: "No name"};
@@ -701,7 +709,9 @@ function showResume() {
 
 // ---------- filtering ----------
 function surfMask() { let m = 0; for (const k of ["sand", "clay", "grass", "hard"]) if (state.on.has(k)) m |= SURF[k]; return m; }
-function setMask() { let m = 0; for (const k of ["indoor", "outdoor"]) if (state.on.has(k)) m |= SURF[k]; return m; }
+function setMask() { let m = 0; for (const k of ["indoor", "outdoor", "setunk"]) if (state.on.has(k)) m |= SURF[k]; return m; }
+// Indoor / Outdoor / Unknown: picks are OR'd. Unknown = no indoor and no outdoor bit (Overture places, untagged hand entries, wall-only spots).
+const setOk = (mask, tm) => !!(mask & tm & 3) || (!!(tm & 512) && !(mask & 3));
 // Sports played on another sport's courts (sport_also_played.csv; the export gives them b = the host sports: Typti, Pitton, Loboton, Soft Tennis...)
 // have no programs of their own (owner 2026-10-20): the venue's offers and join links belong to the host sport. The "What they offer" filters
 // then match nothing and the offers are not shown.
@@ -722,7 +732,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   else if (tierNow()) { mask = v.p.reduce((a, p) => sports[p[0]].t === tierNow() && !(sports[p[0]].b || []).length ? a | p[2] : a, 0); if (!mask) return false; }   // all sports, narrowed to the inferred tier; sports played on another sport's courts (b) don't count, or every tennis court would be "casual"
   else mask = v.m;
   if (sm && !(mask & sm)) return false;
-  if (tm && !(mask & tm)) return false;
+  if (tm && !setOk(mask, tm)) return false;
   if (vf && (v.f & vf) !== vf) return false;
   const wantPub = state.on.has("public"), wantMem = state.on.has("members");  // both on = either; one on = just that
   if (wantPub !== wantMem && (wantPub ? !(v.f & 2) : !(v.f & 8))) return false;
@@ -1199,7 +1209,10 @@ const sportLine = v => sportParts(v, false).main;   // list rows stay short: the
 const famOf = n => { const i = n.indexOf(": "); return i > 0 ? n.slice(0, i) : null; };
 function facts(v, entry) {
   const out = [], m = entry ? entry[2] : v.m;
-  for (const [k, label] of [["indoor", "Indoor"], ["outdoor", "Outdoor"], ["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"]]) if (m & SURF[k]) out.push(label);
+  if (m & 1) out.push("Indoor");
+  if (m & 2) out.push(m & 256 ? "Outdoor" : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
+  if (!(m & 3) && !(m & 128)) out.push("Indoor or outdoor: unknown");
+  for (const [k, label] of [["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"]]) if (m & SURF[k]) out.push(label);
   if (v.f & 1) out.push("Lights"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
 }
 function placeOf(v) {   // address line and its inferred-ness label, shared by the court and hitting-wall popups
@@ -1645,7 +1658,7 @@ function readHash() {
   // old #mode=walls links land on the wall sport
   const s = p.get("sport") || (p.get("mode") === "walls" ? "1-wall Paddleball" : ""); if (s) setPicked(s.split("|").map(n => sports.findIndex(x => x.n === n)));   // "Tennis|Padel" = several sports
   if (["1", "all", "one", "three"].includes(p.get("solo"))) { state.solo = true; state.soloPub = p.get("pub") === "1"; setPicked([]); }   // old links split the wall types (one / three): hitting alone shows them all now
-  for (const k of (p.get("on") || "").split(",")) if (k && !["indoor", "outdoor", "lit"].includes(k)) state.on.add(k);  // those filters are hidden for now
+  for (const k of (p.get("on") || "").split(",")) if (k && k !== "lit") state.on.add(k);  // the Lights filter is hidden for now
   for (const c of (p.get("offer") || "")) if (OFFER[c]) state.offers.add(c);
   state.text = (p.get("q") || "").toLowerCase();
   sharedVenue = p.get("venue") || "";   // a "Share this place" link

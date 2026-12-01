@@ -213,7 +213,7 @@
       if (v.xu) bits.push("public access not confirmed");
       if (f & 4) bits.push("free"); if (f & 1) bits.push("lit");
       if (p[1]) bits.push(p[1] + " court" + (p[1] > 1 ? "s" : ""));
-      const surf = Object.entries(SURF).filter(([b]) => p[2] & b).map(([, l]) => l); if (surf.length) bits.push(surf.join("/"));
+      const surf = Object.entries(SURF).filter(([b]) => p[2] & b).map(([b, l]) => b === "2" && !(p[2] & 256) ? "likely outdoor (inferred)" : l);   // 256 = outdoor confirmed if (surf.length) bits.push(surf.join("/"));
       const off = [...(v.o || "")].map(c => OFFER[c]).filter(Boolean); if (off.length) bits.push("offers " + off.join(", "));
       if (v.cf) bits.push(CONFIRM[v.cf] + (v.cd ? " (" + v.cd + ")" : ""));
       if (dist != null) bits.push(Math.round(dist * 10) / 10 + " km away");
