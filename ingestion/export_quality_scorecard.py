@@ -16,6 +16,8 @@ from pathlib import Path
 import duckdb
 
 TREND = Path("docs/data_quality_trend.csv")
+SETTING_HISTORY = Path("docs/setting_coverage_history.csv")   # one row per region per run: venues by indoor/outdoor bucket (marts.mart_venue_setting_coverage)
+SETTING_BUCKETS = ("indoor_confirmed", "indoor_inferred", "outdoor_confirmed", "outdoor_likely", "unknown")
 OUT = Path("docs/data_quality.md")
 RUN_RESULTS = Path("transform/target/run_results.json")
 
@@ -95,6 +97,15 @@ def main() -> None:
         select coalesce(v.region, '?'), c.confidence_band, count(*)
         from marts.mart_venue_confidence c left join core.dim_venue v on v.venue_id = c.venue_id
         group by 1, 2""")
+    # Indoor/outdoor setting per region, in venues (what the map's chips filter): share confirmed and share unknown.
+    setting_rows = q("""
+        select region, venues, indoor_confirmed, indoor_inferred, outdoor_confirmed, outdoor_likely, unknown, confirmed_pct, unknown_pct
+        from marts.mart_venue_setting_coverage order by venues desc, region""")
+    set_total = sum(r[1] for r in setting_rows)
+    set_conf = sum(r[2] + r[4] for r in setting_rows)
+    set_unk = sum(r[6] for r in setting_rows)
+    set_conf_pct = round(100.0 * set_conf / set_total, 1) if set_total else 0.0
+    set_unk_pct = round(100.0 * set_unk / set_total, 1) if set_total else 0.0
     extract_age = days_since(q("select max(extracted_at) from raw.osm_courts")[0][0])
     link_age = days_since(q("select max(checked_at) from raw.website_checks")[0][0])
     checked, dead = q("select coalesce(sum(checked),0), coalesce(sum(dead),0) from marts.mart_website_quality where source in ('osm','manual')")[0]
@@ -135,6 +146,12 @@ def main() -> None:
           f"- Venues with a real name: **{named:,}** ({named_pct}%). The rest carry a name guessed from the park or school, or none. Counted as real: named by a source or person, or inside a named sports centre, community centre or club/resort.",
           f"- Venues with a usable website: **{sited:,}** ({round(100.0 * sited / venues, 1) if venues else 0}%).",
           f"- Sports on the sheet: **{sports_total}**; with at least one venue: **{sports_covered}**; empty: **{sports_empty}**.", "",
+          "## Indoor / outdoor setting (venues)", "",
+          f"- All regions: **{set_conf_pct}%** of venues have a confirmed setting (tag or hand entry); **{set_unk_pct}%** have none, not even an inferred one. "
+          "Likely-outdoor (untagged pitch) and inferred-indoor venues count as neither: they are guesses, labelled inferred on the map.", "",
+          "| Region | Venues | Confirmed % | Unknown % | Indoor confirmed | Indoor inferred | Outdoor confirmed | Outdoor likely | Unknown |", "|---|---|---|---|---|---|---|---|---|"]
+    L += [f"| {r[0]} | {r[1]:,} | {r[7]} | {r[8]} | {r[2]:,} | {r[3]:,} | {r[4]:,} | {r[5]:,} | {r[6]:,} |" for r in setting_rows]
+    L += ["", "Falling unknown % is the goal of each indoor/outdoor pass. History: [setting_coverage_history.csv](setting_coverage_history.csv).", "",
           "## Trust labels (hand-curated venues)", "",
           "| Confirmation | Venues |", "|---|---|"]
     L += [f"| {k} | {v} |" for k, v in sorted(conf.items(), key=lambda kv: -kv[1])]
@@ -178,12 +195,18 @@ def main() -> None:
     row = {"date": today, "venues": venues, "named_pct": named_pct, "sites_dead_pct": dead_pct, "sports_with_venues": sports_covered,
            "events_upcoming": events_up, "actions_current": actions_cur, "extract_age_days": extract_age if extract_age is not None else "",
            "events_oldest_check_days": events_age if events_age is not None else "", "seen_35d_pct": seen_pct, "sla_met": len(slas) - len(breaches), "sla_total": len(slas),
-           "tests_pass": tests["pass"], "tests_warn": tests["warn"], "tests_fail": tests["fail"] + tests["error"]}
+           "setting_confirmed_pct": set_conf_pct, "setting_unknown_pct": set_unk_pct, "tests_pass": tests["pass"], "tests_warn": tests["warn"], "tests_fail": tests["fail"] + tests["error"]}
     old = [r for r in csv.DictReader(TREND.open(encoding="utf-8")) if r["date"] != today] if TREND.exists() else []
     with TREND.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(row), lineterminator="\n")
         w.writeheader()
         w.writerows(old + [row])
+    hist = [r for r in csv.DictReader(SETTING_HISTORY.open(encoding="utf-8")) if r["date"] != today] if SETTING_HISTORY.exists() else []
+    with SETTING_HISTORY.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["date", "region", "venues", *SETTING_BUCKETS, "confirmed_pct", "unknown_pct"])
+        w.writerows([[r["date"], r["region"], r["venues"], *(r[b] for b in SETTING_BUCKETS), r["confirmed_pct"], r["unknown_pct"]] for r in hist])
+        w.writerows([[today, r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8]] for r in setting_rows])
     print(f"Wrote {OUT}: {len(slas) - len(breaches)}/{len(slas)} service levels met" + (f"; breaches: {', '.join(s[0] for s in breaches)}" if breaches else ""))
     if strict and breaches:
         sys.exit(1)
