@@ -191,6 +191,26 @@ seeds:
       - name: verified_on
         tests: [not_null]
 
+  - name: venue_setting
+    description: >
+      Indoor / outdoor / covered / both as a venue's own public page states it (quoted in evidence with the URL), for OpenStreetMap and Overture
+      pins that have no setting tag. mart_venue_finder sets has_indoor and has_outdoor_tagged from it with indoor_basis manual_seed (confirmed).
+      Keyed by venue_id or the 10-character app id plus the pin's lat/lon (ignored once the pin moves ~70 m); a blank sport applies to every sport.
+      Hand-curated venues keep their setting in manual_venues.setting. Never from photos (ADR 0017).
+    columns:
+      - name: venue_id
+        tests: [not_null]
+      - name: lat
+        tests: [not_null]
+      - name: lon
+        tests: [not_null]
+      - name: setting
+        tests: [not_null]
+      - name: evidence
+        tests: [not_null]
+      - name: verified_on
+        tests: [not_null]
+
   - name: venue_court_counts
     description: >
       A person's court count for one sport at one venue where the OpenStreetMap count is wrong (core.bridge_venue_sport replaces the count for a
@@ -1447,7 +1467,7 @@ models:
       - name: has_outdoor
         data_type: boolean
       - name: has_outdoor_tagged
-        description: "Outdoor stated by an OSM tag (outdoor / covered) or a hand entry; has_outdoor without this is the untagged-pitch assumption (inferred)."
+        description: "Outdoor stated by an OSM tag (outdoor / covered), a hand entry or a venue_setting row; has_outdoor without this is the untagged-pitch assumption (inferred)."
         data_type: boolean
       - name: has_covered
         description: "A court is tagged covered (OSM covered=yes, or setting 'covered' on a hand entry): roofed with open sides. Still true in has_outdoor and has_outdoor_tagged (open-air). Export bit 2048."

@@ -12,6 +12,7 @@ RULES = {  # file: (date column, columns that must be non-empty, columns that mu
     "racket_vacations.csv": ("verified_on", ["evidence", "info_url"], ["info_url"]),
     "social_events.csv": ("verified_on", ["source_note", "schedule", "info_url"], ["info_url", "signup_url"]),
     "player_platforms.csv": ("verified_on", ["evidence", "url", "sports"], ["url"]),
+    "venue_setting.csv": ("verified_on", ["evidence", "venue_id", "setting"], []),
     "gear_shops.csv": ("verified_on", ["evidence", "url", "sports", "kind"], ["url"]),
     "player_groups.csv": ("verified_on", ["evidence", "url", "published_at", "sports"], ["url", "published_at"]),
 }

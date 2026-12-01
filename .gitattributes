@@ -15,6 +15,7 @@ transform/seeds/manual_venues.csv merge=union
 transform/seeds/venue_leads.csv merge=union
 transform/seeds/venue_actions.csv merge=union
 transform/seeds/venue_court_counts.csv merge=union
+transform/seeds/venue_setting.csv merge=union
 transform/seeds/watch_events.csv merge=union
 transform/seeds/social_events.csv merge=union
 transform/seeds/player_groups.csv merge=union
