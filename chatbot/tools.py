@@ -51,7 +51,7 @@ def _sport_index(name: str) -> tuple[int | None, list[str]]:
 
 
 def _flags(f: int) -> dict:
-    return {"lit": bool(f & 1), "public": bool(f & 2), "free": bool(f & 4), "members_only": bool(f & 8)}
+    return {"lit": bool(f & 1), "unlit_tagged": bool(f & 16), "public": bool(f & 2), "free": bool(f & 4), "members_only": bool(f & 8)}
 
 
 def _bits(b: int) -> list[str]:
@@ -96,7 +96,7 @@ def _venue_out(v: dict, sport_idx: int | None = None, dist: float | None = None)
         "sports": _sports_out(v, sport_idx),
         "access": _access(v.get("f", 0)),
         "free": True if v.get("f", 0) & 4 else "not stated",
-        "lit": True if v.get("f", 0) & 1 else "not stated",
+        "lit": True if v.get("f", 0) & 1 else False if v.get("f", 0) & 16 else "not stated",   # False only when a court is tagged lit=no; otherwise unknown
         "public_access_not_confirmed": bool(v.get("xu")),
         "source": SOURCE.get(v.get("s"), v.get("s")),
         "offerings": [OFFER[c] for c in v.get("o", "") if c in OFFER],

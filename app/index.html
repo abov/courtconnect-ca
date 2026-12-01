@@ -406,6 +406,14 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       </div>
     </div>
     <div>
+      <span class="l">Lights</span>
+      <div class="chips" id="chipsLights" role="group" aria-label="Lights (only what the map tags: most courts are not tagged either way)">
+        <button class="chip" data-k="lit" aria-pressed="false" title="Courts tagged as lit in OpenStreetMap. Hand-added places are not checked for lights, so many lit courts are not listed here">Lit (tagged)</button>
+        <button class="chip" id="chipUnlit" data-k="unlit" aria-pressed="false" hidden title="Courts tagged as having no lights in OpenStreetMap">Unlit (tagged)</button>
+        <button class="chip" data-k="litunk" aria-pressed="false" title="No lights information yet: the map does not say either way, so these may or may not be lit">Unknown</button>
+      </div>
+    </div>
+    <div>
       <span class="l">Access and info</span>
       <div class="chips" id="chipsInfo">
         <button class="chip" data-k="public" aria-pressed="false">Public</button>
@@ -709,6 +717,10 @@ function showResume() {
 
 // ---------- filtering ----------
 function surfMask() { let m = 0; for (const k of ["sand", "clay", "grass", "hard"]) if (state.on.has(k)) m |= SURF[k]; return m; }
+// Lights: picks are OR'd. f bit 1 = tagged lit, 16 = tagged unlit, neither = unknown (litunk is an app-only pick, 32).
+function lightMask() { let m = 0; for (const [k, b] of [["lit", 1], ["unlit", 16], ["litunk", 32]]) if (state.on.has(k)) m |= b; return m; }
+const lightOk = (f, m) => !!(m & f & 17) || (!!(m & 32) && !(f & 17));
+let HAS_UNLIT = null;   // set on load: the Unlit chip shows only once the export carries lit=no tags (f bit 16)
 function setMask() { let m = 0; for (const k of ["indoor", "outdoor", "setunk"]) if (state.on.has(k)) m |= SURF[k]; return m; }
 // Indoor / Outdoor / Unknown: picks are OR'd. Unknown = no indoor and no outdoor bit (Overture places, untagged hand entries, wall-only spots).
 const setOk = (mask, tm) => !!(mask & tm & 3) || (!!(tm & 1) && !!(mask & 512)) || (!!(tm & 1024) && !(mask & 515));   // Indoor includes inferred indoor (512); Unknown = no stated or inferred setting
@@ -733,7 +745,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   else mask = v.m;
   if (sm && !(mask & sm)) return false;
   if (tm && !setOk(mask, tm)) return false;
-  if (vf && (v.f & vf) !== vf) return false;
+  if (vf && !lightOk(v.f, vf)) return false;
   const wantPub = state.on.has("public"), wantMem = state.on.has("members");  // both on = either; one on = just that
   if (wantPub !== wantMem && (wantPub ? !(v.f & 2) : !(v.f & 8))) return false;
   if (state.on.has("web") && !v.w) return false;
@@ -744,7 +756,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
 }
 function filtered() {
   const sm = surfMask(), tm = setMask();
-  const vf = (state.on.has("lit") ? 1 : 0);
+  const vf = lightMask();
   return venues.filter(v => matches(v, sm, tm, vf) && (!state.solo || soloWallCount(v, state.soloPub) > 0));
 }
 
@@ -1216,7 +1228,7 @@ function facts(v, entry) {
   if (m & 2) out.push(m & 256 ? "Outdoor" : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
   if (!(m & 515) && !(m & 128)) out.push("Indoor or outdoor: unknown");
   for (const [k, label] of [["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"]]) if (m & SURF[k]) out.push(label);
-  if (v.f & 1) out.push("Lights"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
+  if (v.f & 1) out.push("Lights (tagged)"); else if (v.f & 16) out.push("No lights (tagged)"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
 }
 function placeOf(v) {   // address line and its inferred-ness label, shared by the court and hitting-wall popups
   const place = [v.a || (v.ns ? "Near " + v.ns : ""), v.c, v.r].filter(Boolean).join(", ");   // r = state (ADR 0014, 0028); ns = nearest road, no address known
@@ -1661,7 +1673,7 @@ function readHash() {
   // old #mode=walls links land on the wall sport
   const s = p.get("sport") || (p.get("mode") === "walls" ? "1-wall Paddleball" : ""); if (s) setPicked(s.split("|").map(n => sports.findIndex(x => x.n === n)));   // "Tennis|Padel" = several sports
   if (["1", "all", "one", "three"].includes(p.get("solo"))) { state.solo = true; state.soloPub = p.get("pub") === "1"; setPicked([]); }   // old links split the wall types (one / three): hitting alone shows them all now
-  for (const k of (p.get("on") || "").split(",")) if (k && k !== "lit") state.on.add(k);  // the Lights filter is hidden for now
+  for (const k of (p.get("on") || "").split(",")) if (k) state.on.add(k);
   for (const c of (p.get("offer") || "")) if (OFFER[c]) state.offers.add(c);
   state.text = (p.get("q") || "").toLowerCase();
   sharedVenue = p.get("venue") || "";   // a "Share this place" link
@@ -1695,6 +1707,7 @@ function syncControls() {
   if (filtersOn() && !matchMedia("(max-width: 800px)").matches) $("moreFilters").open = true;
   document.body.classList.toggle("trips", state.mode === "trips");
   $("modePlay").setAttribute("aria-pressed", state.mode === "play"); $("modeWatch").setAttribute("aria-pressed", state.mode === "watch"); $("modeTrips").setAttribute("aria-pressed", state.mode === "trips");
+  if (HAS_UNLIT !== null) { $("chipUnlit").hidden = !HAS_UNLIT; if (!HAS_UNLIT) state.on.delete("unlit"); }
   for (const b of document.querySelectorAll("[data-k]")) b.setAttribute("aria-pressed", state.on.has(b.dataset.k));
   for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", state.offers.has(b.dataset.o));
 }
@@ -2075,7 +2088,7 @@ function suggestPick(from) {
   const last = quiet[s.n]; if (last && (Date.now() - Date.parse(last)) / 864e5 < SUGGEST_QUIET_DAYS) return null;
   const b = map.getBounds(), nothing = !current.some(v => b.contains([v.x, v.y]));
   if (!nothing && ((seen[s.n] || {}).days || []).length < 3) return null;
-  const sm = surfMask(), tm = setMask(), vf = state.on.has("lit") ? 1 : 0;
+  const sm = surfMask(), tm = setMask(), vf = lightMask();
   const opts = [];
   for (const [to, why, tie, effort] of s.rl) {
     const t = sports[to]; if (!t || seen[t.n]) continue;
@@ -2268,7 +2281,7 @@ function loadVenueData() {
 }
 try { createMap(); } catch (e) { /* the map library did not load; initMap() tries again and the error shows on the loading screen */ }
 loadVenueData().then(async d => {
-  DATA = d; sports = d.sports; venues = d.venues; events = d.events || []; socials = d.social || []; platforms = d.platforms || []; gear = d.gear || [];
+  DATA = d; sports = d.sports; venues = d.venues; HAS_UNLIT = venues.some(v => v.f & 16); events = d.events || []; socials = d.social || []; platforms = d.platforms || []; gear = d.gear || [];
   trips = (d.vacations || []).map(x => Object.assign(x, {c: x.d}));   // c = destination, so search and "closest name" treat a trip like any pinned place
   $("modeTrips").hidden = !trips.length;
   venues.forEach((v, i) => {

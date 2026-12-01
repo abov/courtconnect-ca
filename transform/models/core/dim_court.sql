@@ -9,6 +9,7 @@ select
     c.surface_type,
     c.setting,
     c.is_lit,
+    c.is_unlit,
     c.access_type,
     c.is_free,
     c.operator_name,
