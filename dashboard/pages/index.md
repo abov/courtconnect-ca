@@ -24,7 +24,7 @@ order by 1
 ```sql setting_latest
 select region, venues, indoor_confirmed, indoor_inferred, outdoor_confirmed, outdoor_likely, unknown, confirmed_pct, unknown_pct
 from courtconnect.setting_coverage
-where date = (select max(date) from courtconnect.setting_coverage)
+where venues > 0 and date = (select max(date) from courtconnect.setting_coverage where venues > 0)
 order by venues desc
 ```
 
@@ -40,7 +40,7 @@ select region, bucket, venues from (
 
 ```sql setting_unknown_trend
 select cast(date as date) as date, round(100.0 * sum(unknown) / sum(venues), 1) as unknown_pct
-from courtconnect.setting_coverage group by 1 order by 1
+from courtconnect.setting_coverage where venues > 0 group by 1 order by 1
 ```
 
 ```sql coverage
