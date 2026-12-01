@@ -402,7 +402,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
         <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
         <button class="chip" data-k="outdoor" aria-pressed="false" title="Includes courts mapped without a tag, which are most likely outdoor (inferred)">Outdoor</button>
-        <button class="chip" data-k="covered" aria-pressed="false" title="Roofed with open sides (tagged covered in OpenStreetMap or by a person). Also counted under Outdoor, since the sides are open">Covered</button>
         <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Unknown</button>
       </div>
     </div>
@@ -726,7 +725,7 @@ function surfMask() { let m = 0; for (const k of ["sand", "clay", "grass", "hard
 function lightMask() { let m = 0; for (const [k, b] of [["lit", 1], ["litinf", 64], ["unlit", 16], ["litunk", 32]]) if (state.on.has(k)) m |= b; return m; }
 const lightOk = (f, m) => !!(m & f & 81) || (!!(m & 32) && !(f & 81));   // 81 = 1 tagged lit | 16 tagged unlit | 64 inferred lit (indoor)
 let HAS_UNLIT = null;   // set on load: the Unlit chip shows only once the export carries lit=no tags (f bit 16)
-function setMask() { let m = 0; for (const k of ["indoor", "outdoor", "covered", "setunk"]) if (state.on.has(k)) m |= SURF[k]; return m; }
+function setMask() { let m = 0; for (const k of ["indoor", "outdoor", "setunk"]) if (state.on.has(k)) m |= SURF[k]; return m; }
 // Indoor / Outdoor / Unknown: picks are OR'd. Unknown = no indoor and no outdoor bit (Overture places, untagged hand entries, wall-only spots).
 const setOk = (mask, tm) => !!(mask & tm & 2051) || (!!(tm & 1) && !!(mask & 512)) || (!!(tm & 1024) && !(mask & 515));   // Indoor includes inferred indoor (512); Unknown = no stated or inferred setting
 // Sports played on another sport's courts (sport_also_played.csv; the export gives them b = the host sports: Typti, Pitton, Loboton, Soft Tennis...)
