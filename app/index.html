@@ -1222,15 +1222,46 @@ const sportLine = v => sportParts(v, false).main;   // list rows stay short: the
 const famOf = n => { const i = n.indexOf(": "); return i > 0 ? n.slice(0, i) : null; };
 // why the export set bit 512, same order as mart_venue_finder.indoor_inferred_reason: 4096 = an untagged court sits inside a mapped building, else the sheet lists the sport as indoor-only (sx "i"), else the venue name says "indoor"
 const indoorWhy = (v, entry) => { const ps = entry ? [entry] : v.p.filter(p => p[2] & 512); return ps.some(p => p[2] & 4096) ? "inside a mapped building" : ps.some(p => sports[p[0]] && sports[p[0]].sx === "i") ? "indoor-only sport" : "name says indoor"; };
+// 8192 = the setting comes from players' reports (venue_setting_reports, reviewed; never over a tag or an official page); v.sr = month of the newest report
+const reportedBy = (m, v) => m & 8192 ? " (reported by players" + (v.sr ? ", " + fmtDate(v.sr + "-01", {month: "short", year: "numeric"}) : "") + ")" : "";
 function facts(v, entry) {
-  const out = [], m = entry ? entry[2] : v.m;
-  if (m & 1) out.push("Indoor");
+  const out = [], m = entry ? entry[2] : v.m, rep = reportedBy(m, v);
+  if (m & 1) out.push("Indoor" + rep);
   else if (m & 512) out.push("Likely indoor (inferred: " + indoorWhy(v, entry) + ")");   // 512 = export guess where nothing states a setting
-  if (m & 2048) out.push("Covered (roofed, open sides)");   // 2048 = a court is tagged covered; also outdoor, so Outdoor still matches it
-  else if (m & 2) out.push(m & 256 ? "Outdoor" : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
+  if (m & 2048) out.push("Covered (roofed, open sides)" + rep);   // 2048 = a court is tagged covered; also outdoor, so Outdoor still matches it
+  else if (m & 2) out.push(m & 256 ? "Outdoor" + rep : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
   if (!(m & 515) && !(m & 128)) out.push("Indoor or outdoor: unknown");
   for (const [k, label] of [["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"]]) if (m & SURF[k]) out.push(label);
   if (v.f & 1) out.push("Lights (tagged)"); else if (v.f & 16) out.push("No lights (tagged)"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
+}
+// "Indoor or outdoor? Tell us": only where no tag, page or report states the setting. Opens the existing GitHub issue form prefilled (label setting-report); no new backend.
+// ci/aggregate_setting_reports.py counts reports per venue and proposes a seed row only when at least 2 different reporters agree. Per browser: once per venue, 5 a day.
+const SETTING_CHOICES = ["Indoor", "Outdoor", "Covered", "Both"];
+function settingReportBox(v) {
+  if (v.kd === "w" || !v.p.some(p => p[0] != null && !(p[2] & (1 | 128 | 256 | 2048 | 8192)))) return null;
+  const sent = store.get("setrep", {}), day = new Date().toISOString().slice(0, 10), todayN = (sent._day === day ? sent._n : 0) || 0;
+  const box = el("details", {class: "srcs setrep"}, el("summary", {text: "Indoor or outdoor? Tell us"}));
+  if (sent[v.i]) { box.append(el("p", {class: "meta", text: "Thanks, you already told us about this place."})); return box; }
+  if (todayN >= 5) { box.append(el("p", {class: "meta", text: "That is enough reports for today. Thank you."})); return box; }
+  const chips = el("div", {class: "chips"}), note = el("input", {type: "text", maxlength: "200", placeholder: "Optional note (no names or contact details)", "aria-label": "Optional note"});
+  let pick = "";
+  for (const c of SETTING_CHOICES) {
+    const b = el("button", {class: "chip", type: "button", "aria-pressed": "false", text: c});
+    b.addEventListener("click", () => { pick = c; chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; });
+    chips.append(b);
+  }
+  const go = el("button", {class: "chip", type: "button", text: "Send on GitHub", disabled: "disabled"});
+  go.addEventListener("click", () => {
+    if (!pick) return;
+    const sp = state.sport >= 0 && v.p.some(p => p[0] === state.sport) && sports[state.sport] ? sports[state.sport].n : "";
+    const q = new URLSearchParams({template: "report-a-setting.yml", title: "Setting: " + (v.n || "Unnamed courts") + (v.c ? " (" + v.c + ")" : ""), venue: v.n || "", city: v.c || "", map_id: v.i, sport: sp, setting: pick, note: note.value.trim().slice(0, 200)});
+    window.open("https://github.com/abov/courtconnect-ca/issues/new?" + q, "_blank", "noopener,noreferrer");
+    trackD("setting-report", pick);
+    sent[v.i] = day; sent._day = day; sent._n = todayN + 1; store.set("setrep", sent);
+    box.replaceChildren(el("summary", {text: "Indoor or outdoor? Tell us"}), el("p", {class: "meta", text: "Thanks. A reviewer counts reports; a setting is shown only when at least 2 people agree. Nothing changes on the map until then."}));
+  });
+  box.append(el("p", {class: "meta", text: "Pick what you saw. " + (sports[state.sport] ? "This applies to " + sports[state.sport].n + ". " : "This applies to every sport here. ") + "Opens a GitHub form with this place filled in; a reviewer counts reports and a setting shows only when at least 2 people agree."}), chips, note, el("p", {class: "meta"}, go));
+  return box;
 }
 function placeOf(v) {   // address line and its inferred-ness label, shared by the court and hitting-wall popups
   const place = [v.a || (v.ns ? "Near " + v.ns : ""), v.c, v.r].filter(Boolean).join(", ");   // r = state (ADR 0014, 0028); ns = nearest road, no address known
@@ -1276,6 +1307,7 @@ function venueNode(v) {
   more.push(...sp.extra);
   const f = facts(v, state.sport >= 0 ? v.p.find(p => p[0] === state.sport) : null);
   if (f.length) plays.append(el("p", {text: f.join(" · ")}));
+  const setBox = settingReportBox(v); if (setBox) plays.append(setBox);
   if (v.wl) {
     plays.append(el("p", {}, el("b", {text: "Hitting walls on site: "}), document.createTextNode(wallLinkText(v.wl))));
     more.push("Hitting walls: " + (v.wl.some(w => w[2] === "tagged" || w[2] === "inferred") ? "the tagged or inferred ones are not checked (condition, count and public access unknown). " : "") + "They are solo-practice walls, not courts: the wall sports they suit are listed under Plays as inferred from the wall type. Turn on hitting alone (Find by court) to see every hitting wall.");

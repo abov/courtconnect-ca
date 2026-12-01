@@ -91,3 +91,6 @@ README roadmap line.
 ## Effort and order
 Step 1 then 2 (one session each, small). Step 3 needs the Form to exist (a one-time account step, about 10 minutes; if it does not exist, skip it, nothing else waits) and one session.
 Suggested order: 1 -> 2 -> 3, or 3 first if the beta round (replies due 10-28) shows that the GitHub login is what stops people.
+
+## Setting reports (2026-12-01)
+Indoor / outdoor / covered / both reports from the popup reuse this channel and are counted, not imported one by one: ADR 0008, update 2026-12-01; `make setting-reports`.
