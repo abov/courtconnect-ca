@@ -1,4 +1,6 @@
-# Threat model: the agent merge gate (ADR 0019)
+# Threat model: the agent merge gate (ADR 0019; gate retired 2026-12-01)
+
+> **Retired 2026-12-01 (owner):** `.github/workflows/agent-merge-gate.yml` is deleted. Agents open PRs; a session or person merges once `dbt-build` is green. This page is kept as the record of why the gate was built and what its gaps were; "How the gate works" and the gate-specific gaps are history. The weekly audit (gap 4) and the kill switch still apply.
 
 Written 2026-10-29 from reading `.github/workflows/agent-merge-gate.yml`, `ci/check_refresh_diff.py`, `.github/workflows/issue-to-pr.yml`, ADR 0019, the repo variables and branch protection (read-only `gh` calls). It is a design review, not a penetration test. Where a gap is listed, the code was checked; nothing was exploited.
 
@@ -8,7 +10,7 @@ The public map: venue facts, event dates and the links that send people to other
 ## How the gate works
 An agent opens a PR from a `claude/refresh-*` branch. When `ci` passes, a workflow runs main's copy of `ci/check_refresh_diff.py` against the PR's files. If every changed file is on a short allowlist and the export diff is under the caps (venues: 2% added or removed, 5% changed, 1% drop, 0.5% gaining a URL; every other array: 20% of rows and 5 new URLs), it squash-merges that exact commit and redeploys Pages. Otherwise it comments "escalate" and a person decides.
 
-**State today:** `AGENTS_ENABLED` and `AGENT_AUTOMERGE_R0` are both `true` (the second set 2026-10-25), so R0 auto-merge is on. It has merged one PR: #410 ("Refresh 2026-10-25", 6 files, 4 venues changed), merged by `github-actions` about a minute after it opened, the same minute as the gate's R0 comment. The 100 most recent gate runs were all skipped (they were not refresh PRs), and `docs/agent_log.csv` still lists #410 as `open`. Correction 2026-10-29: an earlier draft of this page said it had merged nothing.
+**State today (as of 2026-12-01):** the gate is retired. Before that, `AGENTS_ENABLED` and `AGENT_AUTOMERGE_R0` were both `true` (the second set 2026-10-25) and it merged exactly one PR: #410 ("Refresh 2026-10-25", 6 files, 4 venues changed), out of 866 runs, almost all skipped. `ci/check_refresh_diff.py` stays as the refresh agent's pre-PR check.
 
 ## Who is trusted
 - **Untrusted:** web pages the agent reads, issue text, forks.

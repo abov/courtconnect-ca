@@ -9,7 +9,7 @@ python ingestion/ops_metrics.py --days 7 --only runs    # sections: prs, runs, b
 
 ## What each section answers
 - **prs**: merged PRs per day, how many carried a merge-of-main, rebase, conflict or "regenerate `venues.json`" commit, how many touched `venues.json`, median minutes open.
-- **runs**: per workflow (ci, pages, merge gate, PR unstick): runs, failures, cancellations, median/p90/max minutes, failed runs per day, and the slowest steps of the latest successful ci and pages runs.
+- **runs**: per workflow (ci, pages, PR unstick): runs, failures, cancellations, median/p90/max minutes, failed runs per day, and the slowest steps of the latest successful ci and pages runs.
 - **build**: slowest dbt nodes of the last local invocation (`transform/target/run_results.json`).
 - **tokens**: per day and per session, from this machine's Claude Code logs: fresh input, cache re-reads, output, peak context per session, and which tools return the most text into context.
 
