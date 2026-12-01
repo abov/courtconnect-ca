@@ -71,6 +71,7 @@ select
     coalesce(f.has_hard, false)                               as has_hard,
     coalesce(f.has_turf, false)                               as has_turf,
     v.has_lit_courts,
+    v.has_unlit_courts,
     v.is_confirmed_public,
     v.has_free_courts,
     v.is_members_only,
