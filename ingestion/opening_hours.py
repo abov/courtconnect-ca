@@ -1,0 +1,141 @@
+"""Parse the simple subset of OpenStreetMap `opening_hours` the map can honestly evaluate, and name a venue's time zone.
+
+    parse("Mo-Fr 06:00-22:00; Sa,Su 08:00-20:00; PH off")  ->  [[[360, 1320]] * 5 + [[480, 1200]] * 2] shape: 7 lists (Mo..Su) of [start, end] minutes
+    parse("dawn-dusk") -> None   (anything outside the subset: the popup then shows the posted text and says nothing about open or closed)
+
+Supported: `24/7`; rules joined by `;`; day lists and ranges (`Mo-Fr`, `Sa,Su`, `Fr-Mo`); one or more `HH:MM-HH:MM` ranges (`,`-joined);
+`off`; times past midnight (`22:00-02:00`, `18:00-00:00`); and `PH off` (public holidays are NOT applied: ignored, the popup says so).
+Everything else (sunrise / dawn / dusk, months, weeks, `open`, comments, `+`, a rule with no days after another rule) returns None.
+A later rule with days replaces the earlier rule for those days, as in OSM. Times are local to the venue (see `zone_for`).
+Mirrored in the browser by app/opening-hours.js (which only evaluates the table this exports); ci/test_opening_hours.py checks this file.
+"""
+from __future__ import annotations
+
+import re
+
+DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+_DAY = "(?:Mo|Tu|We|Th|Fr|Sa|Su)"
+_DAYSEL = rf"{_DAY}(?:-{_DAY})?(?:,{_DAY}(?:-{_DAY})?)*"
+_T = r"\d{1,2}:\d{2}"
+_TIMES = rf"{_T}-{_T}(?:,{_T}-{_T})*"
+_RULE = re.compile(rf"^(?:({_DAYSEL})\s+)?(?:({_TIMES})|(off))$")
+_SPLIT = re.compile(rf"(?<=\d),\s*(?={_DAY}\b)")   # "Mo-Fr 08:00-12:00, Sa 09:00-12:00": a comma after a time and before a weekday starts the next rule
+
+
+def _days(sel: str) -> set[int]:
+    out: set[int] = set()
+    for part in sel.split(","):
+        a, _, b = part.partition("-")
+        i = DAYS.index(a)
+        j = DAYS.index(b) if b else i
+        while True:   # a range may wrap the week (Fr-Mo)
+            out.add(i)
+            if i == j:
+                break
+            i = (i + 1) % 7
+    return out
+
+
+def _minutes(t: str) -> int:
+    h, m = t.split(":")
+    if int(m) > 59:
+        raise ValueError(t)
+    return int(h) * 60 + int(m)
+
+
+def parse(text: str | None):
+    """Weekly table [Mo..Su], each a sorted list of [start, end] minutes (0..1440), or None when the text is outside the subset."""
+    if not text or not text.strip():
+        return None
+    s = " ".join(text.split())
+    if s == "24/7":
+        return [[[0, 1440]] for _ in range(7)]
+    raw: dict[int, list[list[int]]] = {}   # per day, before midnight spill: end may pass 1440
+    rules = [r.strip() for r in s.split(";") if r.strip()]
+    if not rules:
+        return None
+    seen_rule = False
+    saw_hours = False
+    for rule in rules:
+        if rule == "PH off":
+            continue
+        group_days: set[int] = set()
+        for piece in _SPLIT.split(rule):
+            m = _RULE.match(piece.strip())
+            if not m:
+                return None
+            sel, times, off = m.groups()
+            if sel is None and seen_rule:
+                return None   # a day-less rule after another one: ambiguous in OSM, leave it as text
+            days = _days(sel) if sel else set(range(7))
+            if days & group_days:
+                return None   # two comma-joined pieces on the same day: additive in OSM, not modelled
+            group_days |= days
+            if off:
+                for d in days:
+                    raw.pop(d, None)
+                continue
+            ranges = []
+            for rng in times.split(","):
+                a, b = (_minutes(x) for x in rng.split("-"))
+                if b == 0:
+                    b = 1440
+                if a == b or b > 2880 or a >= 1440:
+                    return None
+                if b < a:
+                    b += 1440   # overnight
+                ranges.append([a, b])
+            for d in days:
+                raw[d] = ranges
+            saw_hours = True
+        seen_rule = True
+    if not saw_hours:
+        return None   # only "off" rules: nothing to evaluate
+    week: list[list[list[int]]] = [[] for _ in range(7)]
+    for d, ranges in raw.items():
+        for a, b in ranges:
+            week[d].append([a, min(b, 1440)])
+            if b > 1440:
+                week[(d + 1) % 7].append([0, b - 1440])
+    out = []
+    for day in week:   # merge touching or overlapping ranges, e.g. 08:00-24:00 then 00:00-02:00 kept apart by day, but 06:00-12:00,12:00-18:00 joined
+        merged: list[list[int]] = []
+        for a, b in sorted(day):
+            if merged and a <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        out.append(merged)
+    return out
+
+
+def zone_for(region: str, lat: float, lon: float) -> str:
+    """IANA time zone of a venue, from its region plus a few known exceptions. A region default, so a venue near a zone line may be wrong
+    by an hour (documented in docs/decisions or the data dictionary: 'time zone is inferred from the pin')."""
+    if region == "CA" or region == "WA":
+        return "America/Los_Angeles"
+    if region == "NV":
+        return "America/Boise" if lon > -114.1 and lat > 40.6 else "America/Los_Angeles"   # West Wendover keeps Mountain time
+    if region == "OR":
+        return "America/Boise" if lat < 44.35 and lon > -117.5 else "America/Los_Angeles"   # Ontario / Vale (Malheur County) keep Mountain time
+    if region == "ID":
+        return "America/Los_Angeles" if lat > 45.45 else "America/Boise"   # north of the Salmon River is Pacific
+    if region == "UT" or region == "NM":
+        return "America/Denver"
+    if region == "AZ":
+        return "America/Phoenix"   # no daylight saving (the Navajo Nation, which observes it, is not separated here)
+    if region == "HI":
+        return "Pacific/Honolulu"
+    if region == "TX":
+        return "America/Denver" if lon < -105.0 else "America/Chicago"   # El Paso and Hudspeth counties are Mountain
+    if region == "BC":
+        return "America/Edmonton" if lon > -116.3 else "America/Vancouver"   # Metro Vancouver, Victoria, Okanagan and Kamloops are Pacific; the East Kootenay is Mountain
+    if region == "MX":
+        if lat > 28.0 and lon <= -114.85:
+            return "America/Tijuana"      # Baja California (Tijuana, Mexicali, Ensenada, Tecate): follows US daylight saving
+        if lon > -114.85 and lon < -108.4 and (lat >= 28.0 and lat < 32.6 or lat > 26.3 and lon > -111.3):
+            return "America/Hermosillo"   # Sonora: no daylight saving
+        if lat < 28.0 and lon < -109.0:
+            return "America/Mazatlan"     # Baja California Sur: no daylight saving
+        return "America/Mexico_City"
+    return ""   # unknown region: the app then shows the posted text only

@@ -44,6 +44,9 @@ from pathlib import Path
 
 import duckdb
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from opening_hours import parse as parse_hours, zone_for
+
 OUT = Path("app/data/venues.json")
 QUALITY = {"court_name": "c", "operator": "c", "manual": "c", "places_directory": "p", "enclosing_feature": "i", "unnamed": "u"}
 SOURCE = {"osm": "o", "osm+places": "b", "places_only": "p", "manual": "m"}
@@ -158,7 +161,7 @@ def main() -> None:
     rows = con.execute("""
         select venue_id, venue_name, name_source, venue_source, venue_kind, in_courts, sport_name, courts_for_sport, lat, lon, city, region, address_line,
                website_usable, offerings, address_source, address_distance_m, has_indoor, has_outdoor, has_outdoor_tagged, has_covered, indoor_inferred, indoor_inferred_reason, has_sand_beach, has_clay, has_grass, has_hard, has_turf,
-               has_lit_courts, has_unlit_courts, is_confirmed_public, has_free_courts, is_members_only, also_listed_as, near_street, is_home_like, setting_report_on
+               has_lit_courts, has_unlit_courts, is_confirmed_public, has_free_courts, is_members_only, also_listed_as, near_street, is_home_like, setting_report_on, opening_hours
         from marts.mart_venue_finder""").fetchall()
 
     # Hitting-wall venues (ADR 0032): one row per wall pin that stands at no listed court venue. Unknown lit / free flags are left out of hw, never exported as 0.
@@ -221,7 +224,7 @@ def main() -> None:
     venues: dict[str, dict] = {}
     entries: dict[str, list] = defaultdict(list)
     for (vid, name, nsrc, vsrc, kind, in_courts, sport, courts, lat, lon, city, region, addr, web, offers, asrc, adist, indoor, outdoor, outdoor_tagged, covered, indoor_inf, indoor_why, sand, clay, grass, hard, turf,
-         lit, unlit, public, free, members, also, near, home, report_on) in rows:
+         lit, unlit, public, free, members, also, near, home, report_on, hours_text) in rows:
         if lat is None or lon is None:
             continue
         if vid not in venues:
@@ -251,6 +254,8 @@ def main() -> None:
                 venues[vid]["h"] = 1
             if near and not addr:      # no address, but a named road: shown as "Near <street>", inferred
                 venues[vid]["ns"] = near
+            if hours_text and hours_text.strip():   # OSM opening_hours as posted (a third party's text, shown labelled); hs below only when it parses
+                venues[vid]["oh"] = " ".join(hours_text.split())
             if also:
                 venues[vid]["al"] = also   # other listed names at the same address (merged duplicates)
         mask = sum(bit for flag, bit in ((indoor, 1), (outdoor, 2), (sand, 4), (clay, 8), (grass, 16), (hard, 32), (turf, 64), (outdoor and outdoor_tagged, 256), (indoor_inf and not indoor, 512), (covered and outdoor, 2048), (report_on is not None, 8192), (indoor_inf and not indoor and indoor_why == 'in_building', 4096)) if flag) if in_courts else 128   # 128: only walls support this sport here
@@ -269,8 +274,23 @@ def main() -> None:
         key = (wtype, conf, access)
         wall_links[vid][key] = wall_links[vid].get(key, 0) + int(count)
 
+    # Posted hours the app can evaluate: hs = index into the top-level `hours` table [IANA time zone, weekly [Mo..Su] of [start, end] minutes].
+    # Only the simple subset parses (ingestion/opening_hours.py); everything else keeps `oh` (the text) and no hs, so the app never says open or closed for it.
+    hours_table: list = []
+    hours_index: dict = {}
+    hours_stats: dict = defaultdict(lambda: [0, 0])   # region -> [venues with hours, parsed]
     out_venues = []
     for vid, v in venues.items():
+        if v.get("oh"):
+            st = hours_stats[v["r"]]
+            st[0] += 1
+            week, zone = parse_hours(v["oh"]), zone_for(v["r"], v["y"], v["x"])
+            if week is not None and zone:
+                key = json.dumps([zone, week], separators=(",", ":"))
+                v["hs"] = hours_index.setdefault(key, len(hours_table))
+                if v["hs"] == len(hours_table):
+                    hours_table.append([zone, week])
+                st[1] += 1
         v["p"] = sorted(entries[vid])
         if not (v["f"] & 17) and any(e[2] != 128 and e[2] & (1 | 512) for e in v["p"]):
             v["f"] |= 64   # lit INFERRED: indoor courts (stated or inferred) are almost always lit; never set over a lit=yes / lit=no tag
@@ -367,9 +387,12 @@ def main() -> None:
         "attribution": "Venue data: OpenStreetMap contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive / Apache / CC0), plus hand-curated entries.",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(dump_lines({"meta": meta, "sports": sports, "venues": out_venues, "events": events, "social": social, "vacations": vacations, "platforms": platforms, "gear": gear}),
+    OUT.write_text(dump_lines({"meta": meta, "sports": sports, "venues": out_venues, "hours": hours_table, "events": events, "social": social, "vacations": vacations, "platforms": platforms, "gear": gear}),
                    encoding="utf-8", newline=NL)   # LF on Windows too: the merge driver and .gitattributes expect it
     size = OUT.stat().st_size / 1e6
+    with_hours = sum(1 for v in out_venues if v.get("oh"))
+    print(f"Posted hours: {with_hours:,} venues have OSM opening_hours, {sum(1 for v in out_venues if 'hs' in v):,} parse ({len(hours_table)} distinct schedules); by region (with hours / parse): "
+          + ", ".join(f"{r} {a}/{b}" for r, (a, b) in sorted(hours_stats.items())))
     print(f"Wrote {OUT}: {len(out_venues):,} venues ({meta['hitting_walls']:,} hitting-wall venues), {len(sports)} sports, {size:.2f} MB  (named {named:,}; confirmed {meta['confirmed']:,})")
 
 

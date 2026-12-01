@@ -62,7 +62,7 @@ osm_venues as (
         avg(lon)                                              as lon,
         min(website)                                          as website,
         min(phone)                                            as phone,
-        min(opening_hours)                                    as opening_hours,
+        case when count(distinct opening_hours) = 1 then min(opening_hours) end as opening_hours,   -- courts that disagree: no hours (never show one court's hours for the venue)
         min(address_line)                                     as address_line,
         min(city)                                             as city,
         min(region)                                           as region,   -- one venue, one region (a cluster on the border takes the first code)

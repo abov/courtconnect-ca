@@ -48,6 +48,7 @@ jobs:
       - run: python ci/test_ask_feedback.py  # ask-box feedback extract: scrubbing and merging, offline
       - run: python ci/test_aggregate_setting_reports.py  # players' indoor/outdoor reports: agreement threshold, conflicts, no override of tags (ADR 0008), offline
       - run: python ingestion/split_app_data.py && node ci/test_split_data.js --measure  # the map's two data files rebuild venues.json exactly; prints the phone download size
+      - run: python ci/test_opening_hours.py  # posted-hours parser, time zones and the browser evaluator, offline
       - run: node chatbot/test_ask.js  # the Ask box's test questions (follow-ups, typos, dead ends); its pass count is shown on how-its-built.html
       - run: python ci/test_init_fork.py  # fork script (docs/fork_guide.md), offline
       - run: python ingestion/eval_match_gold.py --check
