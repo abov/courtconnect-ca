@@ -5,7 +5,7 @@
   "use strict";
   const norm = s => " " + String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
   const has = (t, re) => re.test(t);
-  const SURF = {1: "indoor", 2: "outdoor", 4: "sand", 8: "clay", 16: "grass", 32: "hard", 64: "turf"};
+  const SURF = {1: "indoor", 2: "outdoor", 4: "sand", 8: "clay", 16: "grass", 32: "hard", 64: "turf", 2048: "covered (roofed, open sides)"};
   const CONFIRM = {v: "confirmed in person", o: "stated by the operator", r: "reported, not independently confirmed"};
   const OFFER = {O: "open play", C: "clinics", L: "private lessons", G: "group classes", D: "drop-in", T: "tournaments", E: "leagues", S: "social events"};
   const SPORT_ALIASES = {"pickle ball": "Pickleball", "racket ball": "Racquetball", "ping pong": "Table Tennis", "paddle tennis": "Pop Tennis", "poptennis": "Pop Tennis"};

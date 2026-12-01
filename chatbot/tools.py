@@ -18,7 +18,7 @@ SOURCE = {"o": "OpenStreetMap", "p": "places directory", "b": "OpenStreetMap + p
 CONFIRM = {"v": "confirmed in person", "o": "stated by the operator", "r": "reported, not independently confirmed"}
 OFFER = {"O": "open play", "C": "clinics", "L": "private lessons", "G": "group classes", "D": "drop-in", "T": "tournaments",
          "E": "leagues", "S": "social events"}
-SURFACE_BITS = {1: "indoor", 2: "outdoor", 4: "sand", 8: "clay", 16: "grass", 32: "hard", 64: "turf"}
+SURFACE_BITS = {1: "indoor", 2: "outdoor", 4: "sand", 8: "clay", 16: "grass", 32: "hard", 64: "turf", 2048: "covered (roofed, open sides)"}
 ALIASES = {"pickle ball": "pickleball", "racket ball": "racquetball", "racketball": "racquetball"}
 
 _data: dict | None = None

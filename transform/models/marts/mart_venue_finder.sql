@@ -8,6 +8,7 @@ with osm_facts as (
              when max(case when c.setting in ('outdoor', 'covered') then 1 else 0 end) = 1 then false end as has_indoor,   -- null = unknown
         max(case when c.setting in ('outdoor', 'likely_outdoor', 'covered') then 1 else 0 end) = 1  as has_outdoor,
         max(case when c.setting in ('outdoor', 'covered') then 1 else 0 end) = 1                    as has_outdoor_tagged,   -- outdoor from a tag, not the untagged-pitch assumption
+        max(case when c.setting = 'covered' then 1 else 0 end) = 1                                  as has_covered,   -- roofed, open sides (OSM covered=yes); also counted in has_outdoor and has_outdoor_tagged
         max(case when c.surface_type = 'sand' then 1 else 0 end) = 1                                as has_sand_beach,
         max(case when c.surface_type = 'clay' then 1 else 0 end) = 1                                as has_clay,
         max(case when c.surface_type = 'grass' then 1 else 0 end) = 1                               as has_grass,
@@ -53,6 +54,7 @@ select
     case when v.venue_source = 'manual' then v.has_outdoor else coalesce(f.has_outdoor, false) end   as has_outdoor,   -- includes likely_outdoor (inferred)
     case when v.venue_source = 'manual' then v.has_outdoor and v.indoor_basis <> 'unknown'
          else coalesce(f.has_outdoor_tagged, false) end       as has_outdoor_tagged,   -- outdoor stated by an OSM tag or a hand entry; false = inferred or unknown
+    case when v.venue_source = 'manual' then v.has_covered else coalesce(f.has_covered, false) end    as has_covered,   -- a court is tagged covered (roofed, open sides); still true in has_outdoor / has_outdoor_tagged
     -- INFERRED indoor, only where nothing states a setting (no indoor/outdoor tag, no hand-entered setting): (a) the sport sheet lists the sport as
     -- indoor-only (dim_sport.special_surface = 'indoor': squash, racquetball, 4-wall paddleball, ...) and the name has no "park"/"playground", or (b) the venue's own name has the word
     -- "indoor" and not "outdoor". Never overrides has_indoor; the map labels it "Likely indoor (inferred)". Kept tight on purpose: "club", "gym",

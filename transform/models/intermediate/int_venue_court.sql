@@ -75,6 +75,7 @@ osm_venues as (
         case when max(case when setting = 'indoor' then 1 else 0 end) = 1 then true
              when max(case when setting in ('outdoor', 'covered') then 1 else 0 end) = 1 then false end as has_indoor,
         max(case when setting in ('outdoor', 'likely_outdoor', 'covered') then 1 else 0 end) = 1 as has_outdoor,
+        max(case when setting = 'covered' then 1 else 0 end) = 1 as has_covered,   -- roofed, open sides; also counted in has_outdoor
         max(case when surface_type = 'hard' then 1 else 0 end) = 1    as has_hard,
         max(case when surface_type = 'clay' then 1 else 0 end) = 1    as has_clay,
         max(case when surface_type = 'grass' then 1 else 0 end) = 1   as has_grass,
@@ -132,7 +133,7 @@ osm_final as (
         v.has_lit_courts, (v.is_confirmed_public or coalesce(bm.is_public, false)) as is_confirmed_public, v.has_free_courts,
         -- members-only = marked private/members and nothing says public (the only access signal we hold; unmarked venues are NOT assumed public)
         ((v.has_members_courts or coalesce(bm.is_members, false)) and not (v.is_confirmed_public or coalesce(bm.is_public, false))) as is_members_only,
-        v.has_indoor, v.has_outdoor,
+        v.has_indoor, v.has_outdoor, v.has_covered,
         case when v.has_indoor is not null then 'osm_tag' else 'unknown' end              as indoor_basis,
         v.has_hard, v.has_clay, v.has_grass, v.has_turf, v.has_sand, v.has_indoor_floor,
         cast(null as varchar)                                 as also_listed_as
@@ -187,7 +188,7 @@ places_only as (
         bm.offerings                                          as offerings,
         false as has_lit_courts, coalesce(bm.is_public, false) as is_confirmed_public, false as has_free_courts,
         (coalesce(bm.is_members, false) and not coalesce(bm.is_public, false)) as is_members_only,
-        cast(null as boolean) as has_indoor, false as has_outdoor,   -- an Overture place says nothing about indoor/outdoor: unknown, not "outdoor"
+        cast(null as boolean) as has_indoor, false as has_outdoor, false as has_covered,   -- an Overture place says nothing about indoor/outdoor: unknown, not "outdoor"
         'unknown'                                             as indoor_basis,
         false as has_hard, false as has_clay, false as has_grass, false as has_turf, false as has_sand, false as has_indoor_floor,
         case when pn.venue_name is not null
@@ -231,6 +232,7 @@ manual_final as (
         case when max(case when setting = 'indoor' then 1 else 0 end) = 1 then true
              when max(case when setting in ('outdoor', 'covered') then 1 else 0 end) = 1 then false end as has_indoor,   -- blank / unknown / likely_outdoor = unknown
         max(case when setting in ('outdoor', 'likely_outdoor', 'covered') then 1 else 0 end) = 1 as has_outdoor,
+        max(case when setting = 'covered' then 1 else 0 end) = 1 as has_covered,   -- roofed, open sides; also counted in has_outdoor
         case when max(case when setting in ('indoor', 'outdoor', 'covered') then 1 else 0 end) = 1 then 'manual_seed' else 'unknown' end as indoor_basis,
         max(case when surface_type = 'hard' then 1 else 0 end) = 1    as has_hard,
         max(case when surface_type = 'clay' then 1 else 0 end) = 1    as has_clay,
