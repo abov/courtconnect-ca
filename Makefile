@@ -5,7 +5,7 @@ STATES = $(shell $(PY) -c "import sys; sys.path.insert(0, 'ingestion'); import o
 RAW = $(shell $(PY) ingestion/rawdir.py)   # shared raw-CSV folder: the main checkout's data/raw, even from a worktree
 
 # Without this, `make app` and `make docs` see the app/ and docs/ directories and report "up to date".
-.PHONY: extract-court-buildings rank-rechecks check-pages reconfirm find-websites setup extract fetch-data push-data fresh-db extract-boundaries extract-boundaries-mx extract-boundaries-ca city-boundaries extract-addresses reverse-geocode extract-places search-terms extract-osm extract-walls extract-la sport-map sync-sports check-websites load deps build build-changed observability ops-metrics agent-activity demo refresh docs app-data changes app report check-links rank-review eval-match quality dashboard-data stats hub usage interest market-snapshot sync-reports setting-reports issues feedback ask-feedback exception-queue
+.PHONY: setting-recheck setting-trend extract-court-buildings rank-rechecks check-pages reconfirm find-websites setup extract fetch-data push-data fresh-db extract-boundaries extract-boundaries-mx extract-boundaries-ca city-boundaries extract-addresses reverse-geocode extract-places search-terms extract-osm extract-walls extract-la sport-map sync-sports check-websites load deps build build-changed observability ops-metrics agent-activity demo refresh docs app-data changes app report check-links rank-review eval-match quality dashboard-data stats hub usage interest market-snapshot sync-reports setting-reports issues feedback ask-feedback exception-queue
 
 setup:            ## one-time: create venv and install deps
 	$(PY) -m venv .venv && .venv/bin/pip install -r requirements.txt || .venv/Scripts/pip install -r requirements.txt
@@ -131,6 +131,13 @@ check-pages:      ## list verified pages that changed or vanished since the last
 
 reconfirm:        ## re-read stale hand-added venues' own pages; re-date only rows whose page still names the place and sport (ARGS="--dry-run"); run from home, then build + app-data
 	$(PY) ingestion/reconfirm_manual_venues.py $(ARGS)
+
+setting-recheck:  ## re-read the own pages behind setting, surface and court rows (oldest 28+ days first, cap 50; ARGS="--dry-run"); run from home, then build + app-data
+	$(PY) ingestion/reconfirm_setting_rows.py $(ARGS)
+
+setting-trend:    ## append each region's indoor/outdoor/unknown buckets to docs/setting_buckets_trend.csv and print swing warnings (run after make build)
+	$(PY) ingestion/setting_buckets_trend.py
+	$(PY) ci/check_setting_swings.py
 
 find-websites:    ## official websites for pins with none: scripts first, review queue for a model (ARGS="--region OR --city Eugene"; --eval, --hints, --apply; docs/website_finder.md)
 	$(PY) ingestion/find_websites.py $(ARGS)

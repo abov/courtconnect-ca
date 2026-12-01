@@ -13,6 +13,8 @@ Moved out of `CLAUDE.md` on 2026-11-17 so every session does not load it (token 
 - `make check-links` / `make check-websites`   verify link-outs / flag dead venue sites
 - `make check-pages`   list verified pages that changed or vanished since the last look (conditional requests + text hash, no model); recheck only those
 - `make reconfirm`   re-read the own pages of hand-added venues confirmed 28+ days ago; re-dates only rows whose page still names the place and its sport, queues the rest in `data/raw/reconfirm_queue.csv` (`ARGS="--dry-run"`; run from a home connection, then build + `make app-data`). GitHub runs it monthly (`venue-recheck.yml`) and opens a PR
+- `make setting-recheck`   re-read the own pages behind setting, surface and court rows (oldest 28+ days first, cap 50): re-dates a row only when its page still states the value; leads for pages that no longer say it (`ARGS="--dry-run"`; home connection, then build + `make app-data`)
+- `make setting-trend`   append each region's indoor / outdoor / unknown buckets to `docs/setting_buckets_trend.csv` and print swing warnings (after `make build`; warnings only)
 - `make sync-reports`   import owner-approved community-form reports as seed edits (needs `REPORTS_CSV_URL` in `.env`; `ARGS=--dry-run` previews)
 - `make setting-reports`   count players' indoor/outdoor reports from the popup (GitHub `setting-report` issues, needs `gh`, plus approved form rows from `REPORTS_CSV_URL` when set): prints rows to propose, waiting and conflicting ones; `ARGS=--write` appends agreed rows to `venue_setting_reports.csv`, then build + `make app-data` + PR; runbook step 2b
 - `make issues`     read-only check of open GitHub issues (missing info, already in seeds, duplicates, waiting); runbook step 2b
