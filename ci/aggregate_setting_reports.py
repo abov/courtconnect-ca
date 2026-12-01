@@ -12,10 +12,11 @@ Rules (the threshold is the owner's call: MIN_REPORTS, `--min-reports`):
   - rows are appended to transform/seeds/venue_setting_reports.csv with evidence "community report ..." and dates; the PR goes through the normal gates (dbt-build).
 
     python ci/aggregate_setting_reports.py                       # fetch issues with `gh`, print the plan, change nothing
+    python ci/aggregate_setting_reports.py --form-file y.csv     # approved form rows from a file; without it, REPORTS_CSV_URL (from the credentials file, as in sync_reports.py) is fetched when set
     python ci/aggregate_setting_reports.py --write               # append the proposed rows (then make build, make app-data, PR)
     python ci/aggregate_setting_reports.py --issues-file x.json --form-file y.csv --review-out review.md
 """
-import csv, json, re, subprocess, sys
+import csv, io, json, re, subprocess, sys
 from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
@@ -113,6 +114,21 @@ def fetch_issues():
         page += 1
 
 
+def fetch_form_text():
+    """The approved community-form CSV from REPORTS_CSV_URL (loaded like sync_reports.py does, never printed); None when unset or the fetch fails (GitHub reports still count)."""
+    import os, sync_reports as sr
+    sr.load_dotenv_if_any()
+    url = os.environ.get("REPORTS_CSV_URL", "").strip()
+    if not url:
+        print("REPORTS_CSV_URL not set: counting GitHub reports only.")
+        return None
+    try:
+        return sr.fetch(url)
+    except (Exception, SystemExit) as e:
+        print(f"Form CSV not fetched ({type(e).__name__}); counting GitHub reports only.")
+        return None
+
+
 def main():
     a = sys.argv[1:]
     arg = lambda k, d=None: a[a.index(k) + 1] if k in a else d
@@ -120,6 +136,10 @@ def main():
     reports = reports_from_issues(issues)
     if "--form-file" in a:
         reports += reports_from_form(csv.DictReader(Path(arg("--form-file")).open(newline="", encoding="utf-8")))
+    else:
+        text = fetch_form_text()
+        if text:
+            reports += reports_from_form(csv.DictReader(io.StringIO(text)))
     if not ip.VENUES_JSON.exists():
         sys.exit("app/data/venues.json is missing.")
     existing = ip.read_seed(SEED)

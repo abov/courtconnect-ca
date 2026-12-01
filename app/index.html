@@ -1239,6 +1239,10 @@ function facts(v, entry) {
 // "Indoor or outdoor? Tell us": only where no tag, page or report states the setting. Opens the existing GitHub issue form prefilled (label setting-report); no new backend.
 // ci/aggregate_setting_reports.py counts reports per venue and proposes a seed row only when at least 2 different reporters agree. Per browser: once per venue, 5 a day.
 const SETTING_CHOICES = ["Indoor", "Outdoor", "Covered", "Both"];
+// No-GitHub route (docs/community_reports_plan.md, "Setting reports"): the owner pastes the community form's entry ids here ("Get pre-filled link"); empty = GitHub only.
+// type = "What are you reporting?", setting = "Courts setting", sport = "Sport" (optional). Each value looks like "entry.123456789".
+const SETTING_FORM_ENTRY = {type: "", setting: "", sport: ""};
+const SETTING_FORM_TYPE = "The setting of the courts (indoor, outdoor, covered or both)";
 function settingReportBox(v) {
   if (v.kd === "w" || !v.p.some(p => p[0] != null && !(p[2] & (1 | 128 | 256 | 2048 | 8192)))) return null;
   const sent = store.get("setrep", {}), day = new Date().toISOString().slice(0, 10), todayN = (sent._day === day ? sent._n : 0) || 0;
@@ -1249,20 +1253,35 @@ function settingReportBox(v) {
   let pick = "";
   for (const c of SETTING_CHOICES) {
     const b = el("button", {class: "chip", type: "button", "aria-pressed": "false", text: c});
-    b.addEventListener("click", () => { pick = c; chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; });
+    b.addEventListener("click", () => { pick = c; chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; if (goForm) goForm.disabled = false; });
     chips.append(b);
   }
   const go = el("button", {class: "chip", type: "button", text: "Send on GitHub", disabled: "disabled"});
+  const spOf = () => state.sport >= 0 && v.p.some(p => p[0] === state.sport) && sports[state.sport] ? sports[state.sport].n : "";
+  const done = () => {
+    sent[v.i] = day; sent._day = day; sent._n = todayN + 1; store.set("setrep", sent);
+    box.replaceChildren(el("summary", {text: "Indoor or outdoor? Tell us"}), el("p", {class: "meta", text: "Thanks. A reviewer counts reports; a setting is shown only when at least 2 people agree. Nothing changes on the map until then."}));
+  };
+  const formOn = !!(SETTING_FORM_ENTRY.type && SETTING_FORM_ENTRY.setting);
+  const goForm = formOn ? el("button", {class: "chip", type: "button", text: "Send without a GitHub account", disabled: "disabled"}) : null;
+  if (goForm) goForm.addEventListener("click", () => {
+    if (!pick) return;
+    const f = new URLSearchParams({usp: "pp_url", "entry.643805557": v.n || "", "entry.251841484": v.c || "", "entry.401515442": v.i});   // Venue name, City, Map ID (as in the court popup)
+    f.set(SETTING_FORM_ENTRY.type, SETTING_FORM_TYPE); f.set(SETTING_FORM_ENTRY.setting, pick);
+    if (SETTING_FORM_ENTRY.sport && spOf()) f.set(SETTING_FORM_ENTRY.sport, spOf());
+    window.open(REPORT_FORM + "?" + f, "_blank", "noopener,noreferrer");
+    trackD("setting-report", pick);
+    done();
+  });
   go.addEventListener("click", () => {
     if (!pick) return;
-    const sp = state.sport >= 0 && v.p.some(p => p[0] === state.sport) && sports[state.sport] ? sports[state.sport].n : "";
+    const sp = spOf();
     const q = new URLSearchParams({template: "report-a-setting.yml", title: "Setting: " + (v.n || "Unnamed courts") + (v.c ? " (" + v.c + ")" : ""), venue: v.n || "", city: v.c || "", map_id: v.i, sport: sp, setting: pick, note: note.value.trim().slice(0, 200)});
     window.open("https://github.com/abov/courtconnect-ca/issues/new?" + q, "_blank", "noopener,noreferrer");
     trackD("setting-report", pick);
-    sent[v.i] = day; sent._day = day; sent._n = todayN + 1; store.set("setrep", sent);
-    box.replaceChildren(el("summary", {text: "Indoor or outdoor? Tell us"}), el("p", {class: "meta", text: "Thanks. A reviewer counts reports; a setting is shown only when at least 2 people agree. Nothing changes on the map until then."}));
+    done();
   });
-  box.append(el("p", {class: "meta", text: "Pick what you saw. " + (sports[state.sport] ? "This applies to " + sports[state.sport].n + ". " : "This applies to every sport here. ") + "Opens a GitHub form with this place filled in; a reviewer counts reports and a setting shows only when at least 2 people agree."}), chips, note, el("p", {class: "meta"}, go));
+  box.append(el("p", {class: "meta", text: "Pick what you saw. " + (sports[state.sport] ? "This applies to " + sports[state.sport].n + ". " : "This applies to every sport here. ") + "Opens a GitHub form with this place filled in; a reviewer counts reports and a setting shows only when at least 2 people agree."}), chips, note, el("p", {class: "meta"}, go, ...(goForm ? [document.createTextNode(" "), goForm] : [])));
   return box;
 }
 function placeOf(v) {   // address line and its inferred-ness label, shared by the court and hitting-wall popups

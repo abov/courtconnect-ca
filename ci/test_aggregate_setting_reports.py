@@ -73,6 +73,27 @@ try:
     props, *_ = ag.aggregate(f, pins, [])
     assert not props   # one reporter only
 
+    # two form reporters in different minutes agree -> proposed; a missing/invalid "Courts setting" is ignored
+    T = "The setting of the courts (indoor, outdoor, covered or both)"
+    rows2 = [{"Timestamp": "12/1/2026 10:05:11", "What are you reporting?": T, "Map ID": "aaaaaaaaaa", "Sport": "Pickleball", "Courts setting": "Covered"},
+             {"Timestamp": "12/2/2026 9:30:00", "What are you reporting?": T, "Map ID": "aaaaaaaaaa", "Sport": "Pickleball", "Courts setting": "Covered"},
+             {"Timestamp": "12/2/2026 9:31:00", "What are you reporting?": T, "Map ID": "aaaaaaaaaa", "Sport": "Pickleball", "Courts setting": ""}]
+    props, _, _, ignored = ag.aggregate(ag.reports_from_form(rows2), pins, [])
+    assert len(props) == 1 and props[0][4] == "covered" and props[0][5] == 2 and ignored == 1, (props, ignored)
+
+    # REPORTS_CSV_URL: unset or failing fetch never breaks the run; a good fetch feeds reports_from_form
+    import io, os, sync_reports as sr
+    sr.load_dotenv_if_any = lambda: None
+    os.environ.pop("REPORTS_CSV_URL", None)
+    assert ag.fetch_form_text() is None
+    os.environ["REPORTS_CSV_URL"] = "https://example.com/x.csv"   # not docs.google.com: fetch exits, caught
+    assert ag.fetch_form_text() is None
+    os.environ["REPORTS_CSV_URL"] = "https://docs.google.com/spreadsheets/d/e/x/pub?output=csv"
+    sr.fetch = lambda url: "Timestamp,What are you reporting?,Map ID,Sport,Courts setting\n12/1/2026 10:05:11,\"" + T + "\",aaaaaaaaaa,Pickleball,Indoor\n"
+    got2 = ag.reports_from_form(csv.DictReader(io.StringIO(ag.fetch_form_text())))
+    assert got2 and got2[0]["setting"] == "indoor" and got2[0]["map_id"] == "aaaaaaaaaa", got2
+    os.environ.pop("REPORTS_CSV_URL", None)
+
     # the proposed row is written through the csv module into the seed
     props, *_ = ag.aggregate([R("aaaaaaaaaa", "both", "gh:a"), R("aaaaaaaaaa", "both", "gh:b")], pins, [], today="2026-12-05")
     ip.append(ag.SEED, props[0])

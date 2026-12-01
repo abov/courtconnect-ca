@@ -94,3 +94,9 @@ Suggested order: 1 -> 2 -> 3, or 3 first if the beta round (replies due 10-28) s
 
 ## Setting reports (2026-12-01)
 Indoor / outdoor / covered / both reports from the popup reuse this channel and are counted, not imported one by one: ADR 0008, update 2026-12-01; `make setting-reports`.
+
+**No-GitHub route: owner checklist (about 3 minutes, Google Form edit; the agent side is built).**
+1. Open the community form (edit view). In `What are you reporting?` add the option `The setting of the courts (indoor, outdoor, covered or both)` (exact text; the importer matches its start `The setting of the courts`).
+2. Add an optional multiple-choice question titled exactly `Courts setting` with options `Indoor` / `Outdoor` / `Covered` / `Both`. Leave `Map ID` and `Sport` as they are.
+3. Form menu (three dots) -> "Get pre-filled link". Answer `What are you reporting?` with the new option, `Courts setting` with `Indoor`, `Sport` with `X`, then "Get link". In the copied URL find `entry.<number>=` for each: the number next to `The+setting+of...` is `type`, the one next to `Indoor` is `setting`, the one next to `X` is `sport`.
+4. Send those three entry ids (or paste them into `SETTING_FORM_ENTRY` in `app/index.html`). Until they are set the popup offers GitHub only. The approved tab's `REPORTS_CSV_URL` is already used by `make setting-reports`, which now reads it when no `--form-file` is given.
