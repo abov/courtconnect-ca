@@ -28,6 +28,7 @@ select
     false                                                       as has_unlit_courts,   -- wall pins keep their own lit 1/0 in hw
     coalesce(w.access = 'public', false)                        as is_confirmed_public,
     coalesce(w.free_to_use, false)                              as has_free_courts,
+    coalesce(not w.free_to_use, false)                          as has_paid_courts,   -- tagged fee=yes; blank = unknown
     coalesce(w.access in ('members', 'private'), false)         as is_members_only,
     cast(null as boolean)                                       as has_indoor,
     false                                                       as has_outdoor,
