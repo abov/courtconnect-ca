@@ -183,6 +183,7 @@
   footer { padding: 8px 16px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); }
   footer a { color: var(--accent); }
   .chip[hidden] { display: none; }
+  #presets { margin: 8px 0 2px; }
   #moreFilters2, #otherWays { margin-top: 2px; } #moreFilters2 > summary, #otherWays > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
   #moreSummary .link { margin-left: 10px; font-weight: 400; }   /* "Clear" sits on the Filters line: no extra row of chips */
   footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
@@ -381,6 +382,11 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <div id="stateWrap" hidden><label class="l" for="usState">State</label><select id="usState"></select></div>
     </div>
     </details>
+    <div class="chips playonly" id="presets" role="group" aria-label="Quick filters: each turns on a set of filters at once">
+      <button class="chip" data-preset="rainy" aria-pressed="false" title="Turns on: Indoor (includes inferred indoor, labelled inferred in the popup). Tap again to clear">Rainy day</button>
+      <button class="chip" data-preset="freelit" aria-pressed="false" title="Turns on: Free + Lit (tagged). Only what a tag or public page states, so many free, lit courts are not listed. Tap again to clear">Free and lit</button>
+      <button class="chip" data-preset="openplay" aria-pressed="false" title="Turns on: Open play + Public. Open play is what a venue lists; check the link for times. Tap again to clear">Open play, public</button>
+    </div>
     <details class="playonly" id="moreFilters">
     <summary id="moreSummary"><span id="moreLabel">Filters</span><button class="link" id="clearFilters" type="button" hidden>Clear</button></summary>
     <div style="display:grid; gap:10px; margin-top:10px">
@@ -1816,6 +1822,9 @@ function renderActive() {
   const nOn = filtersOn();
   $("moreLabel").textContent = nOn ? "Filters (" + nOn + " on)" : "Filters";
 }
+// One-tap presets: each sets exactly these filters (replacing the current chips); pressed while the state matches. No hash param: the chips already share through #on= and offer=.
+const PRESETS = {rainy: {on: ["indoor"], offers: ""}, freelit: {on: ["free", "lit"], offers: ""}, openplay: {on: ["public"], offers: "O"}};
+function presetActive(n) { const d = PRESETS[n]; return state.on.size === d.on.length && d.on.every(k => state.on.has(k)) && state.offers.size === d.offers.length && [...d.offers].every(c => state.offers.has(c)); }
 const filtersOn = () => state.on.size + state.offers.size + (state.tier ? 1 : 0);
 function syncControls() {
   renderActive();
@@ -1829,6 +1838,7 @@ function syncControls() {
   if (HAS_UNLIT !== null) { $("chipUnlit").hidden = !HAS_UNLIT; if (!HAS_UNLIT) state.on.delete("unlit"); }
   for (const b of document.querySelectorAll("[data-k]")) b.setAttribute("aria-pressed", state.on.has(b.dataset.k));
   if (state.tier || state.offers.size || document.querySelector('#moreFilters2 [data-k][aria-pressed="true"]')) $("moreFilters2").open = true;   // an active chip is never left hidden
+  for (const b of document.querySelectorAll("[data-preset]")) b.setAttribute("aria-pressed", presetActive(b.dataset.preset));
   $("openNote").hidden = !state.on.has("opennow");
   for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", state.offers.has(b.dataset.o));
 }
@@ -2317,6 +2327,12 @@ function initControls() {
     if (e.key !== "Enter") return;
     closeSug();
     e.preventDefault(); typed.cancel(); state.text = e.target.value.trim().toLowerCase(); renderActive(); reSearch(true, true); e.target.blur();
+  });
+  for (const b of document.querySelectorAll("[data-preset]")) b.addEventListener("click", () => {
+    const n = b.dataset.preset, was = presetActive(n);
+    state.on.clear(); state.offers.clear();
+    if (!was) { for (const k of PRESETS[n].on) state.on.add(k); for (const c of PRESETS[n].offers) state.offers.add(c); trackD("preset", n); }
+    syncControls(); reSearch(false); if (!was && !state.text) trackEmpty();
   });
   for (const b of document.querySelectorAll("[data-k]")) b.addEventListener("click", () => {
     const k = b.dataset.k; state.on.has(k) ? state.on.delete(k) : state.on.add(k); syncControls(); reSearch(false);
