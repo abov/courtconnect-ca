@@ -22,10 +22,11 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
      wl hitting walls on site (int_wall_venue_link): [[wall types joined by ';', walls at this venue, confirmation tagged/inferred/reported/official, access label or ''], ...], only on court venues
         with a wall pin at them; the wall sports they suit join p (flag 128), the walls themselves are not courts (tagged = from OpenStreetMap tags, not checked)
   events  : [{n name, sp sport, l level, f watch format, v venue, c city, y, x, pr location precision, s start, e end, d date status,
-              t ticket info, u info link, k tickets link, vo verified on}]   (events to WATCH; every one links out to the organizer)
+              t ticket info, u info link, k tickets link, vo verified on, z IANA zone of the pin (inferred from its region; for the Today filter)}]   (events to WATCH; every one links out to the organizer)
   social  : [{n series name, sp sport, k kind, o organizer, v venue, c city, y, x, pr location precision, sc schedule (organizer's wording), ll last listed date, sl skill level,
               au audience women/men/mixed, ag age focus, ct courts at the venue, pi price info, sk how it was found, u info link, g signup link, vo verified on}]   (recurring social get-togethers;
-              every one links out to the organizer; au/ag are only what the organizer states, absent = not stated)
+              every one links out to the organizer; au/ag are only what the organizer states, absent = not stated;
+              dw weekday bitmask read from the schedule wording (bit 0 = Monday), absent = no readable day (ingestion/schedule_days.py, ADR 0043); z IANA zone as for events)
   platforms : [{n name, sp [sport indexes], d what it does, p price note, u https link, vo verified on}]   (player-matching apps, link-outs only)
   gear      : [{n shop, sp [sport indexes], k buy/rent/both, c city, y, x, u https link, d note, vo verified on}]   (hand-confirmed shops for the "Get started" guide; link-outs only)
      q name quality: c confirmed (court/operator name or hand-curated), p business listing, i inferred from nearby park/school, u unnamed
@@ -48,6 +49,8 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from opening_hours import parse as parse_hours, zone_for
+from overpass import region_at
+from schedule_days import weekday_mask
 
 OUT = Path("app/data/venues.json")
 QUALITY = {"court_name": "c", "operator": "c", "manual": "c", "places_directory": "p", "enclosing_feature": "i", "unnamed": "u"}
@@ -353,6 +356,10 @@ def main() -> None:
                 v["ul"] = 1                      # only a directory / press listing says it is coming: lighter pin, softer caveat
         out_venues.append(v)
     out_venues.sort(key=lambda v: (v["y"], v["x"], v["i"]))   # id last: pins on the same spot keep one stable order, so the diff stays small
+
+    def zone_at(lat, lon):
+        r = region_at(float(lat), float(lon))
+        return zone_for(r, float(lat), float(lon)) if r else ""
 
     # Watch events: link-out discovery only (nothing is sold or booked here). Dates stay ISO strings; the page hides past events itself.
     events = []
