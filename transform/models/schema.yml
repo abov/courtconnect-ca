@@ -830,9 +830,7 @@ seeds:
               arguments:
                 values: ['confirm', 'reject']
       - name: place_id
-        tests:
-          - relationships:
-              arguments: {to: "ref('stg_overture_places')", field: place_id}
+        description: Must exist in stg_overture_places unless Overture dropped it (overture_gone_places); see tests/assert_place_sport_overrides_place_exists.sql.
 
   - name: sport_aliases
     description: Alternate names for sports (editable). Used to search other sources when a sport has no OSM tag.
