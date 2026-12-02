@@ -12,11 +12,14 @@ from __future__ import annotations
 import argparse
 import csv
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 import overpass
 from rawdir import raw_path
+
+WORKERS = 3   # parallel tiles (public Overpass allows a few slots per IP)
 
 # (osm key, value regex)
 KINDS = [
@@ -51,7 +54,10 @@ def main() -> None:
     ap.add_argument("--area", choices=[*overpass.BBOXES, *overpass.STATE_AREAS], default="la")
     ap.add_argument("--out", default=None, help="default: data/raw/osm_parents.csv for California, osm_parents_<code>.csv for another state")
     ap.add_argument("--resume", action="store_true", help="continue from <out>.progress.jsonl (tiles already fetched are skipped)")
+    ap.add_argument("--max-minutes", type=float, default=None, help="stop starting new tiles after this many minutes, keep the checkpoint, write nothing; rerun with --resume until it finishes")
     args = ap.parse_args()
+    deadline = time.time() + args.max_minutes * 60 if args.max_minutes else None
+    overpass.DEADLINE = deadline
     args.out = args.out or raw_path(overpass.out_name("osm_parents", args.area))
 
     tiles = overpass.area_tiles(args.area)
@@ -61,30 +67,59 @@ def main() -> None:
     seen = ck.seen
     if ck.done:
         print(f"resumed {len(ck.done)}/{len(tiles)} tiles, {len(seen):,} unique rows from {ck.path}")
+    todo, skipped = [], 0
     for i, bbox in enumerate(tiles, 1):
         if i in ck.done:
             continue
-        nfail, tile_rows = len(failed), []
-        els = overpass.fetch_adaptive(build_query, bbox, f"tile {i}/{len(tiles)}", failed)
-        for e in els:
-            b = e.get("bounds")
-            if not b or not overpass.keep((b["minlat"] + b["maxlat"]) / 2, (b["minlon"] + b["maxlon"]) / 2, args.area):
+        if not overpass.tile_touches_area(bbox, args.area):   # open ocean / other country: nothing to fetch
+            ck.add(i, [])
+            skipped += 1
+            continue
+        todo.append((i, bbox))
+    print(f"{len(todo)} tile(s) to fetch ({skipped} outside the border skipped)", flush=True)
+
+    def fetch(item):
+        i, bbox = item
+        if deadline and time.time() > deadline:   # budget spent: leave this tile for the next --resume
+            return i, bbox, None, []
+        tfailed: list = []
+        try:
+            els = overpass.fetch_adaptive(build_query, bbox, f"tile {i}/{len(tiles)}", tfailed)
+        except overpass.BudgetExceeded:   # dropped mid-tile: not checkpointed, retried by --resume
+            return i, bbox, None, []
+        time.sleep(1)   # be polite to the free public API
+        return i, bbox, els, tfailed
+
+    postponed = 0
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:   # tiles in parallel; the main thread alone writes rows and checkpoints
+        for i, bbox, els, tfailed in pool.map(fetch, todo):
+            if els is None:
+                postponed += 1
                 continue
-            row = {
-                "osm_type": e["type"], "osm_id": e["id"], "name": e["tags"]["name"], "kind": kind_of(e["tags"]),
-                "minlat": b["minlat"], "minlon": b["minlon"], "maxlat": b["maxlat"], "maxlon": b["maxlon"],
-                "extracted_at": ts,
-                # tier 1b of address fill (int_venue_address): the street address mapped on the park / school / club itself
-                "addr_housenumber": e["tags"].get("addr:housenumber", ""), "addr_street": e["tags"].get("addr:street", ""),
-                "addr_city": e["tags"].get("addr:city", ""),
-                "region": overpass.region_at((b["minlat"] + b["maxlat"]) / 2, (b["minlon"] + b["maxlon"]) / 2),   # ADR 0014
-            }
-            seen[(e["type"], e["id"])] = row
-            tile_rows.append(row)
-        if len(failed) == nfail:   # only fully fetched tiles are checkpointed, so --resume retries failed ones
-            ck.add(i, tile_rows)
-        print(f"tile {i}/{len(tiles)} {bbox}: {len(els):>6,} features (running unique: {len(seen):,})", flush=True)
-        time.sleep(2)
+            failed += tfailed
+            tile_rows = []
+            for e in els:
+                b = e.get("bounds")
+                if not b or not overpass.keep((b["minlat"] + b["maxlat"]) / 2, (b["minlon"] + b["maxlon"]) / 2, args.area):
+                    continue
+                row = {
+                    "osm_type": e["type"], "osm_id": e["id"], "name": e["tags"]["name"], "kind": kind_of(e["tags"]),
+                    "minlat": b["minlat"], "minlon": b["minlon"], "maxlat": b["maxlat"], "maxlon": b["maxlon"],
+                    "extracted_at": ts,
+                    # tier 1b of address fill (int_venue_address): the street address mapped on the park / school / club itself
+                    "addr_housenumber": e["tags"].get("addr:housenumber", ""), "addr_street": e["tags"].get("addr:street", ""),
+                    "addr_city": e["tags"].get("addr:city", ""),
+                    "region": overpass.region_at((b["minlat"] + b["maxlat"]) / 2, (b["minlon"] + b["maxlon"]) / 2),   # ADR 0014
+                }
+                seen[(e["type"], e["id"])] = row
+                tile_rows.append(row)
+            if not tfailed:   # only fully fetched tiles are checkpointed, so --resume retries failed ones
+                ck.add(i, tile_rows)
+            print(f"tile {i}/{len(tiles)} {bbox}: {len(els):>6,} features (running unique: {len(seen):,})", flush=True)
+
+    if postponed:
+        print(f"TIME BUDGET ({args.max_minutes} min) reached: {postponed} tile(s) left, {len(ck.done)} done; output not written. Rerun with --resume.", flush=True)
+        raise SystemExit(3)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
