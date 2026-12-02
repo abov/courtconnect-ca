@@ -9,7 +9,7 @@ This is a one-person project run partly by AI agents, so there is no bug bounty 
 
 ## In scope
 - The live site and `app/` (script injection, unsafe links, anything that renders untrusted text without escaping).
-- The GitHub Actions workflows and the agent merge gate ([`docs/merge_gate_threat_model.md`](docs/merge_gate_threat_model.md), ADR 0019): a way for a PR, an issue or a fork to get a change merged without the gate's checks.
+- The GitHub Actions workflows and the agent refresh PRs (the R0 merge gate was retired 2026-12-01; [`docs/merge_gate_threat_model.md`](docs/merge_gate_threat_model.md), ADR 0019): a way for a PR, an issue or a fork to get a change merged without `dbt-build` and review.
 - Prompt injection: text on a venue page, in an issue or in a PR that steers an agent into editing data, calling out, or leaking secrets.
 - Leaked credentials, tokens or private data in the repo or its history.
 

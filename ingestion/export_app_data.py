@@ -1,6 +1,7 @@
 """Export the venue finder to a compact JSON file for the static map app (app/data/venues.json).
 
     python ingestion/export_app_data.py            (or: make app-data)
+    python ingestion/export_app_data.py --allow-drop   write even if a region lost >20% of its venues vs the committed file
 
 Deliberately NOT exported: phone numbers (some belong to individual instructors), Google IDs, and raw record ids.
 Websites are exported only when `website_usable` is set, so dead links never reach the page.
@@ -30,19 +31,23 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
      q name quality: c confirmed (court/operator name or hand-curated), p business listing, i inferred from nearby park/school, u unnamed
                 (q i names shared in a city carry a computed "(north courts, 6 courts)" suffix: position + court count, not a source)
      s source: o OpenStreetMap, p places, b both, m hand-curated
-     f venue bits: 1 lit (tagged lit=yes), 2 public, 4 free, 8 members-only (marked private/members, not marked public), 16 tagged unlit (a court is tagged lit=no and none is lit; neither 1 nor 16 = lights unknown)      p[i][2] sport bits: 1 indoor, 2 outdoor (tagged or likely), 4 sand, 8 clay, 16 grass, 32 hard, 64 turf, 256 outdoor confirmed (tag or hand entry; 2 without 256 = inferred), 512 indoor INFERRED (no stated setting; indoor-only sport per the sheet or 'indoor' in the venue name; never with 1), 2048 covered (roofed, open sides; always with 2 and 256: still outdoor),
+     f venue bits: 1 lit (tagged lit=yes), 2 public, 4 free, 8 members-only (marked private/members, not marked public), 16 tagged unlit (a court is tagged lit=no and none is lit), 64 lit INFERRED (a court is indoor, stated or inferred, and no lit tag says otherwise; none of 1, 16, 64 = lights unknown)      p[i][2] sport bits: 1 indoor, 2 outdoor (tagged or likely), 4 sand, 8 clay, 16 grass, 32 hard, 64 turf, 256 outdoor confirmed (tag or hand entry; 2 without 256 = inferred), 512 indoor INFERRED (no stated setting; untagged pitch inside a mapped building, indoor-only sport per the sheet or 'indoor' in the venue name; never with 1), 4096 = that inference is 'inside a mapped building' (always with 512), 2048 covered (roofed, open sides; always with 2 and 256: still outdoor), 8192 setting agreed by players' reports (venue_setting_reports; with 1 or 256, never over a tag or a page; the venue's sr = month of the newest report), 16384 surface INFERRED (no tag, hand entry or venue_surface row states one: the surface bits set here are a guess; reason: turf for Padel, sand for sand-only sports, otherwise hard for an outdoor concrete-only sport or park tennis), 32768 = that hard guess is from shared basketball markings (always with 16384),
         128 = only hitting walls support this sport here (inferred from the wall type, courts = walls); no surface bits then
   meta.venues counts every venue in `venues`; meta.hitting_walls the hitting-wall ones (kd 'w'); meta.walls the individual walls; meta.walls_unchecked the mapped handball/wall courts of unchecked type (left out)
 """
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
 import duckdb
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from opening_hours import parse as parse_hours, zone_for
 
 OUT = Path("app/data/venues.json")
 QUALITY = {"court_name": "c", "operator": "c", "manual": "c", "places_directory": "p", "enclosing_feature": "i", "unnamed": "u"}
@@ -103,8 +108,37 @@ def dump_lines(doc):
     return ("," + NL).join(parts) + "}" + NL
 
 
+def committed_region_counts() -> dict:
+    """Venues per region in the committed venues.json (git HEAD; the file on disk if git has none)."""
+    try:
+        text = subprocess.run(["git", "show", "HEAD:" + OUT.as_posix()], capture_output=True, text=True, encoding="utf-8",
+                              check=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        text = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+    counts: dict = defaultdict(int)
+    for v in (json.loads(text).get("venues", []) if text else []):
+        counts[v.get("r")] += 1
+    return counts
+
+
+def check_region_drop(out_venues: list, allow: bool) -> None:
+    """Stop before writing when a region loses >20% of its venues (100+ before) versus the committed file.
+
+    A cloud checkout missing a raw file (osm_courts_bc.csv, 2026-12-01: BC 1,272 -> 334) otherwise exports silently.
+    """
+    old, new = committed_region_counts(), defaultdict(int)
+    for v in out_venues:
+        new[v["r"]] += 1
+    drops = [f"{r} {old[r]:,} -> {new[r]:,}" for r in sorted(old, key=str) if old[r] >= 100 and new[r] < 0.8 * old[r]]
+    if drops and not allow:
+        sys.exit("venues.json NOT written: venues dropped sharply by region versus the committed file: " + "; ".join(drops)
+                 + ". A raw file is probably missing (cloud: compare data/raw with courtconnect-data raw/). "
+                 "Pass --allow-drop if the drop is real.")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    allow_drop = "--allow-drop" in sys.argv[1:]
     con = duckdb.connect("courtconnect.duckdb", read_only=True)
 
     gaps = con.execute("""
@@ -157,8 +191,8 @@ def main() -> None:
 
     rows = con.execute("""
         select venue_id, venue_name, name_source, venue_source, venue_kind, in_courts, sport_name, courts_for_sport, lat, lon, city, region, address_line,
-               website_usable, offerings, address_source, address_distance_m, has_indoor, has_outdoor, has_outdoor_tagged, has_covered, indoor_inferred, has_sand_beach, has_clay, has_grass, has_hard, has_turf,
-               has_lit_courts, has_unlit_courts, is_confirmed_public, has_free_courts, is_members_only, also_listed_as, near_street, is_home_like
+               website_usable, offerings, address_source, address_distance_m, has_indoor, has_outdoor, has_outdoor_tagged, has_covered, indoor_inferred, indoor_inferred_reason, has_sand_beach, has_clay, has_grass, has_hard, has_turf,
+               surface_inferred_reason, has_lit_courts, has_unlit_courts, is_confirmed_public, has_free_courts, is_members_only, also_listed_as, near_street, is_home_like, setting_report_on, opening_hours
         from marts.mart_venue_finder""").fetchall()
 
     # Hitting-wall venues (ADR 0032): one row per wall pin that stands at no listed court venue. Unknown lit / free flags are left out of hw, never exported as 0.
@@ -220,8 +254,8 @@ def main() -> None:
 
     venues: dict[str, dict] = {}
     entries: dict[str, list] = defaultdict(list)
-    for (vid, name, nsrc, vsrc, kind, in_courts, sport, courts, lat, lon, city, region, addr, web, offers, asrc, adist, indoor, outdoor, outdoor_tagged, covered, indoor_inf, sand, clay, grass, hard, turf,
-         lit, unlit, public, free, members, also, near, home) in rows:
+    for (vid, name, nsrc, vsrc, kind, in_courts, sport, courts, lat, lon, city, region, addr, web, offers, asrc, adist, indoor, outdoor, outdoor_tagged, covered, indoor_inf, indoor_why, sand, clay, grass, hard, turf,
+         surf_why, lit, unlit, public, free, members, also, near, home, report_on, hours_text) in rows:
         if lat is None or lon is None:
             continue
         if vid not in venues:
@@ -251,10 +285,14 @@ def main() -> None:
                 venues[vid]["h"] = 1
             if near and not addr:      # no address, but a named road: shown as "Near <street>", inferred
                 venues[vid]["ns"] = near
+            if hours_text and hours_text.strip():   # OSM opening_hours as posted (a third party's text, shown labelled); hs below only when it parses
+                venues[vid]["oh"] = " ".join(hours_text.split())
             if also:
                 venues[vid]["al"] = also   # other listed names at the same address (merged duplicates)
-        mask = sum(bit for flag, bit in ((indoor, 1), (outdoor, 2), (sand, 4), (clay, 8), (grass, 16), (hard, 32), (turf, 64), (outdoor and outdoor_tagged, 256), (indoor_inf and not indoor, 512), (covered and outdoor, 2048)) if flag) if in_courts else 128   # 128: only walls support this sport here
+        mask = sum(bit for flag, bit in ((indoor, 1), (outdoor, 2), (sand, 4), (clay, 8), (grass, 16), (hard, 32), (turf, 64), (outdoor and outdoor_tagged, 256), (indoor_inf and not indoor, 512), (covered and outdoor, 2048), (report_on is not None, 8192), (indoor_inf and not indoor and indoor_why == 'in_building', 4096), (surf_why is not None, 16384), (surf_why == 'basketball', 32768)) if flag) if in_courts else 128   # 128: only walls support this sport here
         entries[vid].append([sport_index[sport], int(courts or 0), mask])
+        if report_on is not None and in_courts:   # setting from players' reports (ADR 0008 update 2026-12-01): month of the newest report, shown as "reported by players"
+            venues[vid]["sr"] = max(venues[vid].get("sr", ""), str(report_on)[:7])
         venues[vid]["_o"] = venues[vid].get("_o", set()) | {c for c in (venues[vid]["o"] or "")}
 
     # Walls standing at a listed venue (int_wall_venue_link): shown in that venue's popup as "Hitting walls on site", grouped by wall type and confirmation.
@@ -267,9 +305,26 @@ def main() -> None:
         key = (wtype, conf, access)
         wall_links[vid][key] = wall_links[vid].get(key, 0) + int(count)
 
+    # Posted hours the app can evaluate: hs = index into the top-level `hours` table [IANA time zone, weekly [Mo..Su] of [start, end] minutes].
+    # Only the simple subset parses (ingestion/opening_hours.py); everything else keeps `oh` (the text) and no hs, so the app never says open or closed for it.
+    hours_table: list = []
+    hours_index: dict = {}
+    hours_stats: dict = defaultdict(lambda: [0, 0])   # region -> [venues with hours, parsed]
     out_venues = []
     for vid, v in venues.items():
+        if v.get("oh"):
+            st = hours_stats[v["r"]]
+            st[0] += 1
+            week, zone = parse_hours(v["oh"]), zone_for(v["r"], v["y"], v["x"])
+            if week is not None and zone:
+                key = json.dumps([zone, week], separators=(",", ":"))
+                v["hs"] = hours_index.setdefault(key, len(hours_table))
+                if v["hs"] == len(hours_table):
+                    hours_table.append([zone, week])
+                st[1] += 1
         v["p"] = sorted(entries[vid])
+        if not (v["f"] & 17) and any(e[2] != 128 and e[2] & (1 | 512) for e in v["p"]):
+            v["f"] |= 64   # lit INFERRED: indoor courts (stated or inferred) are almost always lit; never set over a lit=yes / lit=no tag
         codes = set(v.pop("_o", set())) | {ACTION_OFFER[a[0]] for a in actions.get(vid, []) if a[0] in ACTION_OFFER}
         v["o"] = "".join(sorted(codes))
         if actions.get(vid):
@@ -362,10 +417,14 @@ def main() -> None:
         "link_outs": sum(len(v.get("ac", [])) for v in out_venues),
         "attribution": "Venue data: OpenStreetMap contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive / Apache / CC0), plus hand-curated entries.",
     }
+    check_region_drop(out_venues, allow_drop)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(dump_lines({"meta": meta, "sports": sports, "venues": out_venues, "events": events, "social": social, "vacations": vacations, "platforms": platforms, "gear": gear}),
+    OUT.write_text(dump_lines({"meta": meta, "sports": sports, "venues": out_venues, "hours": hours_table, "events": events, "social": social, "vacations": vacations, "platforms": platforms, "gear": gear}),
                    encoding="utf-8", newline=NL)   # LF on Windows too: the merge driver and .gitattributes expect it
     size = OUT.stat().st_size / 1e6
+    with_hours = sum(1 for v in out_venues if v.get("oh"))
+    print(f"Posted hours: {with_hours:,} venues have OSM opening_hours, {sum(1 for v in out_venues if 'hs' in v):,} parse ({len(hours_table)} distinct schedules); by region (with hours / parse): "
+          + ", ".join(f"{r} {a}/{b}" for r, (a, b) in sorted(hours_stats.items())))
     print(f"Wrote {OUT}: {len(out_venues):,} venues ({meta['hitting_walls']:,} hitting-wall venues), {len(sports)} sports, {size:.2f} MB  (named {named:,}; confirmed {meta['confirmed']:,})")
 
 

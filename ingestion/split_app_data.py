@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DENSE = ("n", "c", "r", "f", "p")           # every venue has these
-DETAIL = {"i", "a", "w", "ru", "ad", "ai", "ap", "h", "ns", "al", "cd", "ud", "cn", "rn", "s"}   # popup-only; `w` keeps a flag in map.json
+DETAIL = {"i", "a", "w", "oh", "ru", "ad", "ai", "ap", "h", "ns", "al", "cd", "ud", "cn", "rn", "sr", "s"}   # popup-only; `w` keeps a flag in map.json
 SCALE = 100000                                # coordinates are exported with 5 decimals
 
 

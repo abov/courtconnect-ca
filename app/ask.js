@@ -3,6 +3,7 @@
 // Works in the browser (window.Ask) and in Node (module.exports) so chatbot/test_ask.js can check the 30 questions.
 (function (root) {
   "use strict";
+  const OH = root.OpeningHours || (typeof require !== "undefined" ? require("./opening-hours.js") : null);   // posted-hours evaluator (app/opening-hours.js)
   const norm = s => " " + String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
   const has = (t, re) => re.test(t);
   const SURF = {1: "indoor", 2: "outdoor", 4: "sand", 8: "clay", 16: "grass", 32: "hard", 64: "turf", 2048: "covered (roofed, open sides)"};
@@ -211,9 +212,10 @@
       const access = (f & 8) ? "members-only (marked private/members)" : (f & 2) ? "public" : "access not stated";
       const bits = [[v.c, v.r].filter(Boolean).join(" "), access];
       if (v.xu) bits.push("public access not confirmed");
-      if (f & 4) bits.push("free"); if (f & 1) bits.push("lit (tagged)"); else if (f & 16) bits.push("no lights (tagged)");
+      if (f & 4) bits.push("free"); if (f & 1) bits.push("lit (tagged)"); else if (f & 16) bits.push("no lights (tagged)"); else if (f & 64) bits.push("likely lit (inferred: indoor courts)");
       if (p[1]) bits.push(p[1] + " court" + (p[1] > 1 ? "s" : ""));
-      const surf = Object.entries(SURF).filter(([b]) => p[2] & b).map(([b, l]) => b === "2" && !(p[2] & 256) ? "likely outdoor (inferred)" : l);   // 256 = outdoor confirmed
+      const surf = Object.entries(SURF).filter(([b]) => p[2] & b).map(([b, l]) => b === "2" && !(p[2] & 256) ? "likely outdoor (inferred)"
+        : (p[2] & 16384) && ["4", "32", "64"].includes(b) ? "likely " + l + " (inferred)" : l);   // 256 = outdoor confirmed; 16384 = surface inferred (no tag or page states it)
       if (!(p[2] & 1) && (p[2] & 512)) surf.unshift("likely indoor (inferred)");   // 512 = indoor inferred (indoor-only sport or "indoor" in the name)
       if (surf.length) bits.push(surf.join("/"));
       const off = [...(v.o || "")].map(c => OFFER[c]).filter(Boolean); if (off.length) bits.push("offers " + off.join(", "));
@@ -232,7 +234,8 @@
         const f = v.f || 0;
         if (flt.pub && !(f & 2)) continue;
         if (flt.free && !(f & 4)) continue;
-        if (flt.lit && !(f & 1)) continue;
+        if (flt.lit && !(f & 65)) continue;   // 1 tagged lit, 64 inferred lit (indoor)
+        if (flt.open) { const h = v.hs !== undefined && data.hours && OH && OH.status(data.hours[v.hs]); if (!h || !h.open) continue; }   // posted hours only; no hours = left out, not closed
         let d = null;
         if (loc) { d = km(loc.y, loc.x, v.y, v.x); if (d > loc.r) continue; }
         rows.push([v, d]);
@@ -440,11 +443,11 @@
     }
 
     function venuesAnswer(sp, loc, st, t, lead) {
-      const want = {pub: has(t, / (public|non members|non member|nonmembers|open to the public) /) || has(t, / free /), free: has(t, / (free|no cost) /), lit: has(t, / (lit|lights|lighting|night|evening) /)};
+      const want = {pub: has(t, / (public|non members|non member|nonmembers|open to the public) /) || has(t, / free /), free: has(t, / (free|no cost) /), lit: has(t, / (lit|lights|lighting|night|evening) /), open: has(t, / (open now|open right now|currently open|open at the moment) /)};
       const where = loc ? (loc.area ? "in " : "near ") + loc.label : st ? "in " + st : "in the states we cover";
       let rows = searchVenues(sp, loc, st, want), notes = [];
-      if (!rows.length && (want.pub || want.free || want.lit)) {
-        const dropped = [want.free && "marked free", want.lit && "marked lit", want.pub && !want.free && "marked public"].filter(Boolean);
+      if (!rows.length && (want.pub || want.free || want.lit || want.open)) {
+        const dropped = [want.open && "open now per posted hours", want.free && "marked free", want.lit && "tagged or indoor (inferred) lit", want.pub && !want.free && "marked public"].filter(Boolean);
         notes.push("No " + sp.name + " place " + where + " is " + dropped.join(" or ") + " in our data. That often means it isn't recorded, not that it's false. Here are the places we do have:");
         rows = searchVenues(sp, loc, st, {});
       }
@@ -453,7 +456,7 @@
       }
       if (!rows.length) return deadEnd("venues", [lead, "No " + sp.name + " places " + where + " in our data yet. That doesn't mean there are none; they may just not be mapped."], sp, loc,
         loc && data.venues.filter(v => v.kd !== "w" && (!st || v.r === st) && v.p.some(e => e[0] === sp.idx && e[2] !== 128)), sp.name + " place");
-      const applied = [want.free && "free", want.lit && "lit", want.pub && !want.free && "public"].filter(Boolean);
+      const applied = [want.open && "open now per posted hours (OpenStreetMap, unchecked; places with no posted hours are left out)", want.free && "free", want.lit && "lit (tagged, or inferred from indoor courts)", want.pub && !want.free && "public"].filter(Boolean);
       if (applied.length && !notes.length) notes.push("Only places marked " + applied.join(" and ") + " in our data are shown.");
       const shown = rows.slice(0, 5), names = {};
       shown.forEach(([v]) => { names[v.n] = (names[v.n] || 0) + 1; });

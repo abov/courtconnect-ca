@@ -55,7 +55,7 @@
   header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
   h1 { font: 800 22px/1.2 var(--font-head); letter-spacing: -.02em; margin: 0 0 4px; color: var(--accent); }
   header { position: relative; }
-  .hublink { position: absolute; top: 14px; right: 16px; font-size: 13px; text-decoration: none; padding: 2px 6px; border-radius: 6px; }
+  .hublink { font-size: 13px; text-decoration: none; padding: 2px 6px; border-radius: 6px; }
   .hublink:hover { background: var(--tint, transparent); text-decoration: underline; }
   header { border-bottom: 3px solid var(--hi); background: linear-gradient(180deg, color-mix(in srgb, var(--hi) 16%, var(--panel)), var(--panel)); }
   h2, h3, h4, .nm, .seg .chip, .callout b, #list li.lh, #list li.thisweek .lh2, label.l, .join h3 { font-family: var(--font-head); }
@@ -183,6 +183,7 @@
   footer { padding: 8px 16px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); }
   footer a { color: var(--accent); }
   .chip[hidden] { display: none; }
+  #moreFilters2, #otherWays { margin-top: 2px; } #moreFilters2 > summary, #otherWays > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
   #moreSummary .link { margin-left: 10px; font-weight: 400; }   /* "Clear" sits on the Filters line: no extra row of chips */
   footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
   footer .footlinks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
@@ -250,7 +251,7 @@
     .maplibregl-popup-content button.share, .maplibregl-popup-content a.btn { min-height: 44px; }
     .maplibregl-popup-content a.btn { display: inline-flex; align-items: center; }
     .maplibregl-popup-content p a:not(.btn):not(.act) { display: inline-block; padding: 13px 4px; margin: -13px -4px; }
-    details.srcs summary, #moreFilters > summary, .sportinfo > summary { padding: 13px 0; }
+    details.srcs summary, #moreFilters > summary, #moreFilters2 > summary, #otherWays > summary, .sportinfo > summary { padding: 13px 0; }
     .maplibregl-popup-close-button { width: 44px; height: 44px; font-size: 22px; }
     .maplibregl-popup-content h2 { padding-right: 36px; }
     .maplibregl-ctrl-group button { width: 44px; height: 44px; }
@@ -333,7 +334,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 <aside id="panel" aria-label="Filters and results">
   <button id="sheetHandle" type="button" aria-expanded="false" aria-controls="panel" aria-label="Show more results"><span aria-hidden="true"></span></button>
   <header>
-    <a class="hublink" href="hub.html">Project hub</a>
     <h1 translate="no"><img src="favicon.svg" alt="" width="24" height="24" style="vertical-align:-4px;margin-right:8px">RacketConnect</h1>
     <div id="headline">Find a court for any racket sport near you.</div>
     <p class="sub welcome">Free parks to private clubs in the western U.S., Texas, Hawaii, British Columbia and parts of Mexico. Each place is labelled by how sure we are. We link out and never book or charge.</p>
@@ -370,14 +370,38 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
     <div class="seg finds" role="group" aria-label="Other ways to look">
       <button class="chip find" id="modePlayers" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.2 4.2 2.2 4.2 4.8"/></svg>Find players</button>
+    </div>
+    <details id="otherWays">
+    <summary>Other ways to look</summary>
+    <div class="seg finds" style="margin-top:8px">
       <button class="chip find" id="modeCourt" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M12 6v12M3 12h18"/></svg>Find by court</button>
     </div>
     <div class="locrow" role="group" aria-label="Zoom the map to a place">
       <div><label class="l" for="country">Country</label><select id="country"></select></div>
       <div id="stateWrap" hidden><label class="l" for="usState">State</label><select id="usState"></select></div>
     </div>
+    </details>
     <details class="playonly" id="moreFilters">
     <summary id="moreSummary"><span id="moreLabel">Filters</span><button class="link" id="clearFilters" type="button" hidden>Clear</button></summary>
+    <div style="display:grid; gap:10px; margin-top:10px">
+    <div>
+      <span class="l">Indoor or outdoor</span>
+      <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
+        <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
+        <button class="chip" data-k="outdoor" aria-pressed="false" title="Includes courts mapped without a tag, which are most likely outdoor (inferred)">Outdoor</button>
+      </div>
+    </div>
+    <div>
+      <span class="l">Access and info</span>
+      <div class="chips" id="chipsInfo">
+        <button class="chip" data-k="public" aria-pressed="false">Public</button>
+        <button class="chip" data-k="members" aria-pressed="false">Private / members</button>
+        <button class="chip" data-k="opennow" aria-pressed="false" title="Only places whose posted OpenStreetMap hours say open at this moment, in the place's own time zone. Places with no posted hours, or hours we cannot read, are left out">Open now (posted hours)</button>
+      </div>
+      <p class="meta" id="openNote" hidden>Open now uses hours posted on OpenStreetMap, which RacketConnect has not checked, and ignores holidays. Places with no posted hours (most courts) are left out, not closed.</p>
+    </div>
+    <details id="moreFilters2">
+    <summary>More filters</summary>
     <div style="display:grid; gap:10px; margin-top:10px">
     <div id="tierBox">
       <span class="l">How organized the sport is</span>
@@ -391,36 +415,27 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     <div id="surfBox">
       <span class="l">Surface</span>
       <div class="chips" id="chipsPlay">
-        <button class="chip" data-k="sand" aria-pressed="false">Sand / beach</button>
+        <button class="chip" data-k="sand" aria-pressed="false" title="Includes courts of sand-only sports with no surface tag (inferred)">Sand / beach</button>
         <button class="chip" data-k="clay" aria-pressed="false">Clay</button>
         <button class="chip" data-k="grass" aria-pressed="false">Grass</button>
-        <button class="chip" data-k="hard" aria-pressed="false">Hard</button>
-      </div>
-    </div>
-    <div>
-      <span class="l">Indoor or outdoor</span>
-      <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
-        <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
-        <button class="chip" data-k="outdoor" aria-pressed="false" title="Includes courts mapped without a tag, which are most likely outdoor (inferred)">Outdoor</button>
-        <button class="chip" data-k="covered" aria-pressed="false" title="Roofed with open sides (tagged covered in OpenStreetMap or by a person). Also counted under Outdoor, since the sides are open">Covered</button>
-        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Unknown</button>
+        <button class="chip" data-k="hard" aria-pressed="false" title="Includes untagged outdoor pickleball, park tennis and basketball-shared courts, most likely hard (inferred)">Hard</button>
       </div>
     </div>
     <div>
       <span class="l">Lights</span>
       <div class="chips" id="chipsLights" role="group" aria-label="Lights (only what the map tags: most courts are not tagged either way)">
         <button class="chip" data-k="lit" aria-pressed="false" title="Courts tagged as lit in OpenStreetMap. Hand-added places are not checked for lights, so many lit courts are not listed here">Lit (tagged)</button>
+        <button class="chip" data-k="litinf" aria-pressed="false" title="Inferred, not tagged: indoor courts are almost always lit, so venues with indoor courts are listed here. Check the venue before you go">Lit (inferred, indoor)</button>
         <button class="chip" id="chipUnlit" data-k="unlit" aria-pressed="false" hidden title="Courts tagged as having no lights in OpenStreetMap">Unlit (tagged)</button>
         <button class="chip" data-k="litunk" aria-pressed="false" title="No lights information yet: the map does not say either way, so these may or may not be lit">Unknown</button>
       </div>
     </div>
     <div>
-      <span class="l">Access and info</span>
-      <div class="chips" id="chipsInfo">
-        <button class="chip" data-k="public" aria-pressed="false">Public</button>
-        <button class="chip" data-k="members" aria-pressed="false">Private / members</button>
+      <span class="l">Data gaps</span>
+      <div class="chips" id="chipsGaps" role="group" aria-label="Data gaps">
         <button class="chip" data-k="web" aria-pressed="false">Has website</button>
         <button class="chip" data-k="named" aria-pressed="false">Named only</button>
+        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Unknown</button>
       </div>
     </div>
     <div id="offerBox" hidden>
@@ -435,6 +450,8 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
         <button class="chip" data-o="E" aria-pressed="false">Leagues</button>
       </div>
     </div>
+    </div>
+    </details>
     </div>
     </details>
     <button id="reset" type="button" hidden>Clear filters</button>   <!-- script hook only: the "Clear" link on the Filters line is the visible way -->
@@ -457,7 +474,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
   </div>
   <ul id="list"></ul>
-  <footer><div id="stats"></div><div class="footlinks"><button class="link" id="openAbout" type="button">About this project</button><span>We link out, never book or charge</span></div><div id="attr"></div></footer>
+  <footer><div id="stats"></div><div class="footlinks"><button class="link" id="openAbout" type="button">About this project</button><a class="hublink" href="hub.html">Project hub</a><span>We link out, never book or charge</span></div><div id="attr"></div></footer>
 </aside>
 
 <main id="map" aria-label="Map of racket-sport venues in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico"></main>
@@ -528,6 +545,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 </dialog>
 
 <script src="venue-data.js"></script>
+<script src="opening-hours.js"></script>
 <script src="ask.js"></script>
 <script src="ask-widget.js"></script>
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
@@ -640,7 +658,7 @@ document.addEventListener("click", ev => {
     if (typeof state !== "undefined" && state.sport >= 0 && sports[state.sport]) trackD("linkout-sport", sports[state.sport].n);
   }
 });
-const SURF = {indoor: 1, outdoor: 2, sand: 4, clay: 8, grass: 16, hard: 32, turf: 64, setunk: 1024, covered: 2048};   // export: 256 = outdoor confirmed by a tag or a person, 512 = indoor inferred; 1024 is the app-only "setting unknown" pick
+const SURF = {indoor: 1, outdoor: 2, sand: 4, clay: 8, grass: 16, hard: 32, turf: 64, setunk: 1024, covered: 2048};   // export: 256 = outdoor confirmed by a tag or a person, 512 = indoor inferred (4096: inside a mapped building); 1024 is the app-only "setting unknown" pick
 const QNAME = {c: "Name confirmed", p: "Listed business", i: "Name guessed from nearby park or school", u: "No name known"};
 const QTIP = {c: "The name comes from a source that names this place.", p: "Listed in a business places directory.", i: "Inferred: the name is a guess from the park or school the courts sit inside, not confirmed.", u: "Courts are mapped but no name is known."};
 const QSHORT = {c: "Name confirmed", p: "Listed business", i: "Name guessed", u: "No name"};
@@ -718,11 +736,11 @@ function showResume() {
 
 // ---------- filtering ----------
 function surfMask() { let m = 0; for (const k of ["sand", "clay", "grass", "hard"]) if (state.on.has(k)) m |= SURF[k]; return m; }
-// Lights: picks are OR'd. f bit 1 = tagged lit, 16 = tagged unlit, neither = unknown (litunk is an app-only pick, 32).
-function lightMask() { let m = 0; for (const [k, b] of [["lit", 1], ["unlit", 16], ["litunk", 32]]) if (state.on.has(k)) m |= b; return m; }
-const lightOk = (f, m) => !!(m & f & 17) || (!!(m & 32) && !(f & 17));
+// Lights: picks are OR'd. f bit 1 = tagged lit, 64 = inferred lit (indoor), 16 = tagged unlit, none of them = unknown (litunk is an app-only pick, 32).
+function lightMask() { let m = 0; for (const [k, b] of [["lit", 1], ["litinf", 64], ["unlit", 16], ["litunk", 32]]) if (state.on.has(k)) m |= b; return m; }
+const lightOk = (f, m) => !!(m & f & 81) || (!!(m & 32) && !(f & 81));   // 81 = 1 tagged lit | 16 tagged unlit | 64 inferred lit (indoor)
 let HAS_UNLIT = null;   // set on load: the Unlit chip shows only once the export carries lit=no tags (f bit 16)
-function setMask() { let m = 0; for (const k of ["indoor", "outdoor", "covered", "setunk"]) if (state.on.has(k)) m |= SURF[k]; return m; }
+function setMask() { let m = 0; for (const k of ["indoor", "outdoor", "setunk"]) if (state.on.has(k)) m |= SURF[k]; return m; }
 // Indoor / Outdoor / Unknown: picks are OR'd. Unknown = no indoor and no outdoor bit (Overture places, untagged hand entries, wall-only spots).
 const setOk = (mask, tm) => !!(mask & tm & 2051) || (!!(tm & 1) && !!(mask & 512)) || (!!(tm & 1024) && !(mask & 515));   // Indoor includes inferred indoor (512); Unknown = no stated or inferred setting
 // Sports played on another sport's courts (sport_also_played.csv; the export gives them b = the host sports: Typti, Pitton, Loboton, Soft Tennis...)
@@ -738,6 +756,8 @@ function setPicked(list) {
   state.multi.clear();
   if (list.length > 1) { state.sport = -1; list.forEach(i => state.multi.add(i)); } else state.sport = list.length ? list[0] : -1;
 }
+// Posted hours (OpenStreetMap, third party, unchecked): v.hs indexes DATA.hours; undefined = no posted hours, or text we cannot read (the popup then shows the text only)
+const hoursNow = v => v.hs === undefined || !DATA.hours ? null : OpeningHours.status(DATA.hours[v.hs], new Date());
 function matches(v, sm, tm, vf, sport = state.sport) {
   let mask;
   if (sport < 0 && multiOn()) { if (!v.p.some(p => state.multi.has(p[0]))) return false; mask = v.p.reduce((a, p) => state.multi.has(p[0]) ? a | p[2] : a, 0); }   // a sport with no surface data has mask 0: still a match (only the surface/setting chips need bits)
@@ -751,6 +771,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   if (wantPub !== wantMem && (wantPub ? !(v.f & 2) : !(v.f & 8))) return false;
   if (state.on.has("web") && !v.w) return false;
   if (state.on.has("named") && v.q === "u") return false;
+  if (state.on.has("opennow") && !(hoursNow(v) || {}).open) return false;
   if (state.offers.size && (noPrograms(sport) || ![...state.offers].some(c => v.o.includes(c)))) return false;
   if (state.text && !textOff && !textMatch(v.t)) return false;
   return true;
@@ -795,6 +816,7 @@ function eventNode(ev) {
   const cityPin = /city/.test(ev.pr);
   box.append(el("p", {class: "meta", text: (cityPin ? ev.c + " · venue TBA (pin shows the city)" : ev.v + ", " + ev.c)}));
   if (SCREENING.has(ev.f)) box.append(el("p", {class: "meta", text: "Shown on a screen here; not played at this venue."}));
+  else box.append(el("p", {class: "meta", text: "Likely lit (inferred: events are usually lit; check the event page)"}));
   if (ev.t) box.append(el("p", {text: ev.t}));
   const row = el("div", {class: "btnrow"});
   const info = ev.u ? safeUrl(ev.u) : "", tix = ev.k ? safeUrl(ev.k) : "";
@@ -906,7 +928,7 @@ function socialBadges(s) {
 const phoneWidth = () => window.matchMedia("(max-width: 800px)").matches;
 const popupRoom = () => [0, Math.round(map.getContainer().clientHeight * (phoneWidth() ? 0 : 0.22))];   // desktop: leave room above the pin for the popup; phones: it is a bottom sheet, so the pin is centred
 function socialDetails(s) {                                              // everything below the name and schedule, shared by both layouts
-  const parts = [], bits = [s.sl, s.pi, s.ll ? "Listed through " + fmtDate(s.ll, {month: "short", day: "numeric"}) : ""].filter(Boolean);
+  const parts = [], bits = ["Likely lit (inferred)", s.sl, s.pi, s.ll ? "Listed through " + fmtDate(s.ll, {month: "short", day: "numeric"}) : ""].filter(Boolean);
   if (bits.length) parts.push(el("p", {class: "meta", text: bits.join(" · ")}));
   const row = el("div", {class: "btnrow"}), signup = s.g ? safeUrl(s.g) : "", info = s.u ? safeUrl(s.u) : "";
   if (signup) row.append(el("a", {class: "btn primary", href: signup, "data-kind": "signup", target: "_blank", rel: "noopener noreferrer", text: "Sign up"}));
@@ -1220,17 +1242,85 @@ function sportParts(v, withOptional = true) {
 }
 const sportLine = v => sportParts(v, false).main;   // list rows stay short: the optional sports show in the popup's Plays line
 const famOf = n => { const i = n.indexOf(": "); return i > 0 ? n.slice(0, i) : null; };
-// why the export set bit 512: the sheet lists the sport as indoor-only (sx "i"), else the venue name says "indoor" (same rule as mart_venue_finder.indoor_inferred)
-const indoorWhy = (v, entry) => (entry ? [entry] : v.p.filter(p => p[2] & 512)).some(p => sports[p[0]] && sports[p[0]].sx === "i") ? "indoor-only sport" : "name says indoor";
+// why the export set bit 512, same order as mart_venue_finder.indoor_inferred_reason: 4096 = an untagged court sits inside a mapped building, else the sheet lists the sport as indoor-only (sx "i"), else the venue name says "indoor"
+const indoorWhy = (v, entry) => { const ps = entry ? [entry] : v.p.filter(p => p[2] & 512); return ps.some(p => p[2] & 4096) ? "inside a mapped building" : ps.some(p => sports[p[0]] && sports[p[0]].sx === "i") ? "indoor-only sport" : "name says indoor"; };
+// 8192 = the setting comes from players' reports (venue_setting_reports, reviewed; never over a tag or an official page); v.sr = month of the newest report
+const reportedBy = (m, v) => m & 8192 ? " (reported by players" + (v.sr ? ", " + fmtDate(v.sr + "-01", {month: "short", year: "numeric"}) : "") + ")" : "";
+// 16384 = the surface bits on that sport are INFERRED (mart_venue_finder.surface_inferred_reason; no tag, hand entry or venue page states one); 32768 = from shared basketball markings.
+// Venue-wide (no entry), a surface stated for any sport is shown plain and an inferred one only when no sport states it.
+const SURF_LABEL = [["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"], ["turf", "Turf"]];
+function surfWhy(k, e) {
+  const n = sports[e[0]] ? sports[e[0]].n : "this sport";
+  if (k === "hard") return e[2] & 32768 ? "shares a basketball court" : n === "Tennis" ? "outdoor tennis in a public park" : "outdoor " + n + " courts are hard courts";
+  return n + " is played on " + k;
+}
+function surfLabels(v, entry) {
+  const ps = entry ? [entry] : v.p.filter(p => p[2] !== 128), out = [];
+  const stated = ps.reduce((a, p) => p[2] & 16384 ? a : a | p[2], 0);
+  for (const [k, label] of SURF_LABEL) {
+    if (stated & SURF[k]) { out.push(label); continue; }
+    const e = ps.find(p => (p[2] & 16384) && (p[2] & SURF[k]));
+    if (e) out.push("Likely " + label.toLowerCase() + " (inferred: " + surfWhy(k, e) + ")");
+  }
+  return out;
+}
 function facts(v, entry) {
-  const out = [], m = entry ? entry[2] : v.m;
-  if (m & 1) out.push("Indoor");
+  const out = [], m = entry ? entry[2] : v.m, rep = reportedBy(m, v);
+  if (m & 1) out.push("Indoor" + rep);
   else if (m & 512) out.push("Likely indoor (inferred: " + indoorWhy(v, entry) + ")");   // 512 = export guess where nothing states a setting
-  if (m & 2048) out.push("Covered (roofed, open sides)");   // 2048 = a court is tagged covered; also outdoor, so Outdoor still matches it
-  else if (m & 2) out.push(m & 256 ? "Outdoor" : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
+  if (m & 2048) out.push("Covered (roofed, open sides)" + rep);   // 2048 = a court is tagged covered; also outdoor, so Outdoor still matches it
+  else if (m & 2) out.push(m & 256 ? "Outdoor" + rep : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
   if (!(m & 515) && !(m & 128)) out.push("Indoor or outdoor: unknown");
-  for (const [k, label] of [["sand", "Sand"], ["clay", "Clay"], ["grass", "Grass"], ["hard", "Hard court"]]) if (m & SURF[k]) out.push(label);
-  if (v.f & 1) out.push("Lights (tagged)"); else if (v.f & 16) out.push("No lights (tagged)"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
+  out.push(...surfLabels(v, entry));
+  if (v.f & 1) out.push("Lights (tagged)"); else if (v.f & 16) out.push("No lights (tagged)"); else if (v.f & 64) out.push("Likely lit (inferred: indoor courts)"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
+}
+// "Indoor or outdoor? Tell us": only where no tag, page or report states the setting. Opens the existing GitHub issue form prefilled (label setting-report); no new backend.
+// ci/aggregate_setting_reports.py counts reports per venue and proposes a seed row only when at least 2 different reporters agree. Per browser: once per venue, 5 a day.
+const SETTING_CHOICES = ["Indoor", "Outdoor", "Covered", "Both"];
+// No-GitHub route (docs/community_reports_plan.md, "Setting reports"): the owner pastes the community form's entry ids here ("Get pre-filled link"); empty = GitHub only.
+// type = "What are you reporting?", setting = "Courts setting", sport = "Sport" (optional). Each value looks like "entry.123456789".
+const SETTING_FORM_ENTRY = {type: "", setting: "", sport: ""};
+const SETTING_FORM_TYPE = "The setting of the courts (indoor, outdoor, covered or both)";
+function settingReportBox(v) {
+  if (v.kd === "w" || !v.p.some(p => p[0] != null && !(p[2] & (1 | 128 | 256 | 2048 | 8192)))) return null;
+  const sent = store.get("setrep", {}), day = new Date().toISOString().slice(0, 10), todayN = (sent._day === day ? sent._n : 0) || 0;
+  const box = el("details", {class: "srcs setrep"}, el("summary", {text: "Indoor or outdoor? Tell us"}));
+  if (sent[v.i]) { box.append(el("p", {class: "meta", text: "Thanks, you already told us about this place."})); return box; }
+  if (todayN >= 5) { box.append(el("p", {class: "meta", text: "That is enough reports for today. Thank you."})); return box; }
+  const chips = el("div", {class: "chips"}), note = el("input", {type: "text", maxlength: "200", placeholder: "Optional note (no names or contact details)", "aria-label": "Optional note"});
+  let pick = "";
+  for (const c of SETTING_CHOICES) {
+    const b = el("button", {class: "chip", type: "button", "aria-pressed": "false", text: c});
+    b.addEventListener("click", () => { pick = c; chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; if (goForm) goForm.disabled = false; });
+    chips.append(b);
+  }
+  const go = el("button", {class: "chip", type: "button", text: "Send on GitHub", disabled: "disabled"});
+  const spOf = () => state.sport >= 0 && v.p.some(p => p[0] === state.sport) && sports[state.sport] ? sports[state.sport].n : "";
+  const done = () => {
+    sent[v.i] = day; sent._day = day; sent._n = todayN + 1; store.set("setrep", sent);
+    box.replaceChildren(el("summary", {text: "Indoor or outdoor? Tell us"}), el("p", {class: "meta", text: "Thanks. A reviewer counts reports; a setting is shown only when at least 2 people agree. Nothing changes on the map until then."}));
+  };
+  const formOn = !!(SETTING_FORM_ENTRY.type && SETTING_FORM_ENTRY.setting);
+  const goForm = formOn ? el("button", {class: "chip", type: "button", text: "Send without a GitHub account", disabled: "disabled"}) : null;
+  if (goForm) goForm.addEventListener("click", () => {
+    if (!pick) return;
+    const f = new URLSearchParams({usp: "pp_url", "entry.643805557": v.n || "", "entry.251841484": v.c || "", "entry.401515442": v.i});   // Venue name, City, Map ID (as in the court popup)
+    f.set(SETTING_FORM_ENTRY.type, SETTING_FORM_TYPE); f.set(SETTING_FORM_ENTRY.setting, pick);
+    if (SETTING_FORM_ENTRY.sport && spOf()) f.set(SETTING_FORM_ENTRY.sport, spOf());
+    window.open(REPORT_FORM + "?" + f, "_blank", "noopener,noreferrer");
+    trackD("setting-report", pick);
+    done();
+  });
+  go.addEventListener("click", () => {
+    if (!pick) return;
+    const sp = spOf();
+    const q = new URLSearchParams({template: "report-a-setting.yml", title: "Setting: " + (v.n || "Unnamed courts") + (v.c ? " (" + v.c + ")" : ""), venue: v.n || "", city: v.c || "", map_id: v.i, sport: sp, setting: pick, note: note.value.trim().slice(0, 200)});
+    window.open("https://github.com/abov/courtconnect-ca/issues/new?" + q, "_blank", "noopener,noreferrer");
+    trackD("setting-report", pick);
+    done();
+  });
+  box.append(el("p", {class: "meta", text: "Pick what you saw. " + (sports[state.sport] ? "This applies to " + sports[state.sport].n + ". " : "This applies to every sport here. ") + "Opens a GitHub form with this place filled in; a reviewer counts reports and a setting shows only when at least 2 people agree."}), chips, note, el("p", {class: "meta"}, go, ...(goForm ? [document.createTextNode(" "), goForm] : [])));
+  return box;
 }
 function placeOf(v) {   // address line and its inferred-ness label, shared by the court and hitting-wall popups
   const place = [v.a || (v.ns ? "Near " + v.ns : ""), v.c, v.r].filter(Boolean).join(", ");   // r = state (ADR 0014, 0028); ns = nearest road, no address known
@@ -1276,6 +1366,13 @@ function venueNode(v) {
   more.push(...sp.extra);
   const f = facts(v, state.sport >= 0 ? v.p.find(p => p[0] === state.sport) : null);
   if (f.length) plays.append(el("p", {text: f.join(" · ")}));
+  const setBox = settingReportBox(v); if (setBox) plays.append(setBox);
+  if (v.oh) {
+    const st = hoursNow(v);
+    plays.append(el("p", {}, el("b", {text: "Posted hours: "}), document.createTextNode(v.oh)));
+    if (st) plays.append(el("p", {class: "meta"}, el("b", {text: (st.open ? "Open now" : "Closed now") + " (per posted hours)"}), document.createTextNode(st.text ? " \u00b7 " + st.text : "")));
+    more.push("Posted hours come from OpenStreetMap, not checked by RacketConnect." + (st ? " Open or closed is worked out in the place's own time zone (inferred from its location); public holidays and seasonal changes are not applied." : " They are shown as written: we can't read them, so we don't say whether it is open now."));
+  }
   if (v.wl) {
     plays.append(el("p", {}, el("b", {text: "Hitting walls on site: "}), document.createTextNode(wallLinkText(v.wl))));
     more.push("Hitting walls: " + (v.wl.some(w => w[2] === "tagged" || w[2] === "inferred") ? "the tagged or inferred ones are not checked (condition, count and public access unknown). " : "") + "They are solo-practice walls, not courts: the wall sports they suit are listed under Plays as inferred from the wall type. Turn on hitting alone (Find by court) to see every hitting wall.");
@@ -1682,6 +1779,7 @@ function readHash() {
   if (p.get("access") === "members") state.on.add("members");  // old links
 }
 // Surface chips only make sense for tennis and for "All racket sports" (owner 2026-10-21); regular tennis is never played on sand.
+// Sand and Hard include INFERRED surfaces (export bit 16384: sand-only sports, untagged outdoor pickleball / park tennis), labelled inferred in the popup, as Outdoor includes likely outdoor.
 // A chip that stops applying is also dropped from the filters, so nothing stays on invisibly.
 function syncSurface() {
   const name = state.sport >= 0 && sports[state.sport] ? sports[state.sport].n : "", show = (state.sport < 0 && !state.solo) || name === "Tennis";
@@ -1711,6 +1809,8 @@ function syncControls() {
   $("modePlay").setAttribute("aria-pressed", state.mode === "play"); $("modeWatch").setAttribute("aria-pressed", state.mode === "watch"); $("modeTrips").setAttribute("aria-pressed", state.mode === "trips");
   if (HAS_UNLIT !== null) { $("chipUnlit").hidden = !HAS_UNLIT; if (!HAS_UNLIT) state.on.delete("unlit"); }
   for (const b of document.querySelectorAll("[data-k]")) b.setAttribute("aria-pressed", state.on.has(b.dataset.k));
+  if (state.tier || state.offers.size || document.querySelector('#moreFilters2 [data-k][aria-pressed="true"]')) $("moreFilters2").open = true;   // an active chip is never left hidden
+  $("openNote").hidden = !state.on.has("opennow");
   for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", state.offers.has(b.dataset.o));
 }
 function populateSports() {
@@ -2283,7 +2383,7 @@ function loadVenueData() {
 }
 try { createMap(); } catch (e) { /* the map library did not load; initMap() tries again and the error shows on the loading screen */ }
 loadVenueData().then(async d => {
-  DATA = d; sports = d.sports; venues = d.venues; HAS_UNLIT = venues.some(v => v.f & 16); events = d.events || []; socials = d.social || []; platforms = d.platforms || []; gear = d.gear || [];
+  DATA = d; sports = d.sports; venues = d.venues; HAS_UNLIT = venues.some(v => v.f & 16); events = d.events || []; socials = d.social || []; platforms = d.platforms || []; gear = d.gear || []; /* d.hours stays in DATA */
   trips = (d.vacations || []).map(x => Object.assign(x, {c: x.d}));   // c = destination, so search and "closest name" treat a trip like any pinned place
   $("modeTrips").hidden = !trips.length;
   venues.forEach((v, i) => {

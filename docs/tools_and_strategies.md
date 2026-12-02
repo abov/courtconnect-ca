@@ -24,7 +24,8 @@ The long version is the owner's Google Sheet [RacketConnect tool dictionary](htt
 ## Data quality and governance
 - Evidence required on every seed fact (`evidence` + `verified_on`); confirmation levels; `inferred` labels and provenance fields (`address_source`, `address_distance_m`).
 - Privacy: homes show the city only, no personal contact in outbound requests, phone numbers never exported.
-- Quality scorecard with a 35-day freshness SLA and a no-regression check; link and website checkers; coverage reports; hand-labelled gold set for the match (`make eval-match`).
+- Players' indoor/outdoor reports (map popup -> GitHub issue form, counted by `ci/aggregate_setting_reports.py`, rows only when 2+ reporters agree; ADR 0008 update 2026-12-01). The private tool dictionary sheet needs a row for it.
+- Quality scorecard with a 35-day freshness SLA and a no-regression check; setting, surface and court rows: monthly page re-read (`ingestion/reconfirm_setting_rows.py`, guard `ci/check_setting_recheck_guard.py`, 90-day warning `assert_setting_seeds_fresh`) and per-region indoor/outdoor/unknown trend with swing warnings (`ingestion/setting_buckets_trend.py`, `ci/check_setting_swings.py`); link and website checkers; coverage reports; hand-labelled gold set for the match (`make eval-match`).
 - ADRs as the decision record.
 
 ## ML and AI
@@ -33,7 +34,7 @@ The long version is the owner's Google Sheet [RacketConnect tool dictionary](htt
 - Address fill by deterministic tiers (OSM tags, nearest Overture point, Nominatim, official page).
 - Website finder (`make find-websites`, `docs/website_finder.md`): lists pins with no website, proposes pages from Overture neighbours, Wikidata (CC0), district host patterns and a person's hints, checks each page by code (name, place kind, city/street), writes seed rows for the sure ones and a review queue for the rest; a cheap model (Haiku) judges only the queue.
 - LLM page reader (ADR 0017): fixed fields, exact-quote check in code, staged candidates, human approval, spend cap.
-- NAIP aerial-imagery pilot (lead generator for OSM); imagery checks for padel court size.
+- Imagery checks for padel court size (`ingestion/imagery_crop.py`). The NAIP aerial pilot was dropped and its code deleted 2026-12-01 (recoverable from git).
 
 ## CI/CD
 - GitHub Actions: `ci.yml` (fixture data, gate scripts, `dbt build`), `issue-to-pr.yml`, `venue-recheck.yml` (monthly `make reconfirm`, opens a PR), `usage-refresh.yml` (weekly `make usage`, opens a PR), `pages.yml`.

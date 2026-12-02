@@ -287,6 +287,8 @@ Manhattan Heights Park (Manhattan Beach) has at least 2 pickleball and 2 tennis 
 - Output: a staged candidate CSV marked inferred, approved in bulk into seeds. Measure precision against the hand-checked overrides.
 
 ### Phase 3: courts in aerial photos (pilot)
+
+*Dropped. `aerial_pilot.py`, its torch requirements and the `docs/aerial_candidates_*.csv` outputs were deleted 2026-12-01 (still in git history); this section stays as the record of why.*
 Finds courts that are in no dataset and on no web page (unmapped park, school, apartment and HOA courts).
 - Imagery: NAIP (USDA, public domain, about 0.6 m per pixel), read through Microsoft Planetary Computer's public STAC (no account needed). A tennis court is about 40x18 pixels; a pickleball court is about 22x10, so it is harder to spot.
 - Labels at no cost: existing OSM `leisure=pitch` court shapes (tennis, pickleball, basketball as hard negatives).

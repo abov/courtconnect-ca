@@ -1,0 +1,41 @@
+name: Report a venue's setting (indoor / outdoor)
+description: Tell us whether a place's courts are indoor, outdoor, covered or both. Opened from the map popup with the place filled in.
+title: "Setting: "
+labels: ["setting-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. Reports are counted by a script, not read one by one: a setting is added to the map only when at least 2 different people agree and nobody disagrees, and it shows as "reported by players". It never replaces a setting from an official page or an OpenStreetMap tag.
+        This issue is public and shows your GitHub name. Please do not put names, phone numbers or emails in the note.
+  - type: input
+    id: venue
+    attributes:
+      label: Venue name
+  - type: input
+    id: city
+    attributes:
+      label: City
+  - type: input
+    id: map_id
+    attributes:
+      label: Map ID
+      description: Filled in from the map. Leave it as it is.
+    validations:
+      required: true
+  - type: input
+    id: sport
+    attributes:
+      label: Sport (blank = every sport at this place)
+  - type: dropdown
+    id: setting
+    attributes:
+      label: What did you see?
+      options: [Indoor, Outdoor, Covered, Both]
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Note (optional)
+      description: For example "4 courts under a roof, open sides". Not used as evidence.

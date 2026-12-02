@@ -11,7 +11,6 @@
 | **Data sources** | OpenStreetMap, Overture, US Census boundaries, Nominatim (1 request a second, results cached) and NAIP imagery are public and need no key. The Overture extract fetches about 743 MB of 39.6 GB ([benchmark](scale.md)). | $0 in fees. The cost is the owner's bandwidth and about 15 minutes per extract. |
 | **Warehouse** | DuckDB in a file on the owner's machine, no server ([ADR 0018](decisions/0018-duckdb-only.md)). A fresh database builds in about a minute (`CLAUDE.md`). | $0. Snowflake was retired on 2026-10-14. |
 | **Analytics** | GoatCounter, "free for non-commercial use" ([ADR 0013](decisions/0013-usage-analytics.md)). | $0 today. **It stops being free if the project is monetized** ([ideas](monetization_ideas.md)): that is my reading of "non-commercial", not a checked licence. |
-| **One-off ML** | The aerial pilot's first run (Hawthorne) trained for about 80 minutes on a CPU and fetched about 25 MB of imagery ([ML plan](ml.md)). | $0 in fees; stopped on purpose. |
 | **AI agents** | The only capped spend: **$20 a month and $5 a week** project-wide ([ADR 0019](decisions/0019-unattended-agent-merges.md)); the refresh agent's own cap is $5 a week and $10 a month ([refresh agent](refresh_agent.md)). The agent logs about $1.50 per run, and [`agent_log.csv`](agent_log.csv) holds 2 runs, about $3.00 estimated. | Estimates only. At the planned two refreshes a month that is about $3 a month, under both caps. |
 
 ## How spend is held down

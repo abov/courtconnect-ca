@@ -15,6 +15,7 @@ select
     surface_lc like '%sand%'                                  as plays_on_sand,
     surface_lc like '%grass%'                                 as plays_on_grass,
     surface_lc like '%indoor%'                                as plays_indoors,
+    trim(surface_lc) = 'concrete'                             as plays_on_concrete_only,   -- the sheet lists concrete and nothing else (Pickleball, Pop Tennis, ...): mart_venue_finder infers hard for its untagged outdoor courts
     -- the one surface a sport needs when the sheet lists no concrete, grass or sand for it (Padel = turf, Teq = curved table); null = no special surface.
     -- "Indoor/Outdoor" is not indoor-only. The "Find by court" dialog only offers such a sport courts of the same kind.
     case

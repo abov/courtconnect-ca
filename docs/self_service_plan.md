@@ -59,7 +59,7 @@ Outside the runbook but on the "Open, in order" list in `docs/status.md`:
 
 # Update 2026-11-17: what still needs a person, and the exception queue
 
-The table above is the 2026-10-18 classification. Since then the chain went live (cloud routines, `docs/cloud_routines.md`), every PR is merged by its own session once `dbt-build` is green (CLAUDE.md, owner 2026-11-16), and the R0 merge gate exists (ADR 0019, `docs/merge_gate_threat_model.md`). So "review every PR" is already gone. What is left is **noticing** that something failed and **making the calls only the owner can make**. The smallest change that turns that into an exception queue is a read-only report over outputs we already write: `make exception-queue` (`python ci/exception_queue.py`; `--no-gh` offline). It prints only exceptions, and "Nothing needs the owner." when there are none.
+The table above is the 2026-10-18 classification. Since then the chain went live (cloud routines, `docs/cloud_routines.md`), every PR is merged by its own session once `dbt-build` is green (CLAUDE.md, owner 2026-11-16), and the R0 auto-merge gate was retired 2026-12-01 (ADR 0019 amendment). So "review every PR" is already gone. What is left is **noticing** that something failed and **making the calls only the owner can make**. The smallest change that turns that into an exception queue is a read-only report over outputs we already write: `make exception-queue` (`python ci/exception_queue.py`; `--no-gh` offline). It prints only exceptions, and "Nothing needs the owner." when there are none.
 
 ## Where a person is still in the loop
 | Touchpoint | Today | Fix | Status |
@@ -85,13 +85,13 @@ The model is chosen at claude.ai/code/routines (the repo cannot read or set it),
 
 Trial rule: switch one routine, compare two cycles (gates green first time, PR edited by a person, `est_cost_usd` in `docs/agent_log.csv`); revert on the first gate failure caused by the model. The $5/week and $10/month caps do not change.
 
-## Gates an auto-merge needs (session or merge gate)
+## Gates an auto-merge needs (session merge; the R0 merge gate workflow was retired 2026-12-01)
 All must pass; a failure is an exception, never a bypass.
 1. `dbt-build` green in CI (models, tests, Elementary) and the other `ci.yml` checks: `check_export_fresh`, `check_docs_hub`, `check_seed_evidence`, `check_sport_names`, `check_regions`, `eval_match_gold --check`.
 2. `ci/check_venue_drop.py`: the total, or any region of 50+ venues, drops at most 10% against `origin/main`.
 3. `ci/check_scorecard_regression.py --base-ref origin/main` on refresh PRs: venues down at most 1%, "seen in 35 days" not lower, no more failing SLAs, no failing tests. The 35-day freshness SLA and the 14-day oldest-event-check SLA live in that scorecard.
 4. `ci/region_parity.py --region XX --strict` for any PR that touches a region's data layer.
-5. `ci/check_refresh_diff.py`: path allowlist and diff caps for `claude/refresh-*` PRs (the R0 gate). Tournament and research PRs stay session-merged (class R2).
+5. `ci/check_refresh_diff.py`: path allowlist and diff caps for `claude/refresh-*` PRs (R0 classifier, now a pre-PR check for the refresh agent). Tournament and research PRs stay session-merged (class R2).
 6. `make check-pages` when a PR re-dates `verified_on`: only pages that changed or vanished get re-read, and a re-date without a read is not allowed (ADR 0017).
 7. Rebased on `origin/main` right before the merge; `venues.json` never hand-resolved.
 
@@ -103,7 +103,7 @@ Rulings reserved to the owner by CLAUDE.md and the ADRs. Since 2026-11-28 nothin
 - Military bases and other restricted access (Fort Bliss, Davis-Monthan, JBPHH): pin or not.
 - New regions and countries (the 2026-11-13 ruling keeps OK, CO and Montana off).
 - Any extract, `--force` load, or run that needs the owner's machine or `.env`; scheduled loops, new routines, cron or model changes, spend caps.
-- New or renamed sports (the sheet is the owner's), new data sources, anything touching ADRs, `CLAUDE.md`, workflows or merge-gate rules.
+- New or renamed sports (the sheet is the owner's), new data sources, anything touching ADRs, `CLAUDE.md`, workflows or merge rules.
 - Closing a venue on thin evidence, a confirmation-level rise on one source, anything touching a home-like pin or personal data.
 - Partnerships, data licences, outside emails, monetization, Google Places data (closed or deferred).
 - Mexico: what to do with the unverified automatic layer (`mx-auto-unverified-overture`).
@@ -140,6 +140,6 @@ Owner direction: nothing in the plans requires manual intervention. Rule: a step
 | Resorts, bases, restricted access | pin it, labelled with the access stated (CLAUDE.md "always pin found courts"); Hawaii resorts stay unpinned and listed as an owner call | restricted: pin with access flagged; Hawaii resort: skip and log |
 | Closing a venue on thin evidence; level raise on one source; home-like pins | no automatic change | leave the venue as it is, add a lead, log the call |
 | Mexico `mx-auto-unverified-overture` | automatic layer stays shown labelled inferred (ADR 0034) | no change |
-| New regions, ADRs, `CLAUDE.md`, workflows, merge-gate rules, partnerships, Google Places | stay out of scope for agents; not a to-do for anyone | agents never start them |
+| New regions, ADRs, `CLAUDE.md`, workflows, merge rules, partnerships, Google Places | stay out of scope for agents; not a to-do for anyone | agents never start them |
 
 Order: (1) screen and quote check for issues and form rows; (2) extract wrapper with budget and `push-data`; (3) retire the "proposed, needs owner" labels in the table above and in `docs/status.md` as each lands.

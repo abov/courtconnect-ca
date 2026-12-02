@@ -32,7 +32,7 @@ seeds:
         tests:
           - accepted_values:
               arguments:
-                values: ['indoor', 'covered', 'outdoor', 'likely_outdoor', 'unknown']
+                values: ['indoor', 'covered', 'outdoor', 'likely_outdoor', 'likely_indoor', 'unknown']   # likely_* = inferred, not tagged
       - name: access
         tests:
           - accepted_values:
@@ -205,6 +205,50 @@ seeds:
       - name: lon
         tests: [not_null]
       - name: setting
+        tests: [not_null]
+      - name: evidence
+        tests: [not_null]
+      - name: verified_on
+        tests: [not_null]
+
+  - name: venue_setting_reports
+    description: >
+      Indoor / outdoor / covered / both as players reported it from the map popup (GitHub setting-report issues or the community form), aggregated and proposed as a
+      reviewed PR by ci/aggregate_setting_reports.py (at least 2 different reporters, none disagreeing). Evidence is "community report". mart_venue_finder uses a row
+      only where nothing else states the setting (no venue_setting row, OSM tag or hand entry), with indoor_basis community_report and export bit 8192, so a report
+      never overrides an official page or a tag. Same keying as venue_setting: venue_id or the 10-character app id plus the pin's lat/lon; a blank sport applies to every sport.
+    columns:
+      - name: venue_id
+        tests: [not_null]
+      - name: lat
+        tests: [not_null]
+      - name: lon
+        tests: [not_null]
+      - name: setting
+        tests: [not_null]
+      - name: reports
+        description: How many different reporters agreed.
+      - name: last_report_on
+        description: Date of the newest agreeing report (the popup shows its month).
+      - name: evidence
+        tests: [not_null]
+      - name: verified_on
+        tests: [not_null]
+
+  - name: venue_surface
+    description: >
+      Playing surface (hard / clay / grass / turf / sand) as a venue's own public page states it (quoted in evidence with the URL), for pins whose
+      OSM courts carry no surface tag. mart_venue_finder adds it to the stated surfaces with surface_basis manual_seed (confirmed); several rows
+      for one venue and sport combine. Keyed by venue_id or the 10-character app id plus the pin's lat/lon (ignored once the pin moves ~70 m);
+      a blank sport applies to every sport. Hand-curated venues keep their surface in manual_venues.surface_type. Never from photos (ADR 0017).
+    columns:
+      - name: venue_id
+        tests: [not_null]
+      - name: lat
+        tests: [not_null]
+      - name: lon
+        tests: [not_null]
+      - name: surface
         tests: [not_null]
       - name: evidence
         tests: [not_null]
@@ -889,7 +933,7 @@ models:
         tests:
           - accepted_values:
               arguments:
-                values: ['indoor', 'covered', 'outdoor', 'likely_outdoor', 'unknown']
+                values: ['indoor', 'covered', 'outdoor', 'likely_outdoor', 'likely_indoor', 'unknown']   # likely_* = inferred, not tagged
       - name: record_kind
         tests:
           - accepted_values:
@@ -940,12 +984,12 @@ models:
               arguments:
                 values: ['osm', 'osm+places', 'places_only', 'manual', 'walls']
       - name: indoor_basis
-        description: Where has_indoor comes from. has_indoor is true/false only with a basis; null (unknown) otherwise. page_quote and footprint are reserved for later evidence.
+        description: Where has_indoor comes from. has_indoor is true/false only with a basis; null (unknown) otherwise. community_report = players agreed (seeds/venue_setting_reports.csv), used only where no tag, hand entry or venue_setting row states a setting. page_quote and footprint are reserved for later evidence.
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['osm_tag', 'manual_seed', 'page_quote', 'footprint', 'unknown']
+                values: ['osm_tag', 'manual_seed', 'community_report', 'page_quote', 'footprint', 'unknown']
       - name: name_source
         tests:
           - accepted_values:
@@ -1472,18 +1516,50 @@ models:
       - name: has_covered
         description: "A court is tagged covered (OSM covered=yes, or setting 'covered' on a hand entry): roofed with open sides. Still true in has_outdoor and has_outdoor_tagged (open-air). Export bit 2048."
         data_type: boolean
+      - name: setting_report_on
+        description: "Date of the newest player report behind the setting (indoor_basis community_report); null when the setting is not from player reports. Export bit 4096 and field sr."
+        data_type: date
       - name: indoor_inferred
-        description: "INFERRED indoor where no tag or hand entry states a setting (has_indoor null, has_outdoor_tagged false): the sport sheet lists the sport as indoor-only (dim_sport.special_surface = 'indoor') and the venue name has no 'park'/'playground', or the venue name has the word 'indoor' (not 'outdoor'). Never a confirmed fact; export bit 512."
+        description: "INFERRED indoor where no tag or hand entry states a setting (has_indoor null, has_outdoor_tagged false); true exactly when indoor_inferred_reason is set. Never a confirmed fact; export bit 512 (4096 too when the reason is in_building)."
         data_type: boolean
+      - name: indoor_inferred_reason
+        description: "Why indoor_inferred is set, strongest first: 'in_building' (an untagged pitch for this sport has its centre inside a mapped OSM building way, not building=roof; extract_osm_court_buildings.py), 'sport' (the sheet lists the sport as indoor-only, dim_sport.special_surface = 'indoor', and the venue name has no 'park'/'playground'), 'name' (the venue name has the word 'indoor', not 'outdoor'). Null when not inferred."
+        data_type: varchar
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['in_building', 'sport', 'name']
+      - name: surface_inferred_reason
+        description: "Why the surface is INFERRED (only where no OSM surface tag, hand entry or venue_surface row states any surface for this venue and sport), first match wins: 'sport_turf' (the sheet's special surface is turf: Padel), 'sport_sand' (the sheet lists sand only: Beach Tennis, Frescoball, ...), 'basketball' (outdoor; every court for the sport is also tagged sport=basketball), 'sport_hard' (outdoor; the sheet lists concrete only: Pickleball, Pop Tennis, ...), 'park_tennis' (outdoor Tennis in a mapped park or a venue named park, no restricted access, not members-only, no club/country/resort/hotel/racquet/swim/estates/HOA in the name). Outdoor = has_outdoor with no stated or inferred indoor. Clay and grass are never inferred. Null when not inferred."
+        data_type: varchar
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['sport_turf', 'sport_sand', 'basketball', 'sport_hard', 'park_tennis']
+      - name: surface_inferred
+        description: "True exactly when surface_inferred_reason is set. Never a confirmed fact; export surfaceMask bit 16384 (32768 too for the basketball reason). The map labels it 'Likely hard court (inferred: ...)'."
+        data_type: boolean
+      - name: surface_basis
+        description: "Where the surface columns come from: manual_seed (seeds/venue_surface.csv, the venue's own page), osm_tag (an OSM surface=* tag on a court for this sport), manual_entry (manual_venues.surface_type), inferred (surface_inferred), unknown. Stated sources add up; inference only fills unknown."
+        data_type: varchar
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['manual_seed', 'osm_tag', 'manual_entry', 'inferred', 'unknown']
       - name: has_sand_beach
+        description: Sand courts, stated (OSM tag, hand entry, venue_surface) or inferred (surface_inferred_reason sport_sand).
         data_type: boolean
       - name: has_clay
+        description: Clay courts, stated only (OSM tag, hand entry, venue_surface); never inferred.
         data_type: boolean
       - name: has_grass
+        description: Grass courts, stated only; never inferred.
         data_type: boolean
       - name: has_hard
+        description: Hard courts, stated or inferred (basketball, sport_hard, park_tennis); surface_basis says which.
         data_type: boolean
       - name: has_turf
+        description: Turf courts, stated or inferred (sport_turf).
         data_type: boolean
       - name: has_lit_courts
         data_type: boolean
@@ -1707,7 +1783,9 @@ models:
   - name: stg_osm_courts
     description: >
       One row per OpenStreetMap element (a single court or a facility such as a sports centre), tags standardised. Keeps only records whose
-      sport tag maps to a racket sport on the sheet (osm_sport_map; ADR 0004) and drops the same court drawn twice.
+      sport tag maps to a racket sport on the sheet (osm_sport_map; ADR 0004) and drops the same court drawn twice. setting 'likely_indoor' (INFERRED)
+      = a pitch with no indoor / covered / building tag whose centre lies inside a mapped building way (host_building_id, from
+      raw.osm_court_buildings); 'likely_outdoor' = any other untagged pitch (an assumption).
 
   - name: stg_osm_parents
     description: Named areas (parks, schools, clubs, sports centres) with bounding boxes, grouped into a kind_group. Used to name unnamed courts.
@@ -1839,6 +1917,7 @@ models:
       Indoor / outdoor coverage per region, counted in venues (what the map's Indoor / Outdoor / Unknown chips filter), so each indoor/outdoor pass shows its effect.
       One bucket per venue, strongest evidence first: indoor_confirmed, indoor_inferred (export bit 512, never confirmed), outdoor_confirmed (tag or hand entry, bit 256),
       outdoor_likely (untagged pitch assumed outdoor, inferred) and unknown. Covered courts count as outdoor_confirmed (no separate bit yet). Hitting-wall pins and wall-only sports are left out.
+      Playing surface has its own three buckets per venue (surface_confirmed > surface_inferred > surface_unknown), which also add up to venues.
     columns:
       - name: region
         description: Region code of the venue (state, province or country pilot).

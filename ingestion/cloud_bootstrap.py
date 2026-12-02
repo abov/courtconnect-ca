@@ -55,6 +55,13 @@ def unpack(src: Path, dest: Path) -> None:
         print(f"  {name}: {(dest / name).stat().st_size / 1e6:.1f} MB")
 
 
+def missing_region_files(dest: Path) -> list[str]:
+    """Per-region OSM files absent from the raw folder (CA uses the unsuffixed name); a gap silently drops that region's pins."""
+    regions = json.loads((ROOT / "ingestion" / "regions.json").read_text(encoding="utf-8"))["regions"]
+    want = [f"{stem}{'' if code == 'CA' else '_' + code.lower()}.csv" for code in regions for stem in ("osm_courts", "osm_parents")]
+    return [n for n in want if not (dest / n).exists()]
+
+
 HUB = "https://hub.getdbt.com/api/v1/{}.json"
 PKG_DIR = ROOT / "transform" / "dbt_packages"
 
@@ -96,16 +103,24 @@ def install_dbt_packages() -> None:
     public.cdn.getdbt.com are reachable, so install the versions pinned in transform/package-lock.yml from there.
     """
     dbt = [sys.executable, "-m", "dbt.cli.main", "deps", "--project-dir", "transform", "--profiles-dir", "transform"]
+    out = ""
     for _ in range(2):
-        if subprocess.run(dbt, cwd=ROOT).returncode == 0:
+        r = subprocess.run(dbt, cwd=ROOT, capture_output=True, text=True)
+        if r.returncode == 0:
             return
+        out = (r.stdout or "") + (r.stderr or "")
         time.sleep(3)
-    print("dbt deps failed; installing the pinned packages from the dbt hub CDN")
-    import yaml  # installed with dbt-core
-    lock = yaml.safe_load((ROOT / "transform" / "package-lock.yml").read_text())["packages"]
-    PKG_DIR.mkdir(exist_ok=True)
-    for p in lock:
-        hub_install(p["package"], str(p["version"]), PKG_DIR)
+    print("dbt deps blocked by the sandbox proxy (GitHub archives return 403); "
+          "installing pinned packages from the dbt hub CDN instead")
+    try:
+        import yaml  # installed with dbt-core
+        lock = yaml.safe_load((ROOT / "transform" / "package-lock.yml").read_text())["packages"]
+        PKG_DIR.mkdir(exist_ok=True)
+        for p in lock:
+            hub_install(p["package"], str(p["version"]), PKG_DIR)
+    except BaseException:
+        print("hub CDN fallback also failed; captured `dbt deps` output follows:\n" + out)
+        raise
 
 
 def main() -> None:
@@ -117,12 +132,25 @@ def main() -> None:
     src, dest = find_data_repo(a.data_repo), raw_dir()
     print(f"unpacking {src} -> {dest}")
     unpack(src, dest)
+    missing = missing_region_files(dest)
+    if missing:   # 2026-12-01: no osm_courts_bc.csv, so BC exported 334 venues instead of 1,272
+        print("WARNING: raw region files missing (push them to courtconnect-data raw/; venues.json export will refuse "
+              "the drop): " + ", ".join(missing))
 
     if importlib.util.find_spec("dbt") is None:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")], check=True)
-    install_dbt_packages()
-    if not a.no_build:
+    step = "install dbt packages"
+    try:
+        install_dbt_packages()
+        if a.no_build:
+            print("bootstrap OK: raw data unpacked, dbt packages installed (build skipped)")
+            return
+        step = "build courtconnect.duckdb (ingestion/fresh_db.py)"
         subprocess.run([sys.executable, str(ROOT / "ingestion" / "fresh_db.py")], cwd=ROOT, check=True)
+    except (Exception, SystemExit) as e:
+        print(f"BOOTSTRAP FAILED: {step} ({e})")
+        sys.exit(1)
+    print("bootstrap OK: courtconnect.duckdb built")
 
 
 if __name__ == "__main__":
