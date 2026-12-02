@@ -12,7 +12,7 @@ Rules that always apply: merge only after `dbt-build` is green; no "ship it" fro
 2. Sync with main (rebase or merge). If `app/data/venues.json` conflicts, never hand-resolve: take main's copy, run `dbt build --full-refresh`, `make app-data`, commit.
 3. Pick the narrowest check that proves the change, then ONE full build before the PR:
    `.venv/Scripts/dbt build --project-dir transform --profiles-dir transform` (add `--full-refresh` if a seed gained a column). A new worktree with no `courtconnect.duckdb` needs `python ingestion/fresh_db.py` first.
-4. Seed/model change: `make app-data` (no make in Git Bash: `python ingestion/export_app_data.py`) and commit `app/data/venues.json`. Check `python ci/check_export_fresh.py`.
+4. Seed-only change: skip the export; after the merge `export-venues.yml` opens an export PR (`docs/export_workflow.md`): merge it when `dbt-build` is green. Model change, new region/sport, or must be live today: `make app-data` (no make in Git Bash: `python ingestion/export_app_data.py`) and commit `app/data/venues.json`. Check `python ci/check_export_fresh.py`.
 5. Doc added/renamed/removed or a live page/tool link changed: update `docs/README.md` (`python ci/check_docs_hub.py`). Tool/library/service/source added or removed: update the Tool Dictionary row and `docs/tools_and_strategies.md`.
 6. Sport names touched: `python ci/check_sport_names.py`. New region: `python ci/region_parity.py --region XX --strict`.
 7. Never commit `.env`, `courtconnect.duckdb`, `transform/target`, `transform/logs`.
