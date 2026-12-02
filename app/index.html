@@ -382,6 +382,10 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <div id="stateWrap" hidden><label class="l" for="usState">State</label><select id="usState"></select></div>
     </div>
     </details>
+    <div class="chips watchonly" id="chipsWhen" role="group" aria-label="When">
+      <button class="chip" id="todayChip" type="button" aria-pressed="false" title="Only events on today and get-togethers whose listing names today's weekday, by the clock where each one is. Anything with no readable date or day stays in the list, marked, never hidden">Today</button>
+    </div>
+    <p class="meta watchonly" id="todayNote" hidden>Today uses the dates and weekdays organizers list, which RacketConnect has not checked: it says when something is listed for today, not that courts are free. Items with no readable day stay in the list, marked "Day not listed".</p>
     <div class="chips playonly" id="presets" role="group" aria-label="Quick filters: each turns on a set of filters at once">
       <button class="chip" data-preset="rainy" aria-pressed="false" title="Turns on: Indoor (includes inferred indoor, labelled inferred in the popup). Tap again to clear">Rainy day</button>
       <button class="chip" data-preset="freelit" aria-pressed="false" title="Turns on: Free + Lit (tagged). Only what a tag or public page states, so many free, lit courts are not listed. Tap again to clear">Free and lit</button>
@@ -688,7 +692,7 @@ const PROVIDER = {la_rap: "LA Recreation & Parks", mbbc_site: "Manhattan Beach B
   ivgid: "Incline Village (IVGID)", washoetennis_site: "Washoe Tennis Club", vba_site: "Vegas Badminton Academy", reno_gov: "City of Reno", henderson_gov: "City of Henderson", washoe_county: "Washoe County Regional Parks", clark_county: "Clark County Parks & Recreation", suncity_summerlin: "Sun City Summerlin", lifetime_site: "Life Time", nlv_gov: "City of North Las Vegas"};
 
 let DATA, sports, venues, events = [], socials = [], socialPins = [], platforms = [], gear = [], trips = [];
-const state = {mode: "play", sport: -1, multi: new Set(), tier: 0, text: "", on: new Set(), offers: new Set(), solo: false, soloPub: false};   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier 0 = all; 1-3 = inferred competitive tier (sports[].t)
+const state = {mode: "play", sport: -1, multi: new Set(), tier: 0, text: "", on: new Set(), today: false, offers: new Set(), solo: false, soloPub: false};   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier 0 = all; 1-3 = inferred competitive tier (sports[].t)
 const $ = id => document.getElementById(id);
 let sharedVenue = "";   // map id from a #venue= link, opened once the map is ready
 let userPos = null;   // {lat, lng} after a successful "Near me"
@@ -811,9 +815,19 @@ const STALE_MONTHS = 12;                                                // a han
 function monthsSince(iso) { const m = /^(\d{4})-(\d{2})/.exec(iso || ""); if (!m) return null; const n = new Date(); return (n.getFullYear() - +m[1]) * 12 + (n.getMonth() + 1 - +m[2]); }
 const isUpcoming = ev => !ev.e || ev.e >= todayIso();                // recomputed in the browser, so a stale deploy still hides past events
 function upcomingEvents() { return events.filter(isUpcoming); }
+// "Today" (ADR 0043): the date and weekday are read on the clock of the item's own time zone (z, inferred from its pin), never the visitor's; no zone = the visitor's clock.
+function zoneDay(z) {
+  try { if (z) { const d = new Intl.DateTimeFormat("en-CA", {timeZone: z, year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date()), l = OpeningHours.local(z, new Date()); if (l) return {iso: d, wd: l.day}; } } catch (e) {}
+  const n = new Date(); return {iso: todayIso(), wd: (n.getDay() + 6) % 7};
+}
+// "yes" = listed for today, "no" = listed for another day, "unk" = no readable date or day (stays visible, marked)
+function eventToday(ev) { if (!ev.s) return "unk"; const t = zoneDay(ev.z).iso; return ev.s <= t && (ev.e || ev.s) >= t ? "yes" : "no"; }
+function socialToday(s) { if (s.dw === undefined) return "unk"; return s.dw >> zoneDay(s.z).wd & 1 ? "yes" : "no"; }
+const todayOk = st => !state.today || st !== "no";
+function todayBadge(st) { return !state.today ? null : st === "yes" ? el("span", {class: "badge", text: "Listed for today"}) : el("span", {class: "badge warn", text: "Day not listed"}); }
 function eventsFiltered() {
   const names = pickedNames();
-  return upcomingEvents().filter(ev => (!names || names.has(ev.sp)) && evTierOk(ev) && textHit(evText(ev))).sort((a, b) => nearCmp(a, b) || (a.s || "9999").localeCompare(b.s || "9999") || a.n.localeCompare(b.n));
+  return upcomingEvents().filter(ev => (!names || names.has(ev.sp)) && evTierOk(ev) && textHit(evText(ev)) && todayOk(eventToday(ev))).sort((a, b) => nearCmp(a, b) || (a.s || "9999").localeCompare(b.s || "9999") || a.n.localeCompare(b.n));
 }
 function fmtDate(iso, o) { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", Object.assign({timeZone: "UTC"}, o)); }
 function fmtRange(ev) {
@@ -864,7 +878,7 @@ function renderEventList(ul) {                                          // rows 
     const btn = el("button", {type: "button"},
       el("div", {class: "nm", text: ev.n, translate: "no"}),
       el("div", {class: "meta", text: fmtRange(ev) + " \u00b7 " + ev.c}),
-      el("div", {}, el("span", {class: "badge ev" + (ev.l === "pro" ? " pro" : ""), text: LEVEL[ev.l] || ev.l}), el("span", {class: "badge", text: ev.sp}), el("span", {class: "badge", text: FORMAT[ev.f] || ev.f})));
+      el("div", {}, el("span", {class: "badge ev" + (ev.l === "pro" ? " pro" : ""), text: LEVEL[ev.l] || ev.l}), el("span", {class: "badge", text: ev.sp}), el("span", {class: "badge", text: FORMAT[ev.f] || ev.f}), todayBadge(eventToday(ev))));
     btn.addEventListener("click", () => showEvent(ev, true));
     ul.append(el("li", {}, btn));
   }
@@ -928,7 +942,7 @@ const SOCIAL_SRC = {official_site: "the organizer's own site", instagram: "the o
 const isCurrentSocial = s => !s.ll || s.ll >= todayIso();                // recomputed in the browser, like watch events
 function socialFiltered() {
   const names = pickedNames();
-  return socials.filter(s => isCurrentSocial(s) && (!names || names.has(s.sp)) && evTierOk(s) && textHit(evText(s))).sort((a, b) => nearCmp(a, b) || a.c.localeCompare(b.c) || a.v.localeCompare(b.v) || a.n.localeCompare(b.n));
+  return socials.filter(s => isCurrentSocial(s) && (!names || names.has(s.sp)) && evTierOk(s) && textHit(evText(s)) && todayOk(socialToday(s))).sort((a, b) => nearCmp(a, b) || a.c.localeCompare(b.c) || a.v.localeCompare(b.v) || a.n.localeCompare(b.n));
 }
 function socialGroups(list) {                                            // one pin per venue; every series there shares its popup
   const g = new Map();
@@ -941,7 +955,7 @@ function socialGeojson(list) {
 }
 function socialBadges(s) {
   return el("div", {}, el("span", {class: "badge soc", text: SOCIAL_KIND[s.k] || s.k}), el("span", {class: "badge", text: s.sp}),
-    s.ag ? el("span", {class: "badge", text: SOCIAL_AGE[s.ag] || s.ag}) : null, s.au ? el("span", {class: "badge", text: SOCIAL_AUD[s.au] || s.au}) : null);
+    s.ag ? el("span", {class: "badge", text: SOCIAL_AGE[s.ag] || s.ag}) : null, s.au ? el("span", {class: "badge", text: SOCIAL_AUD[s.au] || s.au}) : null, todayBadge(socialToday(s)));
 }
 // A venue with several series (P1 Padel has 6) is a tall popup on a phone: there each series collapses to a name + schedule row and opens on tap.
 const phoneWidth = () => window.matchMedia("(max-width: 800px)").matches;
@@ -1784,6 +1798,7 @@ function writeHash() {
   if (state.sport >= 0) p.set("sport", sports[state.sport].n); else if (multiOn()) p.set("sport", [...state.multi].map(i => sports[i].n).join("|"));
   if (state.solo) { p.set("solo", "1"); if (state.soloPub) p.set("pub", "1"); }
   if (state.on.size) p.set("on", [...state.on].join(","));
+  if (state.today) p.set("today", "1");
   if (state.offers.size) p.set("offer", [...state.offers].join(""));
   if (state.text) p.set("q", state.text);
   history.replaceState(null, "", p.toString() ? "#" + p : location.pathname + location.search);
@@ -1797,6 +1812,7 @@ function readHash() {
   const s = p.get("sport") || (p.get("mode") === "walls" ? "1-wall Paddleball" : ""); if (s) setPicked(s.split("|").map(n => sports.findIndex(x => x.n === n)));   // "Tennis|Padel" = several sports
   if (["1", "all", "one", "three"].includes(p.get("solo"))) { state.solo = true; state.soloPub = p.get("pub") === "1"; setPicked([]); }   // old links split the wall types (one / three): hitting alone shows them all now
   for (const k of (p.get("on") || "").split(",")) if (k) state.on.add(k);
+  state.today = p.get("today") === "1";
   for (const c of (p.get("offer") || "")) if (OFFER[c]) state.offers.add(c);
   state.text = (p.get("q") || "").toLowerCase();
   sharedVenue = p.get("venue") || "";   // a "Share this place" link
@@ -1840,6 +1856,7 @@ function syncControls() {
   if (state.tier || state.offers.size || document.querySelector('#moreFilters2 [data-k][aria-pressed="true"]')) $("moreFilters2").open = true;   // an active chip is never left hidden
   for (const b of document.querySelectorAll("[data-preset]")) b.setAttribute("aria-pressed", presetActive(b.dataset.preset));
   $("openNote").hidden = !state.on.has("opennow");
+  $("todayChip").setAttribute("aria-pressed", state.today); $("todayNote").hidden = !state.today;
   for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", state.offers.has(b.dataset.o));
 }
 function populateSports() {
@@ -2330,10 +2347,11 @@ function initControls() {
   });
   for (const b of document.querySelectorAll("[data-preset]")) b.addEventListener("click", () => {
     const n = b.dataset.preset, was = presetActive(n);
-    state.on.clear(); state.offers.clear();
+    state.on.clear(); state.today = false; state.offers.clear();
     if (!was) { for (const k of PRESETS[n].on) state.on.add(k); for (const c of PRESETS[n].offers) state.offers.add(c); trackD("preset", n); }
     syncControls(); reSearch(false); if (!was && !state.text) trackEmpty();
   });
+  $("todayChip").addEventListener("click", () => { state.today = !state.today; syncControls(); reSearch(false); if (state.today) trackD("filter", "today"); });
   for (const b of document.querySelectorAll("[data-k]")) b.addEventListener("click", () => {
     const k = b.dataset.k; state.on.has(k) ? state.on.delete(k) : state.on.add(k); syncControls(); reSearch(false);
     if (state.on.has(k)) { trackD("filter", k); if (!state.text) trackEmpty(); }
@@ -2356,7 +2374,7 @@ function initControls() {
   });
   $("keytoggle").addEventListener("click", () => { const open = $("mapkey").hidden; setKey(open); if (open) track("map-key"); });
   $("clearFilters").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); $("reset").click(); });
-  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier = 0; populateSports(); state.text = ""; state.on.clear(); state.offers.clear(); syncControls(); refresh(); });
+  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier = 0; populateSports(); state.text = ""; state.on.clear(); state.today = false; state.offers.clear(); syncControls(); refresh(); });
   $("offerBox").hidden = !venues.some(v => v.o);
   for (const ev of ["input", "change"]) document.querySelector(".controls").addEventListener(ev, hideResume);   // the "picked up where you left off" note goes once they change something
   $("nearMe").addEventListener("click", () => {
