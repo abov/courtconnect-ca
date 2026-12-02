@@ -64,6 +64,8 @@ jobs:
       - run: python ci/check_page_reader.py  # ADR 0017 guard rail, offline (needs requests, pulled in by dbt)
       - run: python ci/test_osm_snapshot_diff.py  # OSM snapshot diff (ADR 0026) on a tiny fixture, offline (imports the extract module, needs requests)
       - run: python ci/test_reconfirm_manual_venues.py  # stale-venue re-read: re-dates only rows whose page names place + sport, offline
+      - run: python ci/test_reconfirm_setting_rows.py  # monthly re-read of setting/surface/court rows: match rules, re-date vs lead vs queue, guard, offline (needs requests, after the install)
+      - run: python ci/test_setting_buckets_trend.py  # per-region bucket trend: one line per region per day, swing thresholds, offline (needs duckdb, after the install)
       # CI never calls OpenStreetMap: it loads a small committed sample of real OSM data
       # (ci/fixtures, Pasadena area) and builds + tests the entire project on DuckDB.
       - run: python ingestion/load_raw.py --data-dir ci/fixtures

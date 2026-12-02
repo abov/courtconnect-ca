@@ -25,7 +25,7 @@ The long version is the owner's Google Sheet [RacketConnect tool dictionary](htt
 - Evidence required on every seed fact (`evidence` + `verified_on`); confirmation levels; `inferred` labels and provenance fields (`address_source`, `address_distance_m`).
 - Privacy: homes show the city only, no personal contact in outbound requests, phone numbers never exported.
 - Players' indoor/outdoor reports (map popup -> GitHub issue form, counted by `ci/aggregate_setting_reports.py`, rows only when 2+ reporters agree; ADR 0008 update 2026-12-01). The private tool dictionary sheet needs a row for it.
-- Quality scorecard with a 35-day freshness SLA and a no-regression check; link and website checkers; coverage reports; hand-labelled gold set for the match (`make eval-match`).
+- Quality scorecard with a 35-day freshness SLA and a no-regression check; setting, surface and court rows: monthly page re-read (`ingestion/reconfirm_setting_rows.py`, guard `ci/check_setting_recheck_guard.py`, 90-day warning `assert_setting_seeds_fresh`) and per-region indoor/outdoor/unknown trend with swing warnings (`ingestion/setting_buckets_trend.py`, `ci/check_setting_swings.py`); link and website checkers; coverage reports; hand-labelled gold set for the match (`make eval-match`).
 - ADRs as the decision record.
 
 ## ML and AI
