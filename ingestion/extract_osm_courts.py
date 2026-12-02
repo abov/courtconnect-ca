@@ -11,11 +11,14 @@ import argparse
 import csv
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 import overpass
 from rawdir import raw_path
+
+WORKERS = 3   # parallel tiles (public Overpass allows a few slots per IP)
 
 # OSM `sport=` values we search for. Keep in sync with transform/seeds/osm_sport_map.csv.
 SPORT_KEYS = [
@@ -83,7 +86,10 @@ def main() -> None:
     ap.add_argument("--out", default=None, help="default: data/raw/osm_courts.csv for California, osm_courts_<code>.csv for another state")
     ap.add_argument("--resume", action="store_true", help="continue from <out>.progress.jsonl (tiles already fetched are skipped)")
     ap.add_argument("--finalize", action="store_true", help="write <out> from the progress file only, no fetching (partial extract; tiles not done are listed)")
+    ap.add_argument("--max-minutes", type=float, default=None, help="stop starting new tiles after this many minutes, keep the checkpoint, write nothing; rerun with --resume until it finishes")
     args = ap.parse_args()
+    deadline = time.time() + args.max_minutes * 60 if args.max_minutes else None
+    overpass.DEADLINE = deadline
     args.out = args.out or raw_path(overpass.out_name("osm_courts", args.area))
 
     tiles = overpass.area_tiles(args.area)
@@ -94,24 +100,51 @@ def main() -> None:
     seen, done = ck.seen, ck.done
     if done:
         print(f"resumed {len(done)}/{len(tiles)} tiles, {len(seen):,} unique rows from {ck.path}")
+    todo = []
+    skipped = 0
     for i, bbox in enumerate(tiles, 1):
-        if args.finalize:
-            break
-        if i in done:
+        if args.finalize or i in done:
             continue
-        nfail = len(failed)
-        tile_rows = []
-        els = overpass.fetch_adaptive(build_query, bbox, f"tile {i}/{len(tiles)}", failed)
-        for e in els:
-            row = to_row(e, ts)
-            if overpass.keep(row["lat"], row["lon"], args.area):   # drop other states / Mexico / ocean
-                row["region"] = overpass.region_at(row["lat"], row["lon"])   # CA / NV from the border polygon (ADR 0014)
-                seen[(e["type"], e["id"])] = row
-                tile_rows.append(row)
-        if len(failed) == nfail:   # only fully fetched tiles are checkpointed, so --resume retries failed ones
-            ck.add(i, tile_rows)
-        print(f"tile {i}/{len(tiles)} {bbox}: {len(els):>6,} elements (running unique: {len(seen):,})", flush=True)
-        time.sleep(2)  # be polite to the free public API
+        if not overpass.tile_touches_area(bbox, args.area):   # open ocean / other country: nothing to fetch
+            ck.add(i, [])
+            skipped += 1
+            continue
+        todo.append((i, bbox))
+    print(f"{len(todo)} tile(s) to fetch ({skipped} outside the border skipped)", flush=True)
+
+    def fetch(item):
+        i, bbox = item
+        if deadline and time.time() > deadline:   # budget spent: leave this tile for the next --resume
+            return i, bbox, None, []
+        tfailed: list = []
+        try:
+            els = overpass.fetch_adaptive(build_query, bbox, f"tile {i}/{len(tiles)}", tfailed)
+        except overpass.BudgetExceeded:   # dropped mid-tile: not checkpointed, retried by --resume
+            return i, bbox, None, []
+        time.sleep(1)   # be polite to the free public API
+        return i, bbox, els, tfailed
+
+    postponed = 0
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:   # tiles in parallel; the main thread alone writes rows and checkpoints
+        for i, bbox, els, tfailed in pool.map(fetch, todo):
+            if els is None:
+                postponed += 1
+                continue
+            failed += tfailed
+            tile_rows = []
+            for e in els:
+                row = to_row(e, ts)
+                if overpass.keep(row["lat"], row["lon"], args.area):   # drop other states / Mexico / ocean
+                    row["region"] = overpass.region_at(row["lat"], row["lon"])   # CA / NV from the border polygon (ADR 0014)
+                    seen[(e["type"], e["id"])] = row
+                    tile_rows.append(row)
+            if not tfailed:   # only fully fetched tiles are checkpointed, so --resume retries failed ones
+                ck.add(i, tile_rows)
+            print(f"tile {i}/{len(tiles)} {bbox}: {len(els):>6,} elements (running unique: {len(seen):,})", flush=True)
+
+    if postponed:
+        print(f"TIME BUDGET ({args.max_minutes} min) reached: {postponed} tile(s) left, {len(ck.done)} done; output not written. Rerun with --resume.", flush=True)
+        raise SystemExit(3)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

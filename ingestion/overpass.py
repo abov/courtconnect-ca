@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -68,24 +69,67 @@ def area_tiles(area: str):
     return tiles(STATE_AREAS[area]) if area in STATE_AREAS else [BBOXES[area]]
 
 
+def tile_touches_area(bbox, area: str) -> bool:
+    """False when a tile lies wholly outside the area's border polygon(s) (open ocean, the US side), so it need not be fetched.
+    A named metro (one tile) always counts."""
+    if area not in STATE_AREAS:
+        return True
+    from shapely.geometry import box
+    s, w, n, e = bbox
+    tile = box(w, s, e, n)
+    return any(border(code).intersects(tile) for code in AREA_REGIONS[area])
+
+
 def keep(lat, lon, area: str) -> bool:
     """True if the point lies inside one of the states allowed for this --area."""
     return region_at(lat, lon) in AREA_REGIONS[area]
 
 
+_HEALTH: dict = {}   # url -> [consecutive failures, time of last failure]
+_HEALTH_LOCK = threading.Lock()
+DEAD_AFTER, COOLDOWN = 3, 300   # skip an endpoint for 5 minutes after 3 failures in a row (2026-12-01: 403/504 mirrors cost ~8 s per tile)
+
+
+def _alive(url: str) -> bool:
+    with _HEALTH_LOCK:
+        fails, last = _HEALTH.get(url, (0, 0.0))
+    return fails < DEAD_AFTER or time.time() - last > COOLDOWN
+
+
+def _note(url: str, ok: bool) -> None:
+    with _HEALTH_LOCK:
+        _HEALTH[url] = [0, 0.0] if ok else [_HEALTH.get(url, [0, 0.0])[0] + 1, time.time()]
+
+
+DEADLINE: float | None = None   # time.time() after which no request starts or retries (set by --max-minutes)
+
+
+class BudgetExceeded(Exception):
+    """The run's time budget is spent; the tile in flight is dropped and left for the next --resume."""
+
+
 def run(query: str, label: str = "", attempts: int = 4, urls: list[str] | None = None) -> list[dict]:
     last: Exception | None = None
-    for url in urls or URLS:
+    candidates = urls or URLS
+    live = [u for u in candidates if _alive(u)] or candidates   # all marked dead: try them all anyway
+    for url in live:
         for attempt in range(attempts):
+            if DEADLINE and time.time() >= DEADLINE:
+                raise BudgetExceeded()
             try:
-                r = requests.post(url, data={"data": query}, timeout=(15, 330),
+                # strict budget: never wait on a response past the deadline (at least 5 s so a healthy answer can land)
+                read_to = min(330, max(5, DEADLINE - time.time())) if DEADLINE else 330
+                r = requests.post(url, data={"data": query}, timeout=(min(15, read_to), read_to),
                                   headers=HEADERS)
                 r.raise_for_status()
-                return r.json()["elements"]
+                els = r.json()["elements"]
+                _note(url, True)
+                return els
             except Exception as err:  # noqa: BLE001 - retry on any transport/parse error
                 last = err
-                wait = 8 * (attempt + 1)
-                print(f"  {label} {url.split('/')[2]} attempt {attempt + 1} failed ({err}); retry in {wait}s",
+                _note(url, False)
+                wait = 8 * (attempt + 1) if attempt + 1 < attempts else 0   # no pause before moving on to the next endpoint
+                print(f"  {label} {url.split('/')[2]} attempt {attempt + 1} failed ({err})" + (f"; retry in {wait}s" if wait else ""),
                       file=sys.stderr, flush=True)
                 time.sleep(wait)
     raise RuntimeError(f"All Overpass endpoints failed for {label}: {last}")
@@ -209,5 +253,6 @@ class Checkpoint:
             self.path.write_text("", encoding="utf-8")
 
     def add(self, tile: int, rows: list[dict]) -> None:
+        self.done.add(tile)
         with self.path.open("a", encoding="utf-8") as pf:
             pf.write(json.dumps({"tile": tile, "rows": rows}) + "\n")
