@@ -1404,6 +1404,7 @@ function venueNode(v) {
   more.push(...sp.extra);
   const f = facts(v, state.sport >= 0 ? v.p.find(p => p[0] === state.sport) : null);
   if (f.length) plays.append(el("p", {text: f.join(" · ")}));
+  const pre = Object.values(PRESETS).find((d, i) => presetActive(Object.keys(PRESETS)[i])); if (pre) plays.append(el("p", {class: "meta", text: "Shown for “" + pre.label + "”: " + pre.why + "."}));
   const setBox = settingReportBox(v); if (setBox) plays.append(setBox);
   if (v.oh) {
     const st = hoursNow(v);
@@ -1839,7 +1840,7 @@ function renderActive() {
   $("moreLabel").textContent = nOn ? "Filters (" + nOn + " on)" : "Filters";
 }
 // One-tap presets: each sets exactly these filters (replacing the current chips); pressed while the state matches. No hash param: the chips already share through #on= and offer=.
-const PRESETS = {rainy: {on: ["indoor"], offers: ""}, freelit: {on: ["free", "lit"], offers: ""}, openplay: {on: ["public"], offers: "O"}};
+const PRESETS = {rainy: {label: "Rainy day", why: "Indoor, stated or inferred as shown above", on: ["indoor"], offers: ""}, freelit: {label: "Free and lit", why: "Free and lit, as tagged or stated above", on: ["free", "lit"], offers: ""}, openplay: {label: "Open play, public", why: "Public, and lists open play (check its link for times)", on: ["public"], offers: "O"}};
 function presetActive(n) { const d = PRESETS[n]; return state.on.size === d.on.length && d.on.every(k => state.on.has(k)) && state.offers.size === d.offers.length && [...d.offers].every(c => state.offers.has(c)); }
 const filtersOn = () => state.on.size + state.offers.size + (state.tier ? 1 : 0);
 function syncControls() {
