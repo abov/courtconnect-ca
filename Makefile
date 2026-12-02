@@ -24,7 +24,7 @@ extract:          ## pull ALL courts for every state in regions.json + named par
 fetch-data:        ## download the public raw-data bundle (GitHub Release) into data/raw instead of running the extract; then make fresh-db
 	$(PY) ingestion/fetch_data_bundle.py
 
-push-data:       ## refresh the private data repo abov/courtconnect-data from data/raw after extract + load; dry run lists changes, ARGS=--push pushes (refuses files that shrank >10%)
+push-data:       ## refresh the raw-data release of this repo from data/raw after extract + load; dry run lists changes, ARGS=--push pushes (refuses files that shrank >10%)
 	$(PY) ingestion/push_data_bundle.py $(ARGS)
 
 fresh-db:         ## new worktree (or a stale/broken db): rebuild courtconnect.duckdb here from the shared raw CSVs + this branch's seeds (~1 min)

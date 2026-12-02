@@ -135,7 +135,7 @@ def check_region_drop(out_venues: list, allow: bool) -> None:
     drops = [f"{r} {old[r]:,} -> {new[r]:,}" for r in sorted(old, key=str) if old[r] >= 100 and new[r] < 0.8 * old[r]]
     if drops and not allow:
         sys.exit("venues.json NOT written: venues dropped sharply by region versus the committed file: " + "; ".join(drops)
-                 + ". A raw file is probably missing (cloud: compare data/raw with courtconnect-data raw/). "
+                 + ". A raw file is probably missing (cloud: compare data/raw with the raw-data release; make push-data). "
                  "Pass --allow-drop if the drop is real.")
 
 

@@ -5,7 +5,7 @@ Read-only. Reads outputs the project already writes, never changes anything, nev
   - the newest scorecard line (failing SLAs, failing tests, old extract, old event checks, regression vs the line before)
   - docs/agent_log.csv (PRs still open, rejected, or escalated R3), the kill switch, the scheduled-chain watchdog signal
   - open GitHub issues waiting over 14 days or labelled needs-owner, via `gh`
-  - the private data repo `abov/courtconnect-data` behind the newest local raw extract CSV (skipped silently if `gh` or the repo is unreachable)
+  - the `raw-data` release behind the newest local raw extract CSV (skipped silently if `gh` or the repo is unreachable)
   - seeds: venue_opening_status rows past the 90-day staleness window, open venue_leads that name an owner call
 Anything routine (green PR, SLA met, fresh seed) is not listed. An empty queue prints "Nothing needs the owner."
 `--no-gh` skips the GitHub parts (offline). Exit code is always 0: this is a report, not a gate.
@@ -22,7 +22,7 @@ EXTRACT_MAX_DAYS = 30      # 35-day freshness SLA: warn before it breaches
 EVENT_CHECK_MAX_DAYS = 14  # "oldest upcoming-event check" SLA
 PR_WAIT_HOURS = 24
 ISSUE_WAIT_DAYS = 14
-DATA_REPO = "abov/courtconnect-data"
+DATA_REPO = "abov/courtconnect-ca raw-data release"
 DATA_REPO_SLACK_HOURS = 1  # ignore a data-repo push made just before the files were last touched
 CHAIN_MAX_DAYS = 20        # ADR 0019: alert if no scheduled-chain PR in 20 days
 OWNER_CALL = re.compile(r"owner (call|decision|ruling)\b|ask the owner|owner to (give|decide|confirm)", re.I)
@@ -195,15 +195,15 @@ def data_repo_items():
         return []
     newest = max(files, key=lambda f: f.stat().st_mtime)
     local = datetime.fromtimestamp(newest.stat().st_mtime, timezone.utc)
-    data = gh_json(["api", f"repos/{DATA_REPO}/commits?per_page=1"])
+    data = gh_json(["api", "repos/abov/courtconnect-ca/releases/tags/raw-data"])
     try:
-        pushed = datetime.fromisoformat(data[0]["commit"]["committer"]["date"].replace("Z", "+00:00"))
-    except (TypeError, KeyError, IndexError, ValueError):
+        pushed = datetime.fromisoformat(max(a["updated_at"] for a in data["assets"]).replace("Z", "+00:00"))
+    except (TypeError, KeyError, ValueError):
         return []
     behind_h = (local - pushed).total_seconds() / 3600
     if behind_h <= DATA_REPO_SLACK_HOURS:
         return []
-    return [f"{DATA_REPO} is behind local data/raw: last commit {pushed:%Y-%m-%d}, newest file {newest.name} {local:%Y-%m-%d}; "
+    return [f"{DATA_REPO} is behind local data/raw: last upload {pushed:%Y-%m-%d}, newest file {newest.name} {local:%Y-%m-%d}; "
             "run `python ingestion/push_data_bundle.py --push` (dry run first; make push-data) or cloud runs build from stale extracts"]
 
 
