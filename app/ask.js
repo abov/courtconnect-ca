@@ -212,7 +212,8 @@
       const access = (f & 8) ? "members-only (marked private/members)" : (f & 2) ? "public" : "access not stated";
       const bits = [[v.c, v.r].filter(Boolean).join(" "), access];
       if (v.xu) bits.push("public access not confirmed");
-      if (f & 4) bits.push("free"); if (f & 1) bits.push("lit (tagged)"); else if (f & 16) bits.push("no lights (tagged)"); else if (f & 64) bits.push("likely lit (inferred: indoor courts)");
+      if (f & 36) bits.push(((f & 4) && (f & 32) ? "free and paid (some courts or times)" : (f & 4) ? "free" : "paid") + (v.fs ? " (per " + v.fs[0] + ", " + v.fs[1] + ")" : " (tagged)"));   // 4 free, 32 paid; neither = cost not stated
+      if (f & 1) bits.push("lit (tagged)"); else if (f & 16) bits.push("no lights (tagged)"); else if (f & 64) bits.push("likely lit (inferred: indoor courts)");
       if (p[1]) bits.push(p[1] + " court" + (p[1] > 1 ? "s" : ""));
       const surf = Object.entries(SURF).filter(([b]) => p[2] & b).map(([b, l]) => b === "2" && !(p[2] & 256) ? "likely outdoor (inferred)"
         : (p[2] & 16384) && ["4", "32", "64"].includes(b) ? "likely " + l + " (inferred)" : l);   // 256 = outdoor confirmed; 16384 = surface inferred (no tag or page states it)

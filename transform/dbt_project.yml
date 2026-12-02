@@ -352,6 +352,15 @@ seeds:
         setting: varchar
         evidence: varchar
         verified_on: varchar
+    venue_fee:   # fees a public page states; columns pinned like venue_setting
+      +column_types:
+        venue_id: varchar
+        lat: double
+        lon: double
+        fee: varchar
+        source: varchar
+        evidence: varchar
+        verified_on: varchar
     venue_setting_reports:   # players' reports that passed review (ci/aggregate_setting_reports.py); starts empty, so columns are pinned
       +column_types:
         venue_id: varchar

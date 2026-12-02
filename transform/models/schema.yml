@@ -211,6 +211,32 @@ seeds:
       - name: verified_on
         tests: [not_null]
 
+  - name: venue_fee
+    description: >
+      Whether playing costs money, as a public page states it (quoted in evidence with the page), for any pin: free, paid or both (some courts or
+      times free, others paid). mart_venue_finder sets has_free_courts / has_paid_courts from it with fee_basis manual_seed, over OSM fee tags.
+      `source` is the short page name the map shows ("Free (per <source>, <date>)"). Same keying as venue_setting: venue_id or the 10-character app id
+      plus the pin's lat/lon (ignored once the pin moves ~70 m). A person reads the page; never parsed from manual_venues.rules.
+    columns:
+      - name: venue_id
+        tests: [not_null]
+      - name: lat
+        tests: [not_null]
+      - name: lon
+        tests: [not_null]
+      - name: fee
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [free, paid, both]
+      - name: source
+        tests: [not_null]
+      - name: evidence
+        tests: [not_null]
+      - name: verified_on
+        tests: [not_null]
+
   - name: venue_setting_reports
     description: >
       Indoor / outdoor / covered / both as players reported it from the map popup (GitHub setting-report issues or the community form), aggregated and proposed as a
@@ -1572,6 +1598,18 @@ models:
         description: True only when the data marks the courts public. False means unknown, not private.
       - name: has_free_courts
         data_type: boolean
+        description: Some court is tagged fee=no in OpenStreetMap, or a venue_fee row quotes a public page saying play is free. False means not stated, never "paid". An untagged public park court is not counted free.
+      - name: has_paid_courts
+        data_type: boolean
+        description: Some court is tagged fee=yes, or a venue_fee row quotes a public page stating a fee. False means not stated, never "free". A venue can be both (some courts or times free, others paid).
+      - name: fee_basis
+        data_type: varchar
+        description: Where has_free_courts / has_paid_courts come from. osm_tag (fee=yes/no on a court), manual_seed (seeds/venue_fee.csv, wins over tags) or unknown (both false).
+      - name: fee_source
+        data_type: varchar
+        description: The public page a venue_fee row quotes (the map shows "Free (per <source>, <date>)"); null unless fee_basis = manual_seed.
+      - name: fee_verified_on
+        data_type: date
       - name: is_members_only
         data_type: boolean
         description: True when the courts are marked private or members and not marked public. Incomplete by design; an unmarked club is not flagged.

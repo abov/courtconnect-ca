@@ -103,6 +103,22 @@ report_setting as (
     join {{ ref('dim_sport') }} sp on sp.sport_id = bvs.sport_id
     where coalesce(trim(o.sport), '') = '' or sp.sport_name = trim(o.sport)
     group by 1, 2
+),
+
+-- Fees a public page states (seeds/venue_fee.csv): free / paid / both (some courts free, some paid), venue level, same keying as venue_setting.
+-- Wins over OSM fee tags; basis manual_seed. Never parsed from manual_venues.rules: a person reads the page and quotes it.
+seed_fee as (
+    select
+        dv.venue_id,
+        max(case when o.fee in ('free', 'both') then 1 else 0 end) = 1 as is_free,
+        max(case when o.fee in ('paid', 'both') then 1 else 0 end) = 1 as is_paid,
+        arg_max(trim(o.source), o.verified_on)                        as fee_source,
+        max(try_cast(o.verified_on as date))                            as fee_verified_on
+    from {{ ref('venue_fee') }} o
+    join {{ ref('dim_venue') }} dv
+      on starts_with(dv.venue_id, trim(o.venue_id))
+     and abs(dv.lat - o.lat) < 0.0007 and abs(dv.lon - o.lon) < 0.0007
+    group by 1
 )
 
 {% set surface_stated -%}
@@ -227,7 +243,12 @@ select
     v.has_lit_courts,
     v.has_unlit_courts,
     v.is_confirmed_public,
-    v.has_free_courts,
+    coalesce(sfee.is_free, v.has_free_courts)                   as has_free_courts,   -- a court tagged fee=no, or a venue_fee row says free
+    coalesce(sfee.is_paid, v.has_paid_courts)                   as has_paid_courts,   -- a court tagged fee=yes, or a venue_fee row says paid; false = not stated, never "free"
+    case when sfee.venue_id is not null then 'manual_seed'
+         when v.has_free_courts or v.has_paid_courts then 'osm_tag' else 'unknown' end as fee_basis,
+    sfee.fee_source,                                            -- the page a venue_fee row quotes (null unless fee_basis = manual_seed)
+    sfee.fee_verified_on,
     v.is_members_only,
     v.also_listed_as,
     case when {{ reported }} then rs.report_on end            as setting_report_on   -- date of the newest player report behind the setting; null = not from reports
@@ -240,6 +261,7 @@ left join {{ ref('city_label_fixes') }} cf on cf.region = v.region and lower(cf.
 left join osm_facts f on f.venue_id = bvs.venue_id and f.sport_id = bvs.sport_id
 left join seed_setting ss on ss.venue_id = bvs.venue_id and ss.sport_id = bvs.sport_id
 left join report_setting rs on rs.venue_id = bvs.venue_id and rs.sport_id = bvs.sport_id
+left join seed_fee sfee on sfee.venue_id = bvs.venue_id
 left join manual_surface ms on ms.venue_id = bvs.venue_id and ms.sport_id = bvs.sport_id
 left join seed_surface sf on sf.venue_id = bvs.venue_id and sf.sport_id = bvs.sport_id
 -- exclude_private_members = yes (Pitton on badminton courts): a members-only venue does not get the sport by inference, even when its

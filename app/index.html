@@ -431,6 +431,14 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       </div>
     </div>
     <div>
+      <span class="l">Cost to play</span>
+      <div class="chips" id="chipsFee" role="group" aria-label="Cost to play (only what a tag or a public page states: most courts say neither)">
+        <button class="chip" data-k="free" aria-pressed="false" title="Free to play, as an OpenStreetMap fee=no tag or a public page we quote says. An untagged public park court is not counted: many free courts are not listed here">Free</button>
+        <button class="chip" id="chipPaid" data-k="paid" aria-pressed="false" hidden title="A fee to play, as an OpenStreetMap fee=yes tag or a public page we quote says (some places are free at some times and paid at others)">Paid</button>
+        <button class="chip" data-k="feeunk" aria-pressed="false" title="No cost information yet: neither a tag nor a page we read says, so these may be free or paid">Unknown</button>
+      </div>
+    </div>
+    <div>
       <span class="l">Data gaps</span>
       <div class="chips" id="chipsGaps" role="group" aria-label="Data gaps">
         <button class="chip" data-k="web" aria-pressed="false">Has website</button>
@@ -739,6 +747,10 @@ function surfMask() { let m = 0; for (const k of ["sand", "clay", "grass", "hard
 // Lights: picks are OR'd. f bit 1 = tagged lit, 64 = inferred lit (indoor), 16 = tagged unlit, none of them = unknown (litunk is an app-only pick, 32).
 function lightMask() { let m = 0; for (const [k, b] of [["lit", 1], ["litinf", 64], ["unlit", 16], ["litunk", 32]]) if (state.on.has(k)) m |= b; return m; }
 const lightOk = (f, m) => !!(m & f & 81) || (!!(m & 32) && !(f & 81));   // 81 = 1 tagged lit | 16 tagged unlit | 64 inferred lit (indoor)
+// Cost: picks are OR'd. f bit 4 = free, 32 = paid (both can be set), neither = unknown. Only a fee tag or a quoted page sets them, never a guess.
+const feeOk = v => (state.on.has("free") && !!(v.f & 4)) || (state.on.has("paid") && !!(v.f & 32)) || (state.on.has("feeunk") && !(v.f & 36));
+const feeOn = () => state.on.has("free") || state.on.has("paid") || state.on.has("feeunk");
+let HAS_PAID = null;   // set on load: the Paid chip shows only once the export carries fee=yes tags or paid page rows (f bit 32)
 let HAS_UNLIT = null;   // set on load: the Unlit chip shows only once the export carries lit=no tags (f bit 16)
 function setMask() { let m = 0; for (const k of ["indoor", "outdoor", "setunk"]) if (state.on.has(k)) m |= SURF[k]; return m; }
 // Indoor / Outdoor / Unknown: picks are OR'd. Unknown = no indoor and no outdoor bit (Overture places, untagged hand entries, wall-only spots).
@@ -767,6 +779,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   if (sm && !(mask & sm)) return false;
   if (tm && !setOk(mask, tm)) return false;
   if (vf && !lightOk(v.f, vf)) return false;
+  if (feeOn() && !feeOk(v)) return false;
   const wantPub = state.on.has("public"), wantMem = state.on.has("members");  // both on = either; one on = just that
   if (wantPub !== wantMem && (wantPub ? !(v.f & 2) : !(v.f & 8))) return false;
   if (state.on.has("web") && !v.w) return false;
@@ -1272,7 +1285,12 @@ function facts(v, entry) {
   else if (m & 2) out.push(m & 256 ? "Outdoor" + rep : "Likely outdoor (inferred: court not tagged)");   // 256 = a tag or a person says outdoor; older exports lack it, so they all read as inferred
   if (!(m & 515) && !(m & 128)) out.push("Indoor or outdoor: unknown");
   out.push(...surfLabels(v, entry));
-  if (v.f & 1) out.push("Lights (tagged)"); else if (v.f & 16) out.push("No lights (tagged)"); else if (v.f & 64) out.push("Likely lit (inferred: indoor courts)"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");  return out;
+  if (v.f & 1) out.push("Lights (tagged)"); else if (v.f & 16) out.push("No lights (tagged)"); else if (v.f & 64) out.push("Likely lit (inferred: indoor courts)"); if (v.f & 2) out.push("Public"); if (v.f & 8) out.push("Private / members");
+  if (v.f & 36) {   // cost: only what a fee tag or a quoted page says (fs = [page, date]); unknown shows nothing
+    const what = (v.f & 4) && (v.f & 32) ? "Free and paid (some courts or times)" : (v.f & 4) ? "Free" : "Paid";
+    out.push(what + (v.fs ? " (per " + v.fs[0] + ", " + v.fs[1] + ")" : " (tagged)"));
+  }
+  return out;
 }
 // "Indoor or outdoor? Tell us": only where no tag, page or report states the setting. Opens the existing GitHub issue form prefilled (label setting-report); no new backend.
 // ci/aggregate_setting_reports.py counts reports per venue and proposes a seed row only when at least 2 different reporters agree. Per browser: once per venue, 5 a day.
@@ -1807,6 +1825,7 @@ function syncControls() {
   if (filtersOn() && !matchMedia("(max-width: 800px)").matches) $("moreFilters").open = true;
   document.body.classList.toggle("trips", state.mode === "trips");
   $("modePlay").setAttribute("aria-pressed", state.mode === "play"); $("modeWatch").setAttribute("aria-pressed", state.mode === "watch"); $("modeTrips").setAttribute("aria-pressed", state.mode === "trips");
+  if (HAS_PAID !== null) { $("chipPaid").hidden = !HAS_PAID; if (!HAS_PAID) state.on.delete("paid"); }
   if (HAS_UNLIT !== null) { $("chipUnlit").hidden = !HAS_UNLIT; if (!HAS_UNLIT) state.on.delete("unlit"); }
   for (const b of document.querySelectorAll("[data-k]")) b.setAttribute("aria-pressed", state.on.has(b.dataset.k));
   if (state.tier || state.offers.size || document.querySelector('#moreFilters2 [data-k][aria-pressed="true"]')) $("moreFilters2").open = true;   // an active chip is never left hidden
@@ -2383,7 +2402,7 @@ function loadVenueData() {
 }
 try { createMap(); } catch (e) { /* the map library did not load; initMap() tries again and the error shows on the loading screen */ }
 loadVenueData().then(async d => {
-  DATA = d; sports = d.sports; venues = d.venues; HAS_UNLIT = venues.some(v => v.f & 16); events = d.events || []; socials = d.social || []; platforms = d.platforms || []; gear = d.gear || []; /* d.hours stays in DATA */
+  DATA = d; sports = d.sports; venues = d.venues; HAS_UNLIT = venues.some(v => v.f & 16); HAS_PAID = venues.some(v => v.f & 32); events = d.events || []; socials = d.social || []; platforms = d.platforms || []; gear = d.gear || []; /* d.hours stays in DATA */
   trips = (d.vacations || []).map(x => Object.assign(x, {c: x.d}));   // c = destination, so search and "closest name" treat a trip like any pinned place
   $("modeTrips").hidden = !trips.length;
   venues.forEach((v, i) => {
