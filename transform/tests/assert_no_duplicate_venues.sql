@@ -13,3 +13,9 @@ where {{ d }} <= 150
   and not (a.venue_source = 'manual' and b.venue_source = 'manual')
   and not (a.venue_kind = 'hitting_wall' and b.venue_kind = 'hitting_wall' and a.name_source = 'enclosing_feature' and b.name_source = 'enclosing_feature')
   and a.name_source <> 'unnamed' and b.name_source <> 'unnamed'
+  -- pairs hand-checked as separate facilities that share a generic name (seeds/court_pair_not_duplicate.csv, keyed by any court of each pin)
+  and not exists (
+      select 1 from {{ ref('court_pair_not_duplicate') }} s
+      join {{ ref('dim_court') }} ca on ca.court_id in (s.court_id_a, s.court_id_b)
+      join {{ ref('dim_court') }} cb on cb.court_id in (s.court_id_a, s.court_id_b) and cb.court_id <> ca.court_id
+      where ca.venue_id = a.venue_id and cb.venue_id = b.venue_id)

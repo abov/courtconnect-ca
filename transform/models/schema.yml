@@ -123,6 +123,21 @@ seeds:
       - name: verified_on
         tests: [not_null]
 
+  - name: court_pair_not_duplicate
+    description: >
+      Two OSM court groups that share a generic name (e.g. 'Tenis') within 150 m but are separate facilities (different resorts or
+      properties), so assert_no_duplicate_venues skips the pair. Keyed by any OSM court id of each pin; not FK-tested because the CI
+      fixture holds only a sample. Evidence says how the separation was checked.
+    columns:
+      - name: court_id_a
+        tests: [not_null]
+      - name: court_id_b
+        tests: [not_null]
+      - name: evidence
+        tests: [not_null]
+      - name: verified_on
+        tests: [not_null]
+
   - name: place_venue_link
     description: >
       A hand-checked link from one Overture place to one OSM court group (any court id of the group) that is the same facility although no
