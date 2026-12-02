@@ -1,12 +1,12 @@
 """Set up a fresh cloud checkout (scheduled routines, docs/cloud_routines.md): deps, raw CSVs, courtconnect.duckdb.
 
-The raw extract CSVs are gitignored (655 MB), so cloud sessions get them from the private repo abov/courtconnect-data
-(gzipped, `overture_addresses.csv.gz` split in `.partNN` chunks), added to the routine as a second git source.
+The raw extract CSVs are gitignored (655 MB), so cloud sessions and GitHub Actions get them from the `raw-data` release of
+this repo (gzipped assets, big files split in `.partNN` chunks; refreshed by `make push-data`), downloaded with `gh`.
 
     python ingestion/cloud_bootstrap.py [--data-repo PATH] [--no-build]
 
-Finds the data repo from --data-repo, $COURTCONNECT_DATA_REPO, or a sibling/child folder named courtconnect-data;
-unpacks it into the default raw folder (ingestion/rawdir.py, so no env var is needed afterwards); installs
+Uses <folder>/raw when given (--data-repo or $COURTCONNECT_DATA_REPO, e.g. a checkout of the old data repo); otherwise downloads the
+release. No sibling-folder guessing any more: a stale old copy must not be picked up silently (2026-11-15). Unpacks it into the default raw folder (ingestion/rawdir.py, so no env var is needed afterwards); installs
 requirements.txt if dbt is missing; then runs ingestion/fresh_db.py (~1-2 min) unless --no-build.
 """
 from __future__ import annotations
@@ -31,12 +31,23 @@ from rawdir import ROOT, raw_dir
 
 def find_data_repo(arg: str | None) -> Path:
     cands = [arg, os.environ.get("COURTCONNECT_DATA_REPO")]
-    for base in (ROOT.parent, ROOT, Path.home(), Path("/workspace"), Path("/home/user")):
-        cands.append(str(base / "courtconnect-data"))
     for c in cands:
         if c and (Path(c) / "raw").is_dir():
             return Path(c) / "raw"
-    sys.exit("courtconnect-data not found: add abov/courtconnect-data as a second git source, or pass --data-repo PATH")
+    return download_release()
+
+
+def download_release() -> Path:
+    """Fetch the `raw-data` release of this repo into a temp folder (needs `gh`, logged in or GH_TOKEN)."""
+    import tempfile
+    repo = os.environ.get("GITHUB_REPOSITORY", "abov/courtconnect-ca")
+    dest = Path(tempfile.mkdtemp(prefix="raw-data-"))
+    print(f"downloading the raw-data release of {repo} -> {dest}")
+    r = subprocess.run(["gh", "release", "download", "raw-data", "-R", repo, "-D", str(dest), "--clobber"])
+    if r.returncode != 0 or not any(dest.glob("*.gz*")):
+        sys.exit("raw-data release not available: run `make push-data ARGS=--push` once from the checkout that holds data/raw, "
+                 "or pass --data-repo PATH")
+    return dest
 
 
 def unpack(src: Path, dest: Path) -> None:
