@@ -26,7 +26,7 @@
 <meta name="twitter:title" content="RacketConnect: where to play racket sports in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico">
 <meta name="twitter:description" content="Tennis, pickleball, padel, squash, badminton and more on one map, with honest notes on how complete the data is.">
 <meta name="twitter:image" content="https://abov.github.io/courtconnect-ca/share-card.png">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css" integrity="sha384-S+OnE5M4U3Qc2nR0RgljGrVs06xqfRg8L7uFk/pOF5+sRuSDG4oKkqKZmFrx7w09" crossorigin="anonymous">
 <style>
   /* Headings, sport names and buttons use Plus Jakarta Sans (SIL OFL 1.1, fonts/OFL.txt), hosted here so no visitor data goes to a font service. Body text stays on the system font. */
   @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin.woff2) format("woff2"); }
@@ -587,9 +587,10 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 <script src="opening-hours.js"></script>
 <script src="ask.js"></script>
 <script src="ask-widget.js"></script>
-<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
-<script>
-"use strict";
+<script type="importmap">{"imports":{"maplibre-gl":"https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs"},"integrity":{"https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs":"sha384-DuR2y8bnIeEFo3Tp4r2J9SqN197QwqqBnSWgug70FtayOT+CtRKoHOrv2kU7KNI8"}}</script>
+<link rel="modulepreload" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs" integrity="sha384-DuR2y8bnIeEFo3Tp4r2J9SqN197QwqqBnSWgug70FtayOT+CtRKoHOrv2kU7KNI8" crossorigin="anonymous">
+<script type="module">
+import * as maplibregl from "maplibre-gl";
 // ---------- anonymous usage counts (ADR 0013) ----------
 // GoatCounter: no cookies, no personal data, honours Do Not Track. OFF until the owner sets the site code (the part before .goatcounter.com).
 // Display name and scope for text built in script. The static <title>, <meta> and About text below repeat them: change both (docs/decisions/0029).
