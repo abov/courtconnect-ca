@@ -1924,7 +1924,7 @@ models:
   - name: int_wall_clusters
     description: >
       Groups OSM walls of the same type that stand side by side (a school's row of handball courts) into one map pin, using the same
-      label-propagation idea as int_court_clusters. Hand-added walls are never grouped. assert_wall_clusters_converged proves enough passes ran.
+      label-propagation idea as int_court_clusters. Hand-added walls and OSM walls with their own osm_wall_overrides row are never grouped (that read covers one wall). assert_wall_clusters_converged proves enough passes ran.
 
   - name: int_venue_pairs_15mi
     description: >
