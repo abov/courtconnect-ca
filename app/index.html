@@ -370,7 +370,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     <div class="searchrow">
       <div class="sugwrap">
         <label class="sr" for="q">Search name, city or ZIP</label>
-        <input id="q" type="search" placeholder="City, ZIP or name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qsug" aria-autocomplete="list">
+        <input id="q" type="search" placeholder="City, state, ZIP or name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qsug" aria-autocomplete="list">
         <ul id="qsug" class="sug" role="listbox" aria-label="Suggestions" hidden></ul>
       </div>
       <button class="chip" id="nearMe" type="button" aria-label="Near me" title="Near me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -1572,18 +1572,27 @@ function zoomTo(b) { if (!mapReady) return; popup.remove(); map.fitBounds(b, {pa
 function zipNote() { const o = [hasCa && "Canada", hasMx && "Mexico"].filter(Boolean); return o.length ? " Only US ZIP codes are searchable; for " + o.join(" or ") + ", search the city." : ""; }   // Canadian postal codes and Mexican codes are not searched
 function zoomHome() { zoomTo(HOME_BOUNDS); }
 function resetPlace() { $("country").value = ""; $("usState").value = ""; $("stateWrap").hidden = true; }
+// Search suggestions also list the countries and states below (placeList); picking one runs placeGo, which sets these same two selects and zooms, so the selects stay the fallback and always show where the map was sent.
+let placeList = [], placeGo = null;
 function initPlace(mx, ca) {
   const country = $("country"), st = $("usState"), have = new Set(venues.map(v => v.r));
   country.replaceChildren(new Option("All countries", ""), new Option("United States", "US"), ...(ca.length ? [new Option("Canada", "CA")] : []), ...(mx.length ? [new Option("Mexico", "MX")] : []));
   st.replaceChildren(new Option("All states", ""), ...Object.entries(STATE_NAMES).filter(([k]) => have.has(k)).sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => new Option(n, k)));
-  country.addEventListener("change", () => {
+  const toCountry = () => {
     st.value = ""; $("stateWrap").hidden = country.value !== "US";   // states exist only for the US (Mexico and Canada have no state or province list yet)
     if (country.value) trackD("place-pick", country.value);
     if (country.value === "MX") fitTo(mx.map(v => ({x: v.x, y: v.y})), 8); else if (country.value === "CA") fitTo(ca.map(v => ({x: v.x, y: v.y})), 4); else zoomTo(country.value === "US" ? US_BOUNDS : HOME_BOUNDS);   // "United States" frames every state we cover; "All countries" is the home view
-  });
-  st.addEventListener("change", () => {
+  };
+  const toState = () => {
     if (st.value) { trackD("place-pick", st.value); if (mapReady) { popup.remove(); map.fitBounds(STATE_BOUNDS[st.value], {padding: 20, duration: 600}); } } else zoomHome();
-  });
+  };
+  country.addEventListener("change", toCountry);
+  st.addEventListener("change", toState);
+  placeList = [...[...country.options].filter(o => o.value).map(o => ({code: o.value, name: o.text, what: "Country"})),
+    ...[...st.options].filter(o => o.value).map(o => ({code: o.value, name: o.text, what: "State"}))];
+  placeGo = (code, isState) => { if (isState) {   // "CA" is both Canada and California, so the kind is passed in
+    country.value = "US"; $("stateWrap").hidden = false; st.value = code; toState(); }
+    else { country.value = code; toCountry(); } };
 }
 async function zipPoint(q) {
   const n = +q;
@@ -1673,9 +1682,11 @@ async function runSearch(zoom, open) {
 let sugItems = [], sugActive = -1, cityCounts = null;
 function suggest(raw) {
   const q = raw.trim().toLowerCase();
-  if (state.mode !== "play" || q.length < 2 || isZip(q) || zipToken(q)) return [];
+  if (q.length < 2 || isZip(q) || zipToken(q)) return [];
+  const places = placeList.filter(p => p.name.toLowerCase().split(" ").some((w, i, a) => a.slice(i).join(" ").startsWith(q))).slice(0, 2).map(p => ({kind: "place", ...p}));   // "tex", "new m" and "mexico" all find their place; it only moves the map, so it also works in Events and Vacations
+  if (state.mode !== "play") return places;
   if (!cityCounts) { cityCounts = new Map(); for (const v of venues) if (v.c) cityCounts.set(v.c, (cityCounts.get(v.c) || 0) + 1); }
-  const words = q.split(/\s+/), out = [];
+  const words = q.split(/\s+/), out = [...places];
   [...cityCounts].filter(([c]) => c.toLowerCase().startsWith(q)).sort((a, b) => b[1] - a[1]).slice(0, 2).forEach(([c, n]) => out.push({kind: "city", c, n}));
   const seen = new Set(), hits = [];
   for (const v of venues) {
@@ -1690,14 +1701,15 @@ function suggest(raw) {
   hits.slice(0, 6).forEach(h => out.push({kind: "venue", v: h.v}));
   return out;
 }
+const sugName = it => it.kind === "place" ? it.name : it.kind === "city" ? it.c : it.v.n;
 function closeSug() { sugItems = []; sugActive = -1; $("qsug").hidden = true; $("q").setAttribute("aria-expanded", "false"); $("q").removeAttribute("aria-activedescendant"); }
 function renderSug() {
   const ul = $("qsug"); sugItems = suggest($("q").value); sugActive = -1; ul.replaceChildren();
   if (!sugItems.length) { closeSug(); return; }
   sugItems.forEach((it, i) => {
-    const sub = it.kind === "city" ? "City · " + fmt(it.n) + (it.n === 1 ? " venue" : " venues")
+    const sub = it.kind === "place" ? it.what + " · zoom the map" : it.kind === "city" ? "City · " + fmt(it.n) + (it.n === 1 ? " venue" : " venues")
       : it.v.c + (it.v.p.some(p => !(sports[p[0]].b || []).length) ? " · " + it.v.p.filter(p => !(sports[p[0]].b || []).length).slice(0, 2).map(p => sports[p[0]].n).join(", ") : "");
-    const li = el("li", {role: "option", id: "qsug-" + i, "aria-selected": "false"}, el("b", {text: it.kind === "city" ? it.c : it.v.n, translate: "no"}), el("span", {class: "meta", text: sub}));
+    const li = el("li", {role: "option", id: "qsug-" + i, "aria-selected": "false"}, el("b", {text: sugName(it), translate: "no"}), el("span", {class: "meta", text: sub}));
     li.addEventListener("pointerdown", e => e.preventDefault());   // keep focus in the box so the list does not close before the click lands
     li.addEventListener("click", () => pickSug(i));
     ul.append(li);
@@ -1712,7 +1724,10 @@ function moveSug(d) {
 }
 async function pickSug(i) {
   const it = sugItems[i]; if (!it) return;
-  const name = it.kind === "city" ? it.c : it.v.n;
+  if (it.kind === "place") {   // a place only moves the map (like the two dropdowns): the box is cleared so nothing reads as a text filter
+    closeSug(); $("q").value = ""; $("q").blur(); state.text = ""; renderActive(); trackD("suggest-pick", "place"); reSearch(false); placeGo(it.code, it.what === "State"); return;
+  }
+  const name = sugName(it);
   closeSug(); $("q").value = name; $("q").blur(); state.text = name.toLowerCase(); renderActive(); trackD("suggest-pick", it.kind);
   await runSearch(true);
   if (it.kind === "venue") showVenue(it.v, true);
