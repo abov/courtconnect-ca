@@ -1,7 +1,7 @@
 """Set up a fresh cloud checkout (scheduled routines, docs/cloud_routines.md): deps, raw CSVs, courtconnect.duckdb.
 
 The raw extract CSVs are gitignored (655 MB), so cloud sessions and GitHub Actions get them from the `raw-data` release of
-this repo (gzipped assets, big files split in `.partNN` chunks; refreshed by `make push-data`), downloaded with `gh`.
+this repo (gzipped assets, big files split in `.partNN` chunks; refreshed by `make push-data`), downloaded with `gh api` (REST, so it also works in Claude Code sessions).
 
     python ingestion/cloud_bootstrap.py [--data-repo PATH] [--no-build]
 
@@ -43,8 +43,17 @@ def download_release() -> Path:
     repo = os.environ.get("GITHUB_REPOSITORY", "abov/courtconnect-ca")
     dest = Path(tempfile.mkdtemp(prefix="raw-data-"))
     print(f"downloading the raw-data release of {repo} -> {dest}")
-    r = subprocess.run(["gh", "release", "download", "raw-data", "-R", repo, "-D", str(dest), "--clobber"])
-    if r.returncode != 0 or not any(dest.glob("*.gz*")):
+    # REST only: `gh release download` goes through GraphQL, which Claude Code sessions block (403). Assets come with the release
+    # object (up to 100 per release; the raw bundle has ~55), each fetched by id as an octet stream.
+    r = subprocess.run(["gh", "api", f"repos/{repo}/releases/tags/raw-data", "--jq", r'.assets[] | "\(.id) \(.name)"'],
+                       capture_output=True, text=True)
+    assets = [ln.split(" ", 1) for ln in r.stdout.splitlines() if " " in ln]
+    ok = r.returncode == 0 and any(".gz" in n for _, n in assets)
+    for aid, name in assets if ok else []:
+        with open(dest / name, "wb") as f:
+            ok = subprocess.run(["gh", "api", f"repos/{repo}/releases/assets/{aid}", "-H", "Accept: application/octet-stream"],
+                                stdout=f).returncode == 0 and ok
+    if not ok:
         sys.exit("raw-data release not available: run `make push-data ARGS=--push` once from the checkout that holds data/raw, "
                  "or pass --data-repo PATH")
     return dest
