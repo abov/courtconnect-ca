@@ -1,7 +1,8 @@
 -- Groups OpenStreetMap walls that stand side by side (a school's row of handball courts) into one map pin: connected
 -- components of the "same wall type, within `wall_group_radius_m`" graph, labelled the same way as int_court_clusters
 -- (each wall adopts the smallest key among its neighbours on every pass). Hand-added walls are never grouped: each one
--- was reported on its own. The wall set is small (under a thousand), so a plain self-join is enough here.
+-- was reported on its own. So is an OSM wall with its own row in osm_wall_overrides.csv: that read covers one wall, so it
+-- keeps its own pin instead of lending its evidence to neighbours nobody looked at. The wall set is small (under a thousand), so a plain self-join is enough here.
 -- `changed_in_last_pass` lets assert_wall_clusters_converged prove we ran enough passes.
 {% set passes = 8 %}
 
@@ -17,6 +18,8 @@ pairs as (
        and b.wall_type = a.wall_type
        and abs(b.lat - a.lat) < 0.01
     where a.wall_key like 'osm-%' and b.wall_key like 'osm-%'
+      and a.wall_key not in (select wall_key from {{ ref('osm_wall_overrides') }})
+      and b.wall_key not in (select wall_key from {{ ref('osm_wall_overrides') }})
       and sqrt(
               power((a.lat - b.lat) * 110540, 2)
             + power((a.lon - b.lon) * cos(radians(a.lat)) * 111320, 2)
