@@ -4,6 +4,8 @@ Status: **PR 1 and PR 2 built 2026-10-22 (mode names, promise headline, stats to
 
 **Focus helpers (added 2026-10-22, built in the PR 3 slot): see §4b.**
 
+**Side panel today (decluttered, owner-approved mockup, 2026-12-03; replaces the control layout described in §2-§4):** one page. Top to bottom: logo + "RacketConnect" with an About (i) button; search ("City, ZIP or name") + a Near me location icon; the sport dropdown (tick list, "All racket sports" first, "Find by court size" at the bottom) + a Filters button with its count and Clear (quick picks, every filter group, Country and State are inside); the find-people line once a sport is picked; tabs Play / Watch and meet / Vacations (Today and Age sit under the tabs on Watch); the count line with Map key (it also says how the court count is worked out); the venue list, two lines a row with the honesty label first. The tagline, totals, credits, analytics note, "we link out, never book or charge" and Project hub are in About; there is no footer, "Find players" button, "Other ways to look" or "Hide list". Phones: logo (opens About), search and Near me float over the map; the sheet holds the rest, and the sport list opens as its own bottom sheet.
+
 ## 1. The one-sentence product
 
 > **Find a place to play any racket sport in the western U.S., see what is on, and find people to play with.**
@@ -31,7 +33,7 @@ Numbers are from the live export: **10,257 venues** (4,521 with a known name, 1,
 | Player platforms + "Find people to play with" | 10 apps/groups linked per sport | Same, link-out only | Gatherer | Yes (line under the sport picker, once a sport is picked) |
 | Hitting walls | 927 solo-practice spots | Underserved need, very few sources | Tennis/racquet players | Yes (only when a wall sport is picked) |
 | Suggest a change / community form / OSM fix link | Three ways to correct data | Keeps data fresh without owner review; feeds the self-service goal (ADR 0008, 0011) | Contributor | Yes, tucked in popup details |
-| "How complete is this data?" | Per-sport coverage table | Honesty about gaps | Skeptic, owner | Yes, in the footer |
+| "How complete is this data?" | Per-sport coverage table | Honesty about gaps | Skeptic, owner | Yes, in About |
 | Pipeline, dbt tests, gold set, address fill, freshness SLA, quality scorecard | Everything under `ingestion/` and `transform/` | Makes the pins trustworthy and keeps them from rotting. It is the engine, not the product. | Nobody sees it | No |
 | Scheduled agents / self-service plan | Refresh, triage, link watcher, reader | Long-term goal: runs itself with minimal human review (ADR 0015, 0019) | Owner | No |
 | GoatCounter analytics | Anonymous counts | Lets the beta answer "do people actually use it?" (ADR 0013) | Owner | No |

@@ -52,16 +52,17 @@
   #panel { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
   #sheetHandle { display: none; }   /* phones only, see the max-width: 800px block */
   #map { min-height: 0; }
-  header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
-  h1 { font: 800 22px/1.2 var(--font-head); letter-spacing: -.02em; margin: 0 0 4px; color: var(--accent); }
-  header { position: relative; }
-  .hublink { font-size: 13px; text-decoration: none; padding: 2px 6px; border-radius: 6px; }
-  .hublink:hover { background: var(--tint, transparent); text-decoration: underline; }
-  header { border-bottom: 3px solid var(--hi); background: linear-gradient(180deg, color-mix(in srgb, var(--hi) 16%, var(--panel)), var(--panel)); }
-  h2, h3, h4, .nm, .seg .chip, .callout b, #list li.lh, #list li.thisweek .lh2, label.l, .join h3 { font-family: var(--font-head); }
+  /* Panel, top to bottom: header (logo + About), search row, sport + Filters, find-people line, tabs, count + list. Phones: .top floats over the map (max-width: 800px block). */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 16px; border-bottom: 2px solid var(--hi); }
+  h1 { font: 800 19px/1.2 var(--font-head); letter-spacing: -.02em; margin: 0; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+  .infobtn { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: var(--accent); cursor: pointer; }
+  .infobtn:hover { background: var(--hover); }
+  .infobtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+  .infobtn img { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  h2, h3, h4, .nm, .seg .chip, .tab, #filtersBtn, .callout b, #list li.lh, #list li.thisweek .lh2, label.l, .join h3 { font-family: var(--font-head); }
   .nm { letter-spacing: -.005em; }
-  .sub { color: var(--muted); font-size: 13px; }
-  .controls { padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }   /* minmax: a wide child (the sport chip row) scrolls inside the panel instead of stretching it */
+  .controls { padding: 8px 16px 10px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }   /* minmax: a wide child scrolls inside the panel instead of stretching it */
   label.l { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 3px; }
   select, input[type=search] { width: 100%; padding: 7px 9px; font: inherit; color: var(--text); background: var(--bg);
          border: 1px solid var(--line); border-radius: var(--r-sm); }
@@ -78,23 +79,24 @@
   .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   button.link { background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; padding: 0; }
   button.link:hover { text-decoration: underline; }
-  #listbar { display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--line); }
-  #listbar .barlinks { flex: none; display: flex; align-items: center; margin: 4px 8px 0 0; }
-  #listbar .link { padding: 4px 6px; font-size: 12.5px; }
-  @media (max-width: 360px) { #listbar .barlinks { flex-direction: column; align-items: flex-end; } }   /* narrow phones: stacked, so the count text keeps its width */
+  #listbar { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+  #listbar .link { flex: none; margin-right: 10px; padding: 4px 6px; font-size: 12.5px; }
   #mapkey { border-bottom: 1px solid var(--line); } #mapkey .legend { padding-bottom: 4px; } #mapkey .legend:last-child { padding-bottom: 8px; }
-  #panel.listoff #list { display: none; }
-  #count { flex: 1; padding: 8px 16px; font-size: 12.5px; color: var(--muted); }
+  #count { flex: 1; padding: 6px 16px; font-size: 12.5px; color: var(--muted); }
   #count b { color: var(--text); }
   #list { overflow: auto; flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; }
   #list li { border-bottom: 1px solid var(--line); }
-  #list button { all: unset; display: block; width: 100%; box-sizing: border-box; padding: 10px 16px 10px 13px; cursor: pointer; border-left: 3px solid transparent; transition: background-color var(--ease); }
+  #list button { all: unset; display: block; width: 100%; box-sizing: border-box; padding: 6px 14px 6px 11px; line-height: 1.35; cursor: pointer; border-left: 4px solid transparent; transition: background-color var(--ease); }
   #list button.qc { border-left-color: var(--pin-c); } #list button.qp { border-left-color: var(--pin-p); }
   #list button.qi { border-left-color: var(--pin-i); } #list button.qu { border-left-color: var(--pin-u); }
   #list button.qw { border-left-color: var(--pin-w); } #list button.qwr { border-left-color: var(--pin-wr); }
   #list button:hover, #list button:focus-visible { background: var(--hover); }
   .nm { font-weight: 600; }
   .meta { color: var(--muted); font-size: 13px; }
+  #list .nm { font-size: 14px; }
+  #list .meta { font-size: 12.5px; }
+  #list .meta.one { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag { font-weight: 600; } .tag.c { color: var(--ok); } .tag.p { color: var(--accent); } .tag.i, .tag.warn { color: var(--warn); } .tag.ev { color: var(--ev); }
   .sico { display: inline-flex; gap: 3px; vertical-align: -3px; margin-right: 6px; color: var(--accent); }
   .sico[hidden], .sico:empty { display: none; }
   .sico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -106,26 +108,48 @@
   .sug li[aria-selected=true], .sug li:hover { background: var(--panel); }
   .sug .meta { display: block; }
   @media (pointer: coarse) { .sug li { min-height: 44px; } }
-  .searchrow { display: flex; align-items: flex-end; gap: 8px; } .searchrow > div { flex: 1; min-width: 0; } .searchrow .chip { flex: none; min-height: 39px; border-radius: var(--r-sm); }
+  .searchrow { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; } .searchrow > div { flex: 1; min-width: 0; } .searchrow .chip { flex: none; min-height: 39px; border-radius: var(--r-sm); }
+  .searchrow #nearMe { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; color: var(--accent); }
+  #nearMe svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; } #nearMe svg .f { fill: currentColor; stroke: none; }
   .locrow { display: flex; gap: 8px; } .locrow > div { flex: 1; min-width: 0; }
   .mlist { display: grid; gap: 2px; max-height: 38vh; overflow: auto; border: 1px solid var(--line, #8885); border-radius: 8px; padding: 4px; }
   .mlist label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
   .mlist label:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
   .mlist input { margin-top: 3px; flex: none; }
   .mlist .nomap { color: color-mix(in srgb, var(--muted) 60%, var(--panel)); font-style: italic; }
-  .msel { flex: 1; min-width: 0; } .msel > summary { cursor: pointer; padding: 8px 10px; border: 1px solid var(--line, #8885); border-radius: 8px; background: var(--panel); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .msel[open] > summary { margin-bottom: 6px; } .msel .link { margin-top: 4px; }
-  .selrow { display: flex; align-items: center; gap: 8px; } .selrow select { flex: 1; min-width: 0; } .selrow .sico { margin: 0; }
+  /* Sport + Filters row. The sport list drops over the panel and spans the whole row. */
+  .sportrow { position: relative; display: flex; align-items: center; gap: 8px; }
+  .sportrow .sico { margin: 0; }
+  .msel { flex: 1; min-width: 0; }
+  .msel > summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 39px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--text); font-size: 14px; list-style: none; }
+  .msel > summary::-webkit-details-marker { display: none; }
+  .msel > summary::after { content: ""; flex: none; width: 6px; height: 6px; margin-top: -3px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
+  .msel[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
+  #sportSum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drop { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow); }
+  .drop .mlist { border: 0; padding: 0; }
+  .drop .allrow { font-weight: 600; }
+  .dropfoot { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); }
+  #modeCourt { flex: 1; padding: 4px 6px; text-align: left; font-size: 14px; }
+  #sportDone { display: none; }
+  #filtersBtn { flex: none; min-height: 39px; border-radius: var(--r-sm); font-weight: 600; }
+  #filtersBtn.on, #filtersBtn[aria-expanded=true] { background: var(--chip-on); border-color: var(--accent); }
+  #clearFilters { flex: none; font-size: 13px; } #clearFilters[hidden] { display: none; }
+  #filtersBox { display: grid; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-md); }
+  #filtersBox[hidden] { display: none; }
+  .fgroups { display: grid; gap: 10px; }
   .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; white-space: nowrap; }
   .badge.c { color: var(--ok); border-color: var(--ok); } .badge.p { color: var(--accent); border-color: var(--accent); }
   .badge.i { color: var(--warn); border-color: var(--warn); }
-  .seg { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .seg .chip.find { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border-color: var(--accent); color: var(--accent); }   /* opens the Find players dialog: an action, not a view, so it never shows as pressed */
-  .seg .chip.view { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }   /* views you switch between: tinted, with an icon; the picked one turns yellow */
-  .seg .chip.view:not([aria-pressed=true]) { background: var(--chip-on); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-  .seg .chip.view svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  .seg .chip.find:hover { background: var(--hover); } .seg .chip.find svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  #peopleBtn { display: block; margin-top: 4px; text-align: left; font-size: 13px; } #peopleBtn[hidden] { display: none; }   /* a quiet line under the sport picker, only once a sport is picked */
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--bg); }
+  .tab { flex: 1 1 auto; min-height: 34px; padding: 4px 8px; border: 0; border-radius: var(--r-pill); background: none; color: var(--text); font-size: 13.5px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background-color var(--ease); }
+  .tab:hover { background: var(--hover); }
+  .tab[aria-pressed=true] { background: var(--hi); color: var(--on-hi); }
+  .tab[hidden] { display: none; }
+  .watchrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .watchrow .l { margin: 0 0 0 4px; }
+  .watchrow .chip { padding-left: 10px; padding-right: 10px; }
+  #peopleBtn { display: block; text-align: left; font-size: 13px; } #peopleBtn[hidden] { display: none; }   /* a quiet line under the sport picker, only once a sport is picked */
   .maplibregl-popup-content button.peoplelink { font: inherit; font-weight: 600; margin-top: 6px; padding: 5px 12px; border-radius: var(--r-pill); border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--bg)); color: var(--accent); cursor: pointer; }
   .maplibregl-popup-content button.peoplelink:hover { background: var(--hover); }
   .pcard { padding: 10px 0; border-top: 1px solid var(--line); } .pcard h4 { margin: 0 0 2px; font-size: 14px; } .pcard p { margin: 4px 0; }
@@ -142,8 +166,8 @@
   summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #sport option.nomap { color: color-mix(in srgb, var(--muted) 45%, var(--panel)); font-style: italic; }
   .note { font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; }
-  .suggest { margin-top: 8px; border-color: var(--accent); } .suggest p { margin: 0 0 6px; color: var(--text); } .suggest .fine { color: var(--muted); font-size: 11.5px; }
-  .sportinfo { margin-top: 8px; } .sportinfo summary { font-size: 12.5px; }
+  .suggest { border-color: var(--accent); } .suggest p { margin: 0 0 6px; color: var(--text); } .suggest .fine { color: var(--muted); font-size: 11.5px; }
+  .sportinfo { margin: 0; padding-top: 4px; padding-bottom: 4px; } .sportinfo summary { font-size: 12.5px; }
   .sportinfo h4 { margin: 10px 0 0; font-size: 12.5px; }
   .sportinfo p { margin: 6px 0 0; } .sportinfo .facts { color: var(--muted); }
   .sportinfo .links { display: flex; flex-wrap: wrap; gap: 4px 12px; } .sportinfo .links a { color: var(--accent); }
@@ -178,15 +202,9 @@
   .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); padding: 6px 16px 10px; }
   .legend[hidden] { display: none; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
-  footer { padding: 8px 16px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); }
-  footer a { color: var(--accent); }
   .chip[hidden] { display: none; }
-  #presets { margin: 8px 0 2px; }
-  #moreFilters2, #otherWays { margin-top: 2px; } #moreFilters2 > summary, #otherWays > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
-  #moreSummary .link { margin-left: 10px; font-weight: 400; }   /* "Clear" sits on the Filters line: no extra row of chips */
-  footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
-  footer .footlinks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
-  footer #attr { flex-basis: 100%; }
+  #moreFilters2 > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+  .dlg-b .lead { font: 800 17px/1.3 var(--font-head); margin-top: 0; }
   /* Venue popup: a status band at the top (green confirmed name, blue listed business, gold guessed name, grey unnamed: the pin colours) and sections split by thin rules. The colour repeats the text badge, never replaces it. */
   .vhead { --band: var(--muted); margin: -14px -16px 8px; padding: 10px 16px 6px; border-top: 4px solid var(--band); border-radius: var(--r-md) var(--r-md) 0 0; background: var(--panel); }
   .vhead.st-c { --band: var(--ok); } .vhead.st-p { --band: var(--accent); } .vhead.st-i { --band: var(--warn); }
@@ -200,7 +218,7 @@
   .vhead + .vsec { border-top: 0; margin-top: 0; }
   details.srcs { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
   details.srcs summary { color: var(--accent); }
-  @media (pointer: coarse) { .chip, select, input[type=search] { min-height: 44px; } #list button { padding-top: 13px; padding-bottom: 13px; } }
+  @media (pointer: coarse) { .chip, .tab, select, input[type=search], .msel > summary { min-height: 44px; } .searchrow .chip, #filtersBtn { min-height: 44px; } .infobtn { width: 44px; height: 44px; } #list button { padding-top: 10px; padding-bottom: 10px; } #list li.empty button { min-height: 44px; } .drop .mlist label { min-height: 44px; align-items: center; } .drop .mlist input { margin-top: 0; } }
   .maplibregl-popup-content { background: var(--bg); color: var(--text); font: 13px/1.45 var(--font-body); max-width: 290px; border-radius: var(--r-md); box-shadow: var(--shadow); padding: 14px 16px; animation: pop var(--ease); }
   @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   .maplibregl-popup-content { max-height: min(55vh, 470px); overflow-y: auto; }
@@ -229,11 +247,6 @@
   #loading { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; text-align: center; padding: 0 24px; background: var(--bg); z-index: 5; color: var(--muted); }
   .spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .welcome { margin: 4px 0 0; font-size: 12.5px; }
-  #headline { font: 800 19px/1.25 var(--font-head); letter-spacing: -.01em; color: var(--text); margin: 2px 0 0; }   /* the one question the page answers */
-  .controls .seg { margin-top: 0; }
-  .seg.modes .chip { flex: 1 1 0; min-height: 40px; font-size: 14px; }   /* Play / Watch and meet: two equal halves, like a switch */
-  .seg.finds .chip { flex: 0 1 auto; }
   #list li.empty { padding: 20px 16px; text-align: center; color: var(--muted); border-bottom: 0; }
   #list li.empty p { margin: 0 0 12px; }
   #list li.empty button { display: inline-block; width: auto; padding: 6px 16px; min-height: 34px; border: 1px solid var(--accent); border-radius: var(--r-pill); color: var(--accent); background: var(--chip); font: inherit; font-weight: 600; cursor: pointer; }
@@ -247,77 +260,75 @@
   #toast .chips { margin-top: 8px; }
   /* Touch: every standalone control gets a 44 px target (the `.searchrow` chip rule above is more specific than the generic coarse rule, so it is repeated here). Text links inside popup lines keep their look and grow only their hit area. */
   @media (pointer: coarse) {
-    .searchrow .chip { min-height: 44px; }
     button.link, #listbar .link { min-height: 44px; padding-left: 8px; padding-right: 8px; }
     .maplibregl-popup-content button.share, .maplibregl-popup-content a.btn { min-height: 44px; }
     .maplibregl-popup-content a.btn { display: inline-flex; align-items: center; }
     .maplibregl-popup-content p a:not(.btn):not(.act) { display: inline-block; padding: 13px 4px; margin: -13px -4px; }
-    details.srcs summary, #moreFilters > summary, #moreFilters2 > summary, #otherWays > summary, .sportinfo > summary { padding: 13px 0; }
+    details.srcs summary, #moreFilters2 > summary, .sportinfo > summary { padding: 13px 0; } .sportinfo { padding-top: 0; padding-bottom: 0; }
     .maplibregl-popup-close-button { width: 44px; height: 44px; font-size: 22px; }
     .maplibregl-popup-content h2 { padding-right: 36px; }
     .maplibregl-ctrl-group button { width: 44px; height: 44px; }
   }
-  @media (pointer: coarse) and (max-width: 360px) { #listbar .barlinks { flex-direction: row; margin-top: 0; } #listbar .link { padding-left: 4px; padding-right: 4px; } }   /* 44 px links side by side, not stacked: two stacked ones would make the bar 90 px tall */
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  /* Desktop: the header, filters, legend and footer used to fill the panel and squeeze the venue list to 0-2 rows.
-     The list now keeps room for about 5 rows and the panel scrolls when the window is shorter than that;
-     short windows also drop the intro and tighten the spacing. */
+  /* Desktop: the list keeps room for several rows; the panel scrolls when the window is shorter than that (or Filters is open). */
   @media (min-width: 801px) {
     #panel { overflow-y: auto; }
-    #list { flex: 1 0 440px; }
-  }
-  @media (min-width: 801px) and (max-height: 900px) {
-    .welcome { display: none; }
-    header { padding-top: 8px; padding-bottom: 6px; } .controls { padding-top: 8px; padding-bottom: 8px; gap: 6px; }
-    /* the picker and the search box say what they are; the labels stay for screen readers */
-    label[for=sport], label[for=q] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    #count { padding-top: 5px; padding-bottom: 5px; }
+    #list { flex: 1 0 320px; }
   }
   @media (max-width: 800px) {
-    body { grid-template-columns: 1fr; grid-template-rows: 42vh minmax(0, 1fr); grid-template-rows: 42dvh minmax(0, 1fr); }
-    header { padding: 10px 14px 8px; }
-    h1 { font-size: 16px; }
+    body { grid-template-columns: 1fr; }
     #panel { overflow-y: auto; }
     #list { overflow: visible; flex: none; }
-    .controls { padding: 10px 14px; gap: 8px; }
-    .seg .chip { flex: 1; padding: 6px 4px; font-size: 13px; }
+    .controls { padding: 6px 14px 10px; }
+    /* phones: logo (opens About), search and Near me float as one pill over the map; the sheet holds sport + Filters, the tabs and the list */
+    .top { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--shadow); }
+    header { flex: none; padding: 0; border: 0; }
+    h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .infobtn img { display: block; width: 32px; height: 32px; }
+    .infobtn svg { position: absolute; right: 1px; bottom: 1px; width: 17px; height: 17px; background: var(--panel); border-radius: 50%; stroke-width: 2.2; }
+    .searchrow { flex: 1; min-width: 0; gap: 4px; padding: 0; }
+    .sugwrap { position: static; }
+    .searchrow input[type=search] { border-color: transparent; background: transparent; padding-left: 6px; padding-right: 4px; text-overflow: ellipsis; }
+    .searchrow .chip { border-radius: var(--r-pill); } .searchrow #nearMe { min-height: 44px; }
+    .sug { top: calc(100% + 4px); }
+    .maplibregl-ctrl-top-right { top: 62px; }   /* zoom buttons sit under the floating search */
+    body.sheet-up .maplibregl-ctrl-top-right { display: none; }   /* too little map left for them; pinch still zooms */
     /* iOS Safari zooms the page when a field under 16px gets focus */
     select, input[type=search] { font-size: 16px; }
+    .drop { position: fixed; top: auto; bottom: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-radius: var(--r-md) var(--r-md) 0 0; }   /* phones: the sport list is its own bottom sheet, so all of it is in reach */
+    .drop .mlist { max-height: 52vh; max-height: 52dvh; }
+    #sportDone { display: inline-block; }
+    .msel > summary { font-size: 15px; }
     #count { padding-left: 14px; padding-right: 14px; }
-    #list button { padding-left: 11px; padding-right: 14px; }
-    .welcome { display: none; }
+    #list button { padding-left: 10px; padding-right: 14px; }
     #mapkey .legend { padding-left: 14px; padding-right: 14px; }
     /* phones: the popup is a bottom sheet over the list, so it fits without scrolling inside the small map and the pin stays in view above it */
     .maplibregl-popup { position: fixed !important; top: auto !important; bottom: 0; left: 0; right: 0; transform: none !important; max-width: none !important; z-index: 5; }
     .maplibregl-popup-tip { display: none; }
     .maplibregl-popup-content { max-width: none; max-height: 58vh; max-height: 58dvh; border-radius: var(--r-md) var(--r-md) 0 0; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-    footer { padding: 6px 14px; }
     #map { order: -1; } #panel { border-right: 0; border-top: 1px solid var(--line); }
-    /* phones: the results panel is a sheet with rounded top corners that slides over the bottom of the map; the handle pulls it up to show more results */
-    body { grid-template-rows: 50vh minmax(0, 1fr); grid-template-rows: 50dvh minmax(0, 1fr); }
-    body.sheet-up { grid-template-rows: 20vh minmax(0, 1fr); grid-template-rows: 20dvh minmax(0, 1fr); }
-    #panel { position: relative; z-index: 2; margin-top: -16px; border-top: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -4px 16px rgba(20, 30, 50, .14); }
+    /* phones: the results panel is a sheet with rounded top corners that slides over the bottom of the map; the handle pulls it up to show more results. --map-h also places the Ask button (ask-widget.js). */
+    body { --map-h: 58dvh; grid-template-rows: 58vh minmax(0, 1fr); grid-template-rows: var(--map-h) minmax(0, 1fr); }
+    body.sheet-up { --map-h: 22dvh; grid-template-rows: 22vh minmax(0, 1fr); grid-template-rows: var(--map-h) minmax(0, 1fr); }
+    #panel { position: relative; z-index: 3; margin-top: -16px; border-top: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -4px 16px rgba(20, 30, 50, .14); }
     #sheetHandle { display: flex; position: sticky; top: 0; z-index: 3; justify-content: center; align-items: center; width: 100%; min-height: 24px; padding: 8px 0 4px; border: 0; border-radius: 18px 18px 0 0; background: var(--panel); cursor: pointer; }
     #sheetHandle span { width: 40px; height: 5px; border-radius: 999px; background: var(--line); }
     #sheetHandle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { margin-bottom: 16px; }   /* keep the attribution and scale above the sheet's overlap */
-    /* Readability: the desktop type is 11.5-12.5 px in many places, too small at arm's length. Raise it, and give the header less height so the list starts sooner. */
-    h1 { font-size: 18px; }
-    #headline { display: none; }   /* the view chips below already say what the page is for */
-    .seg { flex-wrap: nowrap; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-    .seg::-webkit-scrollbar { display: none; }
-    .seg .chip { flex: none; white-space: nowrap; padding: 6px 12px; font-size: 14px; }
+    /* Readability: the desktop type is 11.5-12.5 px in many places, too small at arm's length. Raise it. */
+    .seg .chip { padding: 6px 12px; font-size: 14px; }
+    .tab { font-size: 14px; }
     label.l { font-size: 13px; margin-bottom: 4px; }
-    .controls { gap: 12px; }
     .note, .suggest .fine, summary, .sportinfo summary { font-size: 14px; }
-    .meta, #count, .legend, footer { font-size: 13.5px; }
-    #listbar .link { font-size: 14px; }
+    .meta, #list .meta, #count, .legend { font-size: 13.5px; }
+    #list .nm { font-size: 15px; }
+    #listbar .link, #clearFilters { font-size: 14px; }
     .legend { gap: 6px 14px; }
     .badge { font-size: 12.5px; padding: 2px 9px; }
     #list li.lh { font-size: 13.5px; padding-top: 12px; }
     #list li.thisweek .lh2 { font-size: 12.5px; }
     #list li.thisweek button, #list li.thisweek .nm, #list li.thisweek .meta, #list li.thisweek .none { font-size: 13px; }
-    #list button { padding-top: 12px; padding-bottom: 12px; line-height: 1.4; }
+    #list button { padding-top: 9px; padding-bottom: 9px; }
     .maplibregl-popup-content { font-size: 15px; line-height: 1.5; }
     .maplibregl-popup-content .meta { font-size: 14px; }
   }
@@ -334,75 +345,42 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 
 <aside id="panel" aria-label="Filters and results">
   <button id="sheetHandle" type="button" aria-expanded="false" aria-controls="panel" aria-label="Show more results"><span aria-hidden="true"></span></button>
-  <header>
-    <h1 translate="no"><img src="favicon.svg" alt="" width="24" height="24" style="vertical-align:-4px;margin-right:8px">RacketConnect</h1>
-    <div id="headline">Find a court for any racket sport near you.</div>
-    <p class="sub welcome">Free parks to private clubs in the western U.S., Texas, Hawaii, British Columbia and parts of Mexico. Each place is labelled by how sure we are. We link out and never book or charge.</p>
-  </header>
-
-  <div class="controls">
-    <p id="resume" class="note" role="status" hidden></p>
-    <div>
-      <span class="l" id="sportL">Sport (tick one or more)</span>
-      <div class="selrow"><span id="sporticon" class="sico" aria-hidden="true"></span><select id="sport" hidden aria-hidden="true" tabindex="-1"></select>
-        <details id="sportBox" class="msel"><summary id="sportSum"></summary><div id="sportList" class="mlist" role="group" aria-labelledby="sportL"></div><button class="link" id="sportClear" type="button" hidden>Clear (all sports)</button></details></div>
-      <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
-      <div id="suggest" class="note suggest" hidden></div>
-      <p id="anywhere" class="note" hidden></p>
-      <details id="sportmore" class="note sportinfo" hidden><summary id="sportmore-t">More about this sport</summary>
-        <div id="sportinfo" hidden><h4 id="sportinfo-t"></h4><div id="sportinfo-b"></div></div>
-        <div id="wallnote" hidden><h4>About the orange pins</h4><div id="wallnote-b"></div></div>
-      </details>
-      <div id="soloBar" class="note" hidden><p id="soloText" style="margin:0 0 6px"></p><div class="chips" id="soloChips"></div></div>
-    </div>
+  <div class="top">
+    <header>
+      <h1 translate="no"><img src="favicon.svg" alt="" width="24" height="24">RacketConnect</h1>
+      <button class="infobtn" id="openAbout" type="button" aria-haspopup="dialog" aria-label="About RacketConnect" title="About RacketConnect"><img src="favicon.svg" alt="" width="32" height="32"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>
+    </header>
     <div class="searchrow">
       <div class="sugwrap">
-        <label class="l" for="q">Search name, city or ZIP</label>
-        <input id="q" type="search" placeholder="Search name, city or ZIP (e.g. 90266)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qsug" aria-autocomplete="list">
+        <label class="sr" for="q">Search name, city or ZIP</label>
+        <input id="q" type="search" placeholder="City, ZIP or name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qsug" aria-autocomplete="list">
         <ul id="qsug" class="sug" role="listbox" aria-label="Suggestions" hidden></ul>
       </div>
-      <button class="chip" id="nearMe" type="button">Near me</button>
+      <button class="chip" id="nearMe" type="button" aria-label="Near me" title="Near me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     </div>
+  </div>
+
+  <div class="controls">
     <p id="searchnote" class="note" hidden aria-live="polite"></p>
-    <div class="seg modes" role="group" aria-label="What are you looking for?">
-      <button class="chip view" id="modePlay" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>Play</button>
-      <button class="chip view" id="modeWatch" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Watch and meet</button>
-      <button class="chip view" id="modeTrips" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 21c0-5 .5-8 1-11M8 21h9M13.5 10C11.5 7 8 7 5.5 9.5M13.5 10c0-3.5-2.5-5.5-5.5-5.5M13.5 10c1.5-3.5 5-4.5 7.5-3M13.5 10c2.5-1 5.5.5 6.5 3"/></svg>Racket vacations</button>
+    <div class="sportrow">
+      <span class="sr" id="sportL">Sport (tick one or more)</span>
+      <span id="sporticon" class="sico" aria-hidden="true"></span><select id="sport" hidden aria-hidden="true" tabindex="-1"></select>
+      <details id="sportBox" class="msel"><summary><span class="sr">Sport: </span><span id="sportSum"></span></summary>
+        <div class="drop">
+          <div id="sportList" class="mlist" role="group" aria-labelledby="sportL"></div>
+          <div class="dropfoot"><button class="link" id="modeCourt" type="button" aria-haspopup="dialog">Find by court size ›</button><button class="chip" id="sportDone" type="button">Done</button></div>
+        </div>
+      </details>
+      <button class="chip" id="filtersBtn" type="button" aria-expanded="false" aria-controls="filtersBox"><span id="moreLabel">Filters</span></button>
+      <button class="link" id="clearFilters" type="button" hidden>Clear</button>
     </div>
-    <div class="seg finds" role="group" aria-label="Other ways to look">
-      <button class="chip find" id="modePlayers" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.2 4.2 2.2 4.2 4.8"/></svg>Find players</button>
-    </div>
-    <details id="otherWays">
-    <summary>Other ways to look</summary>
-    <div class="seg finds" style="margin-top:8px">
-      <button class="chip find" id="modeCourt" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M12 6v12M3 12h18"/></svg>Find by court</button>
-    </div>
-    <div class="locrow" role="group" aria-label="Zoom the map to a place">
-      <div><label class="l" for="country">Country</label><select id="country"></select></div>
-      <div id="stateWrap" hidden><label class="l" for="usState">State</label><select id="usState"></select></div>
-    </div>
-    </details>
-    <div class="chips watchonly" id="chipsWhen" role="group" aria-label="When">
-      <button class="chip" id="todayChip" type="button" aria-pressed="false" title="Only events on today and get-togethers whose listing names today's weekday, by the clock where each one is. Anything with no readable date or day stays in the list, marked, never hidden">Today</button>
-    </div>
-    <div class="watchonly">
-      <span class="l">Age</span>
-      <div class="chips" id="chipsAge" role="group" aria-label="Age, only what the organizer states">
-        <button class="chip" type="button" data-age="" aria-pressed="true">All</button>
-        <button class="chip" type="button" data-age="juniors" aria-pressed="false" title="Listed for juniors or all ages. Listings that state no age stay in the list, marked">Juniors</button>
-        <button class="chip" type="button" data-age="adults" aria-pressed="false" title="Listed as 18+, 21+, 50+ or all ages. Listings that state no age stay in the list, marked">Adults 18+</button>
-      </div>
-      <p class="meta" id="ageNote" hidden>Ages are only what organizers state. Listings with no stated age stay in the list, marked "Age not stated": check the page.</p>
-    </div>
-    <p class="meta watchonly" id="todayNote" hidden>Today uses the dates and weekdays organizers list, which RacketConnect has not checked: it says when something is listed for today, not that courts are free. Items with no readable day stay in the list, marked "Day not listed".</p>
-    <div class="chips playonly" id="presets" role="group" aria-label="Quick filters: each turns on a set of filters at once">
+    <div id="filtersBox" role="group" aria-label="Filters" hidden>
+    <div class="fgroups playonly">
+    <div class="chips" id="presets" role="group" aria-label="Quick filters: each turns on a set of filters at once">
       <button class="chip" data-preset="rainy" aria-pressed="false" title="Turns on: Indoor (includes inferred indoor, labelled inferred in the popup). Tap again to clear">Rainy day</button>
       <button class="chip" data-preset="freelit" aria-pressed="false" title="Turns on: Free + Lit (tagged). Only what a tag or public page states, so many free, lit courts are not listed. Tap again to clear">Free and lit</button>
       <button class="chip" data-preset="openplay" aria-pressed="false" title="Turns on: Open play + Public. Open play is what a venue lists; check the link for times. Tap again to clear">Open play, public</button>
     </div>
-    <details class="playonly" id="moreFilters">
-    <summary id="moreSummary"><span id="moreLabel">Filters</span><button class="link" id="clearFilters" type="button" hidden>Clear</button></summary>
-    <div style="display:grid; gap:10px; margin-top:10px">
     <div>
       <span class="l">Indoor or outdoor</span>
       <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
@@ -480,11 +458,42 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
     </details>
     </div>
+    <div class="locrow" role="group" aria-label="Zoom the map to a place">
+      <div><label class="l" for="country">Country</label><select id="country"></select></div>
+      <div id="stateWrap" hidden><label class="l" for="usState">State</label><select id="usState"></select></div>
+    </div>
+    </div>
+    <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
+    <div class="tabs" role="group" aria-label="What are you looking for?">
+      <button class="tab" id="modePlay" type="button" aria-pressed="true">Play</button>
+      <button class="tab" id="modeWatch" type="button" aria-pressed="false">Watch and meet</button>
+      <button class="tab" id="modeTrips" type="button" aria-pressed="false" title="Racket vacations" hidden>Vacations</button>
+    </div>
+    <div class="watchrow watchonly">
+      <span class="chips" id="chipsWhen" role="group" aria-label="When">
+        <button class="chip" id="todayChip" type="button" aria-pressed="false" title="Only events on today and get-togethers whose listing names today's weekday, by the clock where each one is. Anything with no readable date or day stays in the list, marked, never hidden">Today</button>
+      </span>
+      <span class="l">Age</span>
+      <span class="chips" id="chipsAge" role="group" aria-label="Age, only what the organizer states">
+        <button class="chip" type="button" data-age="" aria-pressed="true">All</button>
+        <button class="chip" type="button" data-age="juniors" aria-pressed="false" title="Listed for juniors or all ages. Listings that state no age stay in the list, marked">Juniors</button>
+        <button class="chip" type="button" data-age="adults" aria-pressed="false" title="Listed as 18+, 21+, 50+ or all ages. Listings that state no age stay in the list, marked">Adults 18+</button>
+      </span>
+    </div>
+    <p class="meta watchonly" id="ageNote" hidden>Ages are only what organizers state. Listings with no stated age stay in the list, marked "Age not stated": check the page.</p>
+    <p class="meta watchonly" id="todayNote" hidden>Today uses the dates and weekdays organizers list, which RacketConnect has not checked: it says when something is listed for today, not that courts are free. Items with no readable day stay in the list, marked "Day not listed".</p>
+    <p id="resume" class="note" role="status" hidden></p>
+    <div id="suggest" class="note suggest" hidden></div>
+    <p id="anywhere" class="note" hidden></p>
+    <details id="sportmore" class="note sportinfo" hidden><summary id="sportmore-t">About this sport</summary>
+      <div id="sportinfo" hidden><h4 id="sportinfo-t"></h4><div id="sportinfo-b"></div></div>
+      <div id="wallnote" hidden><h4>About the orange pins</h4><div id="wallnote-b"></div></div>
     </details>
-    <button id="reset" type="button" hidden>Clear filters</button>   <!-- script hook only: the "Clear" link on the Filters line is the visible way -->
+    <div id="soloBar" class="note" hidden><p id="soloText" style="margin:0 0 6px"></p><div class="chips" id="soloChips"></div></div>
+    <button id="reset" type="button" hidden>Clear filters</button>   <!-- script hook only: the "Clear" link beside Filters is the visible way -->
   </div>
 
-  <div id="listbar"><div id="count" aria-live="polite"></div><div class="barlinks"><button class="link playonly" id="keytoggle" type="button" aria-expanded="false" aria-controls="mapkey">Map key</button><button class="link" id="listtoggle" type="button" aria-expanded="true" aria-controls="list">Hide list</button></div></div>
+  <div id="listbar"><div id="count" aria-live="polite"></div><button class="link playonly" id="keytoggle" type="button" aria-expanded="false" aria-controls="mapkey">Map key</button></div>
   <div id="mapkey" class="playonly" hidden>
     <div class="legend" aria-label="Pin colours and rings">
       <span><span class="dot" style="background:var(--pin-c)"></span>Name confirmed</span>
@@ -494,6 +503,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <span><span class="dot soon"></span>Opening soon (not open yet)</span>
       <span><span class="dot rep"></span>Reported opening soon (unconfirmed)</span>
       <span>Zoomed in: &#10003; name confirmed, ? name guessed</span>
+      <span id="countbasis"></span>
     </div>
     <div class="legend playlegend" id="wallLegend" aria-label="Hitting wall legend" hidden>
       <span><span class="dot" style="background:var(--pin-w)"></span>Hitting wall (a wall to hit against; details in the popup)</span>
@@ -501,7 +511,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
   </div>
   <ul id="list"></ul>
-  <footer><div id="stats"></div><div class="footlinks"><button class="link" id="openAbout" type="button">About this project</button><a class="hublink" href="hub.html">Project hub</a><span>We link out, never book or charge</span></div><div id="attr"></div></footer>
 </aside>
 
 <main id="map" aria-label="Map of racket-sport venues in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico"></main>
@@ -511,7 +520,8 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 <dialog id="about" aria-labelledby="aboutTitle">
   <div class="dlg-h"><h2 id="aboutTitle">About RacketConnect</h2><button class="link" id="closeAbout" type="button">Close</button></div>
   <div class="dlg-b">
-    <p>One free map of every racket sport in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico. Each place says how sure we are and when it was last checked. We link to the venue's own page: no bookings, payments or accounts.</p>
+    <p class="lead">Find a court for any racket sport near you.</p>
+    <p>One free map of every racket sport in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico, from free parks to private clubs. Each place says how sure we are and when it was last checked. We link out and never book or charge: no bookings, payments or accounts.</p>
     <p id="aboutMexico">Mexico is a pilot: partial coverage, ZIP search is US-only.</p>
     <p id="aboutCanada">British Columbia is new: partial coverage, search by city.</p>
     <h3>For players</h3>
@@ -523,10 +533,12 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     <h3>Can you trust it?</h3>
     <p><button class="link" id="openCoverage" type="button">How complete is this data?</button> · <a href="dashboard/">Data scorecard</a> · <a href="run-history.html">Run history</a> · <a href="./?ask">Ask the data</a></p>
     <h3>For builders</h3>
-    <p>Open data in, a tested dbt warehouse, one static file out. <a href="how-its-built.html">How it's built</a></p>
+    <p>Open data in, a tested dbt warehouse, one static file out. <a href="how-its-built.html">How it's built</a> · <a href="hub.html">Project hub</a></p>
     <h3>Other languages</h3>
     <p>Use your browser's Translate option. Place names stay as written, and machine translation can be wrong.</p>
     <p class="meta">A listing or label changes only with public evidence. It cannot be bought, and there is no paid or featured placement.</p>
+    <p class="meta" id="stats"></p>
+    <p class="meta" id="attr"></p>
   </div>
 </dialog>
 
@@ -1424,7 +1436,7 @@ function venueNode(v) {
   }
   if (v.wl) {
     plays.append(el("p", {}, el("b", {text: "Hitting walls on site: "}), document.createTextNode(wallLinkText(v.wl))));
-    more.push("Hitting walls: " + (v.wl.some(w => w[2] === "tagged" || w[2] === "inferred") ? "the tagged or inferred ones are not checked (condition, count and public access unknown). " : "") + "They are solo-practice walls, not courts: the wall sports they suit are listed under Plays as inferred from the wall type. Turn on hitting alone (Find by court) to see every hitting wall.");
+    more.push("Hitting walls: " + (v.wl.some(w => w[2] === "tagged" || w[2] === "inferred") ? "the tagged or inferred ones are not checked (condition, count and public access unknown). " : "") + "They are solo-practice walls, not courts: the wall sports they suit are listed under Plays as inferred from the wall type. Turn on hitting alone (find by court size, in the sport menu) to see every hitting wall.");
   }
   if (v.o && !noPrograms()) plays.append(el("p", {}, el("b", {text: "Offers: "}), document.createTextNode([...v.o].sort((a, b) => "OCLGDTES".indexOf(a) - "OCLGDTES".indexOf(b)).map(c => OFFER[c]).join(", "))));
   if (v.ru) plays.append(el("p", {}, el("b", {text: "Notes: "}), document.createTextNode(v.ru)));
@@ -1705,6 +1717,13 @@ function applyMode(fit) {
   }
   refresh(); showWallNote(); syncSolo();   // Watch and Social return early from refresh(), so the wall-pin note (play-only) is updated here
 }
+// A list row is the name plus one line: the honesty labels first (never cut off), then distance, city and sports. A line that says something is inferred or assumed wraps instead of being cut.
+const tag = (cls, text, title) => el("span", Object.assign({class: "tag " + cls, text}, title ? {title} : {}));
+function metaLine(tags, bits) {
+  const rest = bits.filter(Boolean).join(" · "), line = el("div", {class: /inferred|assumed/.test(rest) ? "meta" : "meta one"});
+  [...tags, rest].filter(Boolean).forEach((p, i) => line.append(...(i ? [" · ", p] : [p])));
+  return line;
+}
 function renderList() {
   if (state.mode !== "play") return;
   const c = map.getCenter(), b = map.getBounds();
@@ -1717,12 +1736,10 @@ function renderList() {
     const wall = isWall(v);
     const btn = wall ? el("button", {type: "button", class: wallAccess(v.hw) === "restricted" ? "qwr" : "qw"},
         el("div", {class: "nm", translate: "no"}, venueIcons(v), document.createTextNode((v.n || "Handball / wall court") + (v.hw.wn ? " (" + v.hw.wn + " walls)" : ""))),
-        el("div", {class: "meta", text: [distLabel(v), v.c, v.hw.sp.join(", ")].filter(Boolean).join(" · ")}),
-        el("div", {}, ...v.hw.t.map(t => el("span", {class: "badge ev", text: wallTypeLabel(v.hw, t)})), wallAccess(v.hw) === "restricted" ? el("span", {class: "badge warn", text: "Restricted access"}) : el("span", {class: "badge", text: wallAccess(v.hw) === "public" ? "Public" : "Access not known"})))
+        metaLine([tag("ev", v.hw.t.map(t => wallTypeLabel(v.hw, t)).join(", ")), wallAccess(v.hw) === "restricted" ? tag("warn", "Restricted access") : tag("", wallAccess(v.hw) === "public" ? "Public" : "Access not known")], [distLabel(v), v.c, v.hw.sp.join(", ")]))
       : el("button", {type: "button", class: "q" + v.q},
         el("div", {class: "nm", translate: v.n ? "no" : "yes"}, venueIcons(v), document.createTextNode(v.n || "Unnamed courts" + (v.c ? " in " + v.c : ""))),
-        el("div", {class: "meta", text: [distLabel(v), v.c, sportLine(v)].filter(Boolean).join(" · ")}),
-        el("div", {}, el("span", {class: "badge " + v.q, text: QSHORT[v.q], title: QTIP[v.q]}), v.up ? el("span", {class: "badge warn", text: v.up}) : null, noPrograms() ? null : v.ac && v.ac.some(a => a[0] !== "social") ? el("span", {class: "badge", text: "Join online"}) : (v.o ? el("span", {class: "badge", text: "Offers lessons/play"}) : null)));
+        metaLine([tag(v.q, QSHORT[v.q], QTIP[v.q]), v.up ? tag("warn", v.up) : null], [distLabel(v), v.c, noPrograms() ? "" : v.ac && v.ac.some(a => a[0] !== "social") ? "Join online" : v.o ? "Offers lessons/play" : "", sportLine(v)]));
     btn.addEventListener("click", () => showVenue(v, true));
     ul.append(el("li", {}, btn));
   }
@@ -1762,21 +1779,24 @@ function updateCount() {
     let courts = 0, known = 0;
     for (const v of cv) { const c = venueCourts(v); courts += c || 1; if (c) known++; }   // a venue with no listed count has at least 1 court
     const kids = [el("b", {text: fmt(inView.length)}), document.createTextNode(noun(inView.length, " venue", " venues") + " in view" + (inView.length !== current.length ? " of " + fmt(current.length) : ""))];
-    if (cv.length) kids.push(document.createTextNode(" · at least "), el("b", {text: fmt(courts)}), document.createTextNode(noun(courts, " court", " courts") + (known === cv.length ? " (all venues list a count)" : " (" + fmt(known) + noun(known, " venue lists", " venues list") + " a count; the rest count as 1)")));
+    if (cv.length) kids.push(document.createTextNode(" · at least "), el("b", {text: fmt(courts)}), document.createTextNode(noun(courts, " court", " courts")));
     const wn = inView.reduce((s, v) => s + wallsIn(v), 0), wall = current.reduce((s, v) => s + wallsIn(v), 0);
-    if (wall) kids.push(document.createTextNode(" · "), el("b", {text: fmt(wn)}), document.createTextNode(noun(wn, " hitting wall", " hitting walls") + (wn !== wall ? " of " + fmt(wall) : "")));
+    if (wall) kids.push(document.createTextNode(" · "), el("b", {text: fmt(wn)}), document.createTextNode(noun(wn, " hitting wall", " hitting walls")));
+    const basis = !cv.length ? "" : "Court count: " + (known === cv.length ? "all venues in view list one." : fmt(known) + " of " + fmt(cv.length) + " court venues in view list one; the rest count as 1.");   // how "at least" is worked out: in the map key and on hover
+    $("countbasis").textContent = basis; box.title = basis;
     box.replaceChildren(...kids);
     renderSuggest();
     return;
   }
+  box.title = "";
   if (state.mode === "trips") {
     const nt = viewTrips.filter(pin).length;
     box.replaceChildren(el("b", {text: fmt(nt)}), document.createTextNode(noun(nt, " racket vacation", " racket vacations") + " in view" + (nt !== viewTrips.length ? " of " + fmt(viewTrips.length) : "")));
     return;
   }
   const ne = viewEv.filter(pin).length, ns = viewSoc.filter(pin).length;
-  box.replaceChildren(el("b", {text: fmt(ne)}), document.createTextNode(noun(ne, " event", " events") + " to watch (dated) and "), el("b", {text: fmt(ns)}),
-    document.createTextNode(noun(ns, " get-together", " get-togethers") + " to join (recurring series) in view"));
+  box.replaceChildren(el("b", {text: fmt(ne)}), document.createTextNode(noun(ne, " dated event", " dated events") + " · "), el("b", {text: fmt(ns)}),
+    document.createTextNode(noun(ns, " recurring get-together", " recurring get-togethers") + " in view"));
 }
 function refresh() {
   renderActive();
@@ -1840,14 +1860,16 @@ function syncSurface() {
   }
   $("surfBox").hidden = !show;
 }
-// What is picked already shows in place (the Sport menu, the search box, pressed chips, "Filters (N on)"), so there is no separate row of filter chips; one "Clear" link on the Filters line resets them.
+// What is picked already shows in place (the Sport menu, the search box, pressed chips, "Filters (N on)"), so there is no separate row of filter chips; one "Clear" link beside Filters resets them.
 function renderActive() {
   syncSurface();
   const any = state.mode === "play" && (state.sport >= 0 || multiOn() || state.solo || state.tier || state.text || state.on.size || state.offers.size);
   $("clearFilters").hidden = !any;
-  const nOn = filtersOn();
+  const nOn = state.mode === "play" ? filtersOn() : 0;   // the filter groups are play-only; Watch and Vacations keep just Country and State in there
   $("moreLabel").textContent = nOn ? "Filters (" + nOn + " on)" : "Filters";
+  $("filtersBtn").classList.toggle("on", nOn > 0);
 }
+function setFilters(open) { $("filtersBox").hidden = !open; $("filtersBtn").setAttribute("aria-expanded", String(open)); }
 // One-tap presets: each sets exactly these filters (replacing the current chips); pressed while the state matches. No hash param: the chips already share through #on= and offer=.
 const PRESETS = {rainy: {label: "Rainy day", why: "Indoor, stated or inferred as shown above", on: ["indoor"], offers: ""}, freelit: {label: "Free and lit", why: "Free and lit, as tagged or stated above", on: ["free", "lit"], offers: ""}, openplay: {label: "Open play, public", why: "Public, and lists open play (check its link for times)", on: ["public"], offers: "O"}};
 function presetActive(n) { const d = PRESETS[n]; return state.on.size === d.on.length && d.on.every(k => state.on.has(k)) && state.offers.size === d.offers.length && [...d.offers].every(c => state.offers.has(c)); }
@@ -1857,7 +1879,6 @@ function syncControls() {
   $("sport").value = String(state.sport); $("q").value = state.text;
   if (!state.text) { textOff = false; searchCentre = null; setSearchNote(""); }
   document.body.classList.toggle("watch", state.mode === "watch"); document.body.classList.toggle("social", state.mode === "watch");   // Watch & Social is one combined view
-  if (filtersOn() && !matchMedia("(max-width: 800px)").matches) $("moreFilters").open = true;
   document.body.classList.toggle("trips", state.mode === "trips");
   $("modePlay").setAttribute("aria-pressed", state.mode === "play"); $("modeWatch").setAttribute("aria-pressed", state.mode === "watch"); $("modeTrips").setAttribute("aria-pressed", state.mode === "trips");
   if (HAS_PAID !== null) { $("chipPaid").hidden = !HAS_PAID; if (!HAS_PAID) state.on.delete("paid"); }
@@ -1905,7 +1926,10 @@ function populateSports() {
 // The sport picker is a tick list (the hidden select above still holds the option texts, greyed ones included): tick as many sports as you like, none = all.
 function renderMulti() {
   const sel = $("sport"), list = $("sportList"), have = new Set(pickedSports()), names = pickedSports().map(i => sports[i].n);
-  list.replaceChildren();
+  const focused = list.contains(document.activeElement) ? document.activeElement.value : null;   // a tick rebuilds the list: keyboard users keep their place
+  const all = el("input", {type: "checkbox", value: "-1"}); all.checked = !have.size && !state.solo;
+  all.addEventListener("change", () => { state.solo = false; state.soloPub = false; setPicked([]); populateSports(); applyPick(); });
+  list.replaceChildren(el("label", {class: "allrow"}, all, el("span", {text: sel.options[0] ? sel.options[0].textContent : "All sports"})));
   for (const o of sel.options) {
     const i = +o.value; if (i < 0) continue;
     const cb = el("input", {type: "checkbox", value: o.value}); cb.checked = have.has(i);
@@ -1913,7 +1937,7 @@ function renderMulti() {
     list.append(el("label", o.classList.contains("nomap") ? {class: "nomap"} : {}, cb, el("span", {text: o.textContent})));
   }
   $("sportSum").textContent = names.length ? names.join(", ") : state.solo ? "Hitting walls (all types)" : sel.options[0] ? sel.options[0].textContent : "All sports";
-  $("sportClear").hidden = !names.length;
+  if (focused !== null) list.querySelector('input[value="' + focused + '"]')?.focus({preventScroll: true});
 }
 function applyPick() { updateSportIcon(); renderActive(); showAnywhere(); if (state.text) runSearch(true); else { refresh(); trackEmpty(); if (state.mode !== "play" || wallSportNow()) applyMode(true); } }
 // Zoomed to a place: racket sports with no venue in view stay listed but greyed ("none in view"), updated in place so an open list does not jump.
@@ -1974,7 +1998,7 @@ function showSportInfo() {
   $("sportmore").open = false;   // one line until tapped, so the sport picker area stays short (product brief, level 2)
 }
 // "Find people to play with" (social phase A, ADR 0015): recurring groups and open plays (the social series) plus link-outs to player-matching apps, for one sport.
-// It is a dialog with three doors: the "Find players" button under the search, the callout under the sport picker, and a link in every venue popup.
+// It is a dialog with two doors: the line under the sport picker (once a sport is picked) and a link in venue popups.
 // RacketConnect stores no members and has not checked how many players each app has in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia or parts of Mexico, so the dialog says so.
 // Once the map is zoomed to a place (SCOPE_ZOOM), groups, court sizes and sports follow the view; zoomed out, they cover everything.
 const SCOPE_ZOOM = 7;
@@ -1992,13 +2016,13 @@ const playerGroups = idx => {
 const playerApps = idx => platforms.filter(p => idx < 0 || p.sp.includes(idx));
 const countWord = (n, one, many) => n + " " + (n === 1 ? one : many);
 const peopleCount = idx => playerGroups(idx).length + playerApps(idx).length;
-// The line under the sport picker: shown once a sport is picked, with the counts so it is clear there is something behind it ("Find players" stays for everyone).
+// The line under the sport picker: shown once a sport is picked, with the counts so it is clear there is something behind it.
 function showPeople() {
   const b = $("peopleBtn"), picks = pickedSports().filter(i => sports[i]), names = pickedNames();
   const g = picks.length ? playerGroups(-1).filter(s => names.has(s.sp)).length : 0, a = picks.length ? platforms.filter(p => picks.some(i => p.sp.includes(i))).length : 0;
   b.hidden = !(g + a);
   if (b.hidden) return;
-  b.textContent = "Find people to play " + (picks.length === 1 ? sports[picks[0]].n : "these sports") + " (" +
+  b.textContent = "Find people to play (" +
     [g ? countWord(g, "group", "groups") : "", a ? countWord(a, "app", "apps") : ""].filter(Boolean).join(", ") + ") ›";
 }
 function playerCard(s) {
@@ -2237,7 +2261,7 @@ function openGuide(idx, src) {
 function syncSportMore() {
   const box = $("sportmore"), s = state.sport >= 0 ? sports[state.sport] : null;
   box.hidden = [...box.querySelectorAll(":scope > div")].every(d => d.hidden || getComputedStyle(d).display === "none");
-  $("sportmore-t").textContent = s ? "More about " + s.n : "More about this sport";
+  $("sportmore-t").textContent = s ? "About " + s.n : "About this sport";
 }
 // "If you like X, try Y" (docs/sport_recommendation_plan.md, step 3): one optional card from a hand-made list (seed sport_related.csv, export key rl). Not learned and not a ranker.
 // Shown when the same sport was picked on 3 different days (counted only in this browser: cc.sportSeen) or when the picked sport has nothing in view.
@@ -2338,8 +2362,13 @@ function initControls() {
   $("modePlay").addEventListener("click", () => setMode("play"));
   $("modeTrips").addEventListener("click", () => setMode("trips"));   // stay-and-play trips (ADR 0036)
   $("modeWatch").addEventListener("click", () => setMode("watch"));   // one view: dated events to watch and recurring get-togethers to join
-  $("modePlayers").addEventListener("click", () => openPlayers(pickedSports(), "header"));
-  $("modeCourt").addEventListener("click", () => openCourt("header"));
+  $("modeCourt").addEventListener("click", () => { $("sportBox").open = false; openCourt("sport"); });
+  // The sport list drops over the panel: a click or tab elsewhere, or Escape, closes it.
+  document.addEventListener("pointerdown", e => { if (!$("sportBox").contains(e.target)) $("sportBox").open = false; });
+  $("sportBox").addEventListener("focusout", e => { if (e.relatedTarget && !$("sportBox").contains(e.relatedTarget)) $("sportBox").open = false; });
+  $("sportBox").addEventListener("keydown", e => { if (e.key === "Escape" && $("sportBox").open) { e.preventDefault(); $("sportBox").open = false; $("sportBox").querySelector("summary").focus(); } });
+  $("sportDone").addEventListener("click", () => { $("sportBox").open = false; $("sportBox").querySelector("summary").focus(); });
+  $("filtersBtn").addEventListener("click", () => setFilters($("filtersBox").hidden));
   $("closeCourt").addEventListener("click", () => $("court").close());
   $("courtShow").addEventListener("click", showCourtPicks);
   $("courtClear").addEventListener("click", () => { for (const c of document.querySelectorAll("#courtLike input")) c.checked = false; courtPicked(); });
@@ -2348,7 +2377,6 @@ function initControls() {
   $("closePlayers").addEventListener("click", () => $("players").close());
   $("closeGuide").addEventListener("click", () => $("guide").close());
   $("playersTell").href = REPORT_FORM;
-  $("sportClear").addEventListener("click", () => { setPicked([]); populateSports(); applyPick(); });
   sel.addEventListener("change", () => { if (sel.value === "-2") return; state.solo = false; state.soloPub = false; state.multi.clear(); state.sport = +sel.value; updateSportIcon(); renderActive(); if (state.sport >= 0 && sports[state.sport]) { bumpSportSeen(sports[state.sport].n); track("sport", sports[state.sport].n); trackD("sport-pick", sports[state.sport].n); } showAnywhere(); if (state.text) runSearch(true); else { refresh(); trackEmpty(); if (state.mode !== "play" || wallSportNow()) applyMode(true); } });
   const typed = debounce(e => { state.text = e.target.value.trim().toLowerCase(); renderActive(); reSearch(true); }, 350);
   $("q").addEventListener("input", typed);
@@ -2385,16 +2413,11 @@ function initControls() {
     track(up ? "sheet-up" : "sheet-down");
     setTimeout(() => map && map.resize(), 50);
   });
-  $("listtoggle").addEventListener("click", () => {
-    const off = $("panel").classList.toggle("listoff");
-    $("listtoggle").textContent = off ? "Show list" : "Hide list";
-    $("listtoggle").setAttribute("aria-expanded", String(!off));
-  });
   $("keytoggle").addEventListener("click", () => { const open = $("mapkey").hidden; setKey(open); if (open) track("map-key"); });
-  $("clearFilters").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); $("reset").click(); });
+  $("clearFilters").addEventListener("click", () => $("reset").click());
   $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier = 0; populateSports(); state.text = ""; state.on.clear(); state.today = false; state.age = ""; state.offers.clear(); syncControls(); refresh(); });
   $("offerBox").hidden = !venues.some(v => v.o);
-  for (const ev of ["input", "change"]) document.querySelector(".controls").addEventListener(ev, hideResume);   // the "picked up where you left off" note goes once they change something
+  for (const ev of ["input", "change"]) $("panel").addEventListener(ev, hideResume);   // the "picked up where you left off" note goes once they change something
   $("nearMe").addEventListener("click", () => {
     if (!navigator.geolocation) return setSearchNote("Your browser does not support location. Search by city or ZIP instead.");
     setSearchNote("");
@@ -2409,7 +2432,7 @@ function initControls() {
 }
 function initCoverage() {
   const m = DATA.meta;
-  // the numbers are proof, not the opener: they sit in the footer next to the coverage dialog (product brief, 2026-10-22)
+  // the numbers are proof, not the opener: they sit in the About dialog with the credits (product brief)
   $("stats").textContent = fmt(m.venues) + " places mapped" + (m.hitting_walls ? " (" + fmt(m.hitting_walls) + " of them hitting walls)" : "") + " · " + m.sports_with_venues + " of " + m.sports_total + " racket sports found"
     + (DATA.venues.some(v => v.r === "NV") ? "" : " · California only so far; Nevada coming next");   // honest until Nevada data loads (ADR 0014)
   $("covIntro").textContent = "This map combines OpenStreetMap courts and hitting walls with the Overture Maps places dataset. " + fmt(m.named) + " of " + fmt(m.venues) +
@@ -2419,7 +2442,7 @@ function initCoverage() {
   const order = {covered: 0, sparse: 1, possible_only: 2, tagged_none_found: 3, not_found: 4};
   [...sports].sort((a, b) => (order[a.s] - order[b.s]) || (b.v - a.v)).forEach(s =>
     body.append(el("tr", {}, el("td", {text: s.n}), el("td", {}, el("span", {class: "st " + s.s, text: s.s})), el("td", {class: "n", text: fmt(s.v)}))));
-  $("openCoverage").addEventListener("click", () => { $("about").close(); $("coverage").showModal(); });   // the link now sits inside About
+  $("openCoverage").addEventListener("click", () => { $("about").close(); $("coverage").showModal(); });   // the link sits inside About
   $("closeCoverage").addEventListener("click", () => $("coverage").close());
   const mx = DATA.venues.filter(v => v.r === "MX");   // Mexican pins add the Mexico country pick; the home view frames them too
   const ca = DATA.venues.filter(v => v.r === "BC");   // Canadian pins add the Canada country pick (British Columbia; ADR 0042)
@@ -2469,7 +2492,6 @@ loadVenueData().then(async d => {
   }
   readHash(); initControls(); initCoverage(); syncControls();
   if (resumed) showResume();
-  if (store.get("welcomed", false)) document.querySelector(".welcome").hidden = true; else store.set("welcomed", true);   // the intro line shows on the first visit only (About keeps it)
   initMap();
   const askBox = window.AskWidget ? AskWidget.mount(d, askContext, {ready: () => loadDetails().catch(() => {}), opened: trackAskOpen, answered: trackAsk, feedback: trackAskFeedback, showOnMap: askShowOnMap}) : null;   // ask pop-up (ADR 0033); the page works without it
   const askParam = new URLSearchParams(location.search).get("ask");   // ?ask opens the box (the old Ask the data page sends visitors here); ?ask=<question> asks it

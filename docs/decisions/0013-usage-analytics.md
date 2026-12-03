@@ -18,7 +18,7 @@ We need real usage numbers (for deciding what to build, for the feedback round, 
 | `event/osm-edit` | the "Fix on OpenStreetMap" link was clicked |
 | `event/sport` (title = sport name) | a sport was picked in the dropdown (sport names are public, not personal) |
 
-- When on, the page footer says so.
+- When on, the page says so (in the About dialog since 2026-12-03; before that, the footer).
 - A failing or blocked analytics script must never break the map (all calls are wrapped).
 
 Added 2026-10-23 (pre-beta): further events, all with the detail in the path (`event/<name>/<detail>`): `linkout-domain`, `linkout-kind`, `linkout-sport`, `sport-pick`, `empty-play`/`empty-watch`, `search-miss`, `mode`, `filter`. Same rules: fixed vocabularies only, no typed text. `make usage` exports the counts and prints the metrics below; list and questions in `docs/goat_analysis.md`.
