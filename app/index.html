@@ -146,6 +146,9 @@
   .badge.c { color: var(--ok); border-color: var(--ok); } .badge.p { color: var(--accent); border-color: var(--accent); }
   .badge.i { color: var(--warn); border-color: var(--warn); }
   .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  #activeRow[hidden], #litInfRow[hidden] { display: none; }
+  #activeRow .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 6px 3px 10px; font-size: 13px; background: var(--chip-on); border-color: var(--accent); }
+  #activeRow .chip::after { content: "\00d7"; font-size: 16px; line-height: 1; color: var(--muted); }
   .tabs { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--bg); }
   .tab { flex: 1 1 auto; min-height: 34px; padding: 4px 8px; border: 0; border-radius: var(--r-pill); background: none; color: var(--text); font-size: 13.5px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background-color var(--ease); }
   .tab:hover { background: var(--hover); }
@@ -381,6 +384,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <button class="link" id="clearFilters" type="button" hidden>Clear</button>
     </div>
     <div class="courtrow"><span class="or">or</span><button id="modeCourt" type="button" aria-haspopup="dialog">Find by court size</button></div>
+    <div class="chips playonly" id="activeRow" role="group" aria-label="Filters on: tap one to turn it off" hidden></div>
     <div id="filtersBox" role="group" aria-label="Filters" hidden>
     <div class="fgroups playonly">
     <div class="chips" id="presets" role="group" aria-label="Quick filters: each turns on a set of filters at once">
@@ -427,19 +431,23 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
     <div>
       <span class="l">Lights</span>
-      <div class="chips" id="chipsLights" role="group" aria-label="Lights (only what the map tags: most courts are not tagged either way)">
-        <button class="chip" data-k="lit" aria-pressed="false" title="Courts tagged as lit in OpenStreetMap. Hand-added places are not checked for lights, so many lit courts are not listed here">Lit (tagged)</button>
-        <button class="chip" data-k="litinf" aria-pressed="false" title="Inferred, not tagged: indoor courts are almost always lit, so venues with indoor courts are listed here. Check the venue before you go">Lit (inferred, indoor)</button>
-        <button class="chip" id="chipUnlit" data-k="unlit" aria-pressed="false" hidden title="Courts tagged as having no lights in OpenStreetMap">Unlit (tagged)</button>
-        <button class="chip" data-k="litunk" aria-pressed="false" title="No lights information yet: the map does not say either way, so these may or may not be lit">Unknown</button>
+      <div class="seg" id="chipsLights" role="group" aria-label="Lights (only what the map tags: most courts are not tagged either way)">
+        <button class="chip" data-seg="lights" data-any aria-pressed="true">Any</button>
+        <button class="chip" data-seg="lights" data-k="lit" aria-pressed="false" title="Courts tagged as lit in OpenStreetMap. Hand-added places are not checked for lights, so many lit courts are not listed here">Lit</button>
+        <button class="chip" id="chipUnlit" data-seg="lights" data-k="unlit" aria-pressed="false" hidden title="Courts tagged as having no lights in OpenStreetMap">Unlit</button>
+        <button class="chip" data-seg="lights" data-k="litunk" aria-pressed="false" title="No lights information yet: the map does not say either way, so these may or may not be lit">Not stated</button>
+      </div>
+      <div class="chips" id="litInfRow" hidden style="margin-top:6px">
+        <button class="chip" data-k="litinf" aria-pressed="false" title="Inferred, not tagged: indoor courts are almost always lit, so venues with indoor courts are listed here. Check the venue before you go">Also indoor courts (inferred lit)</button>
       </div>
     </div>
     <div>
       <span class="l">Cost to play</span>
-      <div class="chips" id="chipsFee" role="group" aria-label="Cost to play (only what a tag or a public page states: most courts say neither)">
-        <button class="chip" data-k="free" aria-pressed="false" title="Free to play, as an OpenStreetMap fee=no tag or a public page we quote says. An untagged public park court is not counted: many free courts are not listed here">Free</button>
-        <button class="chip" id="chipPaid" data-k="paid" aria-pressed="false" hidden title="A fee to play, as an OpenStreetMap fee=yes tag or a public page we quote says (some places are free at some times and paid at others)">Paid</button>
-        <button class="chip" data-k="feeunk" aria-pressed="false" title="No cost information yet: neither a tag nor a page we read says, so these may be free or paid">Unknown</button>
+      <div class="seg" id="chipsFee" role="group" aria-label="Cost to play (only what a tag or a public page states: most courts say neither)">
+        <button class="chip" data-seg="fee" data-any aria-pressed="true">Any</button>
+        <button class="chip" data-seg="fee" data-k="free" aria-pressed="false" title="Free to play, as an OpenStreetMap fee=no tag or a public page we quote says. An untagged public park court is not counted: many free courts are not listed here">Free</button>
+        <button class="chip" id="chipPaid" data-seg="fee" data-k="paid" aria-pressed="false" hidden title="A fee to play, as an OpenStreetMap fee=yes tag or a public page we quote says (some places are free at some times and paid at others)">Paid</button>
+        <button class="chip" data-seg="fee" data-k="feeunk" aria-pressed="false" title="No cost information yet: neither a tag nor a page we read says, so these may be free or paid">Not stated</button>
       </div>
     </div>
     <div>
@@ -447,7 +455,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <div class="chips" id="chipsGaps" role="group" aria-label="Data gaps">
         <button class="chip" data-k="web" aria-pressed="false">Has website</button>
         <button class="chip" data-k="named" aria-pressed="false">Named only</button>
-        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Unknown</button>
+        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Indoor/outdoor not stated</button>
       </div>
     </div>
     <div id="offerBox" hidden>
@@ -1876,9 +1884,9 @@ function syncSurface() {
   }
   $("surfBox").hidden = !show;
 }
-// What is picked already shows in place (the Sport menu, the search box, pressed chips, "Filters (N on)"), so there is no separate row of filter chips; one "Clear" link beside Filters resets them.
+// What is picked shows in place (the Sport menu, the search box, "Filters (N on)") and the filters that are on also sit in one removable row under the sport picker; one "Clear" link beside Filters resets them.
 function renderActive() {
-  syncSurface();
+  syncSurface(); renderActiveRow();
   const any = state.mode === "play" && (state.sport >= 0 || multiOn() || state.solo || state.tier || state.text || state.on.size || state.offers.size);
   $("clearFilters").hidden = !any;
   const nOn = state.mode === "play" ? filtersOn() : 0;   // the filter groups are play-only; Watch and Vacations keep just Country and State in there
@@ -1890,6 +1898,23 @@ function setFilters(open) { $("filtersBox").hidden = !open; $("filtersBtn").setA
 const PRESETS = {rainy: {label: "Rainy day", why: "Indoor, stated or inferred as shown above", on: ["indoor"], offers: ""}, freelit: {label: "Free and lit", why: "Free and lit, as tagged or stated above", on: ["free", "lit"], offers: ""}, openplay: {label: "Open play, public", why: "Public, and lists open play (check its link for times)", on: ["public"], offers: "O"}};
 function presetActive(n) { const d = PRESETS[n]; return state.on.size === d.on.length && d.on.every(k => state.on.has(k)) && state.offers.size === d.offers.length && [...d.offers].every(c => state.offers.has(c)); }
 const filtersOn = () => state.on.size + state.offers.size + (state.tier ? 1 : 0);
+// Segmented controls (Lights, Cost): one pick per group, "Any" clears it. They still write the same state.on keys, so links, presets and counts are unchanged.
+const SEGS = {lights: ["lit", "litinf", "unlit", "litunk"], fee: ["free", "paid", "feeunk"]};
+const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members: "Private / members", opennow: "Open now", sand: "Sand / beach", clay: "Clay", grass: "Grass", hard: "Hard", lit: "Lit (tagged)", litinf: "Lit (inferred, indoor)", unlit: "Unlit (tagged)", litunk: "Lights not stated", free: "Free", paid: "Paid", feeunk: "Cost not stated", web: "Has website", named: "Named only", setunk: "Indoor/outdoor not stated"};
+// The filters that are on, as one removable chip each, shown even while the Filters box is folded. Sport and search text already show in their own boxes.
+function renderActiveRow() {
+  const row = $("activeRow"); if (!row) return;
+  const items = [];   // [label, turn it off, true when that handler already refreshes]
+  for (const k of state.on) items.push([FLABEL[k] || k, () => state.on.delete(k)]);
+  for (const c of state.offers) { const b = document.querySelector('[data-o="' + c + '"]'); items.push([b ? b.textContent : c, () => state.offers.delete(c)]); }
+  if (state.tier) { const b = document.querySelector('#tiers [data-t="' + state.tier + '"]'); if (b) items.push([b.textContent, () => b.click(), true]); }
+  row.replaceChildren(...items.map(([label, off, done]) => {
+    const b = el("button", {class: "chip", type: "button", text: label, title: "Turn off", "aria-label": "Turn off filter: " + label});
+    b.addEventListener("click", () => { off(); if (!done) { syncControls(); reSearch(false); } });
+    return b;
+  }));
+  row.hidden = !items.length || state.mode !== "play";
+}
 function syncControls() {
   renderActive();
   $("sport").value = String(state.sport); $("q").value = state.text;
@@ -1900,6 +1925,11 @@ function syncControls() {
   if (HAS_PAID !== null) { $("chipPaid").hidden = !HAS_PAID; if (!HAS_PAID) state.on.delete("paid"); }
   if (HAS_UNLIT !== null) { $("chipUnlit").hidden = !HAS_UNLIT; if (!HAS_UNLIT) state.on.delete("unlit"); }
   for (const b of document.querySelectorAll("[data-k]")) b.setAttribute("aria-pressed", state.on.has(b.dataset.k));
+  for (const b of document.querySelectorAll("[data-seg]")) {   // segmented controls: "Any" is pressed when nothing in its group is; "Lit" also shows for the inferred-lit pick alone (old links)
+    const keys = SEGS[b.dataset.seg];
+    b.setAttribute("aria-pressed", "k" in b.dataset ? state.on.has(b.dataset.k) || (b.dataset.k === "lit" && state.on.has("litinf")) : !keys.some(k => state.on.has(k)));
+  }
+  $("litInfRow").hidden = !(state.on.has("lit") || state.on.has("litinf"));
   if (state.tier || state.offers.size || document.querySelector('#moreFilters2 [data-k][aria-pressed="true"]')) $("moreFilters2").open = true;   // an active chip is never left hidden
   for (const b of document.querySelectorAll("[data-preset]")) b.setAttribute("aria-pressed", presetActive(b.dataset.preset));
   $("openNote").hidden = !state.on.has("opennow");
@@ -2409,7 +2439,15 @@ function initControls() {
   });
   $("todayChip").addEventListener("click", () => { state.today = !state.today; syncControls(); reSearch(false); if (state.today) trackD("filter", "today"); });
   $("ageSel").addEventListener("change", () => { state.age = +$("ageSel").value; syncControls(); reSearch(false); if (state.age) trackD("filter", "age"); });   // the bracket itself is not counted
-  for (const b of document.querySelectorAll("[data-k]")) b.addEventListener("click", () => {
+  for (const b of document.querySelectorAll("[data-seg]")) b.addEventListener("click", () => {   // one pick per group; "Any" clears it
+    const keys = SEGS[b.dataset.seg], k = b.dataset.k;
+    if (k && state.on.has(k)) return;
+    for (const x of keys) state.on.delete(x);
+    if (k) state.on.add(k);
+    syncControls(); reSearch(false);
+    if (k) { trackD("filter", k); if (!state.text) trackEmpty(); }
+  });
+  for (const b of document.querySelectorAll("[data-k]:not([data-seg])")) b.addEventListener("click", () => {
     const k = b.dataset.k; state.on.has(k) ? state.on.delete(k) : state.on.add(k); syncControls(); reSearch(false);
     if (state.on.has(k)) { trackD("filter", k); if (!state.text) trackEmpty(); }
   });
