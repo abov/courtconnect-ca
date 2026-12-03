@@ -466,7 +466,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
     <div class="tabs" role="group" aria-label="What are you looking for?">
       <button class="tab" id="modePlay" type="button" aria-pressed="true">Play</button>
-      <button class="tab" id="modeWatch" type="button" aria-pressed="false">Watch and meet</button>
+      <button class="tab" id="modeWatch" type="button" aria-pressed="false">Events</button>
       <button class="tab" id="modeTrips" type="button" aria-pressed="false" title="Racket vacations" hidden>Vacations</button>
     </div>
     <div class="watchrow watchonly">
@@ -493,7 +493,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     <button id="reset" type="button" hidden>Clear filters</button>   <!-- script hook only: the "Clear" link beside Filters is the visible way -->
   </div>
 
-  <div id="listbar"><div id="count" aria-live="polite"></div><button class="link playonly" id="keytoggle" type="button" aria-expanded="false" aria-controls="mapkey">Map key</button></div>
+  <div id="listbar"><div id="count" aria-live="polite"></div><button class="link playonly" id="keytoggle" type="button" aria-expanded="false" aria-controls="mapkey" aria-label="Map key" title="Map key">Key</button></div>
   <div id="mapkey" class="playonly" hidden>
     <div class="legend" aria-label="Pin colours and rings">
       <span><span class="dot" style="background:var(--pin-c)"></span>Name confirmed</span>
@@ -650,7 +650,7 @@ function trackAsk(r) {
     if (m.where) trackD("ask-where", m.where);
   } catch (e) { /* ignore */ }
 }
-// "Show on map" under an Ask box answer: the right mode (Play, or Watch and meet for events and groups), the answer's sport when the list has it, then the place.
+// "Show on map" under an Ask box answer: the right mode (Play, or Events for events and groups), the answer's sport when the list has it, then the place.
 function askShowOnMap(m) {
   try {
     if (m.mode === "watch" || m.mode === "play") setMode(m.mode);
@@ -761,7 +761,7 @@ document.addEventListener("visibilitychange", () => {
 function hideResume() { $("resume").hidden = true; }
 function showResume() {
   const n = state.on.size + state.offers.size;
-  const bits = [state.mode === "watch" ? "Watch and meet" : state.mode === "trips" ? "Racket vacations" : "", pickedSports().filter(i => sports[i]).map(i => sports[i].n).join(" + "), state.text ? "“" + state.text + "”" : "", n ? n + (n === 1 ? " filter" : " filters") : ""].filter(Boolean);
+  const bits = [state.mode === "watch" ? "Events" : state.mode === "trips" ? "Racket vacations" : "", pickedSports().filter(i => sports[i]).map(i => sports[i].n).join(" + "), state.text ? "“" + state.text + "”" : "", n ? n + (n === 1 ? " filter" : " filters") : ""].filter(Boolean);
   if (!bits.length) return;
   const b = el("button", {class: "link", type: "button", text: "Start over"});
   b.addEventListener("click", () => {
@@ -1778,7 +1778,8 @@ function updateCount() {
     const inView = current.filter(pin), cv = state.solo || wallSportNow() ? [] : inView.filter(v => !isWall(v));   // courts are counted at court venues; walls have their own count
     let courts = 0, known = 0;
     for (const v of cv) { const c = venueCourts(v); courts += c || 1; if (c) known++; }   // a venue with no listed count has at least 1 court
-    const kids = [el("b", {text: fmt(inView.length)}), document.createTextNode(noun(inView.length, " venue", " venues") + " in view" + (inView.length !== current.length ? " of " + fmt(current.length) : ""))];
+    const part = inView.length !== current.length;   // "12 of 40 venues": the noun follows the total
+    const kids = [el("b", {text: fmt(inView.length)}), document.createTextNode((part ? " of " + fmt(current.length) : "") + noun(part ? current.length : inView.length, " venue", " venues"))];
     if (cv.length) kids.push(document.createTextNode(" · at least "), el("b", {text: fmt(courts)}), document.createTextNode(noun(courts, " court", " courts")));
     const wn = inView.reduce((s, v) => s + wallsIn(v), 0), wall = current.reduce((s, v) => s + wallsIn(v), 0);
     if (wall) kids.push(document.createTextNode(" · "), el("b", {text: fmt(wn)}), document.createTextNode(noun(wn, " hitting wall", " hitting walls")));
@@ -1791,12 +1792,13 @@ function updateCount() {
   box.title = "";
   if (state.mode === "trips") {
     const nt = viewTrips.filter(pin).length;
-    box.replaceChildren(el("b", {text: fmt(nt)}), document.createTextNode(noun(nt, " racket vacation", " racket vacations") + " in view" + (nt !== viewTrips.length ? " of " + fmt(viewTrips.length) : "")));
+    const part = nt !== viewTrips.length;
+    box.replaceChildren(el("b", {text: fmt(nt)}), document.createTextNode((part ? " of " + fmt(viewTrips.length) : "") + noun(part ? viewTrips.length : nt, " racket vacation", " racket vacations")));
     return;
   }
   const ne = viewEv.filter(pin).length, ns = viewSoc.filter(pin).length;
   box.replaceChildren(el("b", {text: fmt(ne)}), document.createTextNode(noun(ne, " dated event", " dated events") + " · "), el("b", {text: fmt(ns)}),
-    document.createTextNode(noun(ns, " recurring get-together", " recurring get-togethers") + " in view"));
+    document.createTextNode(noun(ns, " recurring get-together", " recurring get-togethers")));
 }
 function refresh() {
   renderActive();
