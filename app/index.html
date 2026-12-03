@@ -52,7 +52,7 @@
   #panel { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
   #sheetHandle { display: none; }   /* phones only, see the max-width: 800px block */
   #map { min-height: 0; }
-  /* Panel, top to bottom: header (logo + About), search row, sport + Filters, "or find by court size", find-people line, tabs, count + list. Phones: .top floats over the map (max-width: 800px block). */
+  /* Panel, top to bottom: header (logo + About), search row, tabs, sport + Filters (Play only), "or find by court size", find-people line, count + list. Phones: .top floats over the map (max-width: 800px block). */
   header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 16px; border-bottom: 2px solid var(--hi); }
   h1 { font: 800 19px/1.2 var(--font-head); letter-spacing: -.02em; margin: 0; color: var(--accent); display: flex; align-items: center; gap: 8px; }
   .infobtn { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: var(--accent); cursor: pointer; }
@@ -60,10 +60,9 @@
   .infobtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
   .infobtn img { display: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  h2, h3, h4, .nm, .seg .chip, .tab, #filtersBtn, .callout b, #list li.lh, #list li.thisweek .lh2, label.l, .join h3 { font-family: var(--font-head); }
+  h2, h3, h4, .nm, .seg .chip, .tab, #filtersBtn, .callout b, #list li.lh, #list li.thisweek .lh2, .frow > .k, .join h3 { font-family: var(--font-head); }
   .nm { letter-spacing: -.005em; }
   .controls { padding: 8px 16px 10px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }   /* minmax: a wide child scrolls inside the panel instead of stretching it */
-  label.l { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 3px; }
   select, input[type=search] { width: 100%; padding: 7px 9px; font: inherit; color: var(--text); background: var(--bg);
          border: 1px solid var(--line); border-radius: var(--r-sm); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -111,7 +110,7 @@
   .searchrow { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; } .searchrow > div { flex: 1; min-width: 0; } .searchrow .chip { flex: none; min-height: 39px; border-radius: var(--r-sm); }
   .searchrow #nearMe { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; color: var(--accent); }
   #nearMe svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; } #nearMe svg .f { fill: currentColor; stroke: none; }
-  .locrow { display: flex; gap: 8px; } .locrow > div { flex: 1; min-width: 0; }
+  .locrow { display: flex; flex-wrap: wrap; gap: 8px; } .locrow > div { flex: 1 1 112px; min-width: 0; }
   .mlist { display: grid; gap: 2px; max-height: 38vh; overflow: auto; border: 1px solid var(--line, #8885); border-radius: 8px; padding: 4px; }
   .mlist label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
   .mlist label:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -139,9 +138,16 @@
   #filtersBtn { flex: none; min-height: 39px; border-radius: var(--r-sm); font-weight: 600; }
   #filtersBtn.on, #filtersBtn[aria-expanded=true] { background: var(--chip-on); border-color: var(--accent); }
   #clearFilters { flex: none; font-size: 13px; } #clearFilters[hidden] { display: none; }
-  #filtersBox { display: grid; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-md); }
+  #filtersBox { display: grid; gap: 8px; padding: 10px 8px; border: 1px solid var(--line); border-radius: var(--r-md); }
   #filtersBox[hidden] { display: none; }
-  .fgroups { display: grid; gap: 10px; }
+  /* One list, labels down the side. A row that does not apply is hidden with its label. */
+  .frow { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 6px; align-items: start; }
+  .frow[hidden] { display: none; }
+  .frow > .k { display: flex; align-items: center; min-height: 30px; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--muted); }
+  .frow .chips { gap: 5px; } .frow .chip { min-height: 30px; padding: 4px 8px; font-size: 12.5px; }
+  .frow > p { grid-column: 1 / -1; margin: 0; }
+  #jumpRow { padding-top: 8px; border-top: 1px solid var(--line); }
+  #jumpRow select { min-height: 30px; padding: 3px 4px; font-size: 13px; }
   .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; white-space: nowrap; }
   .badge.c { color: var(--ok); border-color: var(--ok); } .badge.p { color: var(--accent); border-color: var(--accent); }
   .badge.i { color: var(--warn); border-color: var(--warn); }
@@ -208,7 +214,6 @@
   .legend[hidden] { display: none; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
   .chip[hidden] { display: none; }
-  #moreFilters2 > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
   .dlg-b .lead { font: 800 17px/1.3 var(--font-head); margin-top: 0; }
   /* Venue popup: a status band at the top (green confirmed name, blue listed business, gold guessed name, grey unnamed: the pin colours) and sections split by thin rules. The colour repeats the text badge, never replaces it. */
   .vhead { --band: var(--muted); margin: -14px -16px 8px; padding: 10px 16px 6px; border-top: 4px solid var(--band); border-radius: var(--r-md) var(--r-md) 0 0; background: var(--panel); }
@@ -266,27 +271,28 @@
   /* Touch: every standalone control gets a 44 px target (the `.searchrow` chip rule above is more specific than the generic coarse rule, so it is repeated here). Text links inside popup lines keep their look and grow only their hit area. */
   @media (pointer: coarse) {
     button.link, #listbar .link { min-height: 44px; padding-left: 8px; padding-right: 8px; }
-    #modeCourt { min-height: 44px; }
+    #modeCourt, .frow > .k, .frow .chip, #jumpRow select, .watchrow select { min-height: 44px; }
     .maplibregl-popup-content button.share, .maplibregl-popup-content a.btn { min-height: 44px; }
     .maplibregl-popup-content a.btn { display: inline-flex; align-items: center; }
     .maplibregl-popup-content p a:not(.btn):not(.act) { display: inline-block; padding: 13px 4px; margin: -13px -4px; }
-    details.srcs summary, #moreFilters2 > summary, .sportinfo > summary { padding: 13px 0; } .sportinfo { padding-top: 0; padding-bottom: 0; }
+    details.srcs summary, .sportinfo > summary { padding: 13px 0; } .sportinfo { padding-top: 0; padding-bottom: 0; }
     .maplibregl-popup-close-button { width: 44px; height: 44px; font-size: 22px; }
     .maplibregl-popup-content h2 { padding-right: 36px; }
     .maplibregl-ctrl-group button { width: 44px; height: 44px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  /* Desktop: the list keeps room for several rows; the panel scrolls when the window is shorter than that (or Filters is open). */
+  /* Desktop: the list keeps room for several rows; the panel scrolls when the window is shorter than that (or Filters is open). The Filters box scrolls inside itself on a short screen. */
   @media (min-width: 801px) {
     #panel { overflow-y: auto; }
     #list { flex: 1 0 320px; }
+    #filtersBox { max-height: max(240px, calc(100vh - 300px)); overflow-y: auto; }
   }
   @media (max-width: 800px) {
     body { grid-template-columns: 1fr; }
     #panel { overflow-y: auto; }
     #list { overflow: visible; flex: none; }
     .controls { padding: 6px 14px 10px; }
-    /* phones: logo (opens About), search and Near me float as one pill over the map; the sheet holds sport + Filters, court size, the tabs and the list */
+    /* phones: logo (opens About), search and Near me float as one pill over the map; the sheet holds the tabs, sport + Filters, court size and the list */
     .top { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--shadow); }
     header { flex: none; padding: 0; border: 0; }
     h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -324,7 +330,9 @@
     /* Readability: the desktop type is 11.5-12.5 px in many places, too small at arm's length. Raise it. */
     .seg .chip { padding: 6px 12px; font-size: 14px; }
     .tab { font-size: 14px; }
-    label.l { font-size: 13px; margin-bottom: 4px; }
+    .frow > .k { font-size: 13px; }
+    .frow .chip { font-size: 13.5px; padding-left: 10px; padding-right: 10px; }
+    #jumpRow select { font-size: 16px; }
     .note, .suggest .fine, summary, .sportinfo summary { font-size: 14px; }
     .meta, #list .meta, #count, .legend { font-size: 13.5px; }
     #list .nm { font-size: 15px; }
@@ -368,6 +376,11 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 
   <div class="controls">
     <p id="searchnote" class="note" hidden aria-live="polite"></p>
+    <div class="tabs" role="group" aria-label="What are you looking for?">
+      <button class="tab" id="modePlay" type="button" aria-pressed="true">Play</button>
+      <button class="tab" id="modeWatch" type="button" aria-pressed="false">Events</button>
+      <button class="tab" id="modeTrips" type="button" aria-pressed="false" title="Racket vacations" hidden>Vacations</button>
+    </div>
     <div class="sportrow">
       <span class="sr" id="sportL">Sport (tick one or more)</span>
       <span id="sporticon" class="sico" aria-hidden="true"></span><select id="sport" hidden aria-hidden="true" tabindex="-1"></select>
@@ -382,100 +395,83 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
     <div class="courtrow"><span class="or">or</span><button id="modeCourt" type="button" aria-haspopup="dialog">Find by court size</button></div>
     <div id="filtersBox" role="group" aria-label="Filters" hidden>
-    <div class="fgroups playonly">
-    <div class="chips" id="presets" role="group" aria-label="Quick filters: each turns on a set of filters at once">
-      <button class="chip" data-preset="rainy" aria-pressed="false" title="Turns on: Indoor (includes inferred indoor, labelled inferred in the popup). Tap again to clear">Rainy day</button>
-      <button class="chip" data-preset="freelit" aria-pressed="false" title="Turns on: Free + Lit (tagged). Only what a tag or public page states, so many free, lit courts are not listed. Tap again to clear">Free and lit</button>
-      <button class="chip" data-preset="openplay" aria-pressed="false" title="Turns on: Open play + Public. Open play is what a venue lists; check the link for times. Tap again to clear">Open play, public</button>
-    </div>
-    <div>
-      <span class="l">Indoor or outdoor</span>
-      <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
-        <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
-        <button class="chip" data-k="outdoor" aria-pressed="false" title="Includes courts mapped without a tag, which are most likely outdoor (inferred)">Outdoor</button>
+      <div class="frow"><span class="k">Who</span>
+        <div class="chips" id="chipsInfo" role="group" aria-label="Who can play, and open now">
+          <button class="chip" data-k="public" aria-pressed="false">Public</button>
+          <button class="chip" data-k="members" aria-pressed="false">Private / members</button>
+          <button class="chip" data-k="opennow" aria-pressed="false" title="Only places whose posted OpenStreetMap hours say open at this moment, in the place's own time zone. Places with no posted hours, or hours we cannot read, are left out">Open now (posted hours)</button>
+        </div>
+        <p class="meta" id="openNote" hidden>Open now uses hours posted on OpenStreetMap, which RacketConnect has not checked, and ignores holidays. Places with no posted hours (most courts) are left out, not closed.</p>
       </div>
-    </div>
-    <div>
-      <span class="l">Access and info</span>
-      <div class="chips" id="chipsInfo">
-        <button class="chip" data-k="public" aria-pressed="false">Public</button>
-        <button class="chip" data-k="members" aria-pressed="false">Private / members</button>
-        <button class="chip" data-k="opennow" aria-pressed="false" title="Only places whose posted OpenStreetMap hours say open at this moment, in the place's own time zone. Places with no posted hours, or hours we cannot read, are left out">Open now (posted hours)</button>
+      <div class="frow"><span class="k">Court</span>
+        <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
+          <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
+          <button class="chip" data-k="outdoor" aria-pressed="false" title="Includes courts mapped without a tag, which are most likely outdoor (inferred)">Outdoor</button>
+        </div>
       </div>
-      <p class="meta" id="openNote" hidden>Open now uses hours posted on OpenStreetMap, which RacketConnect has not checked, and ignores holidays. Places with no posted hours (most courts) are left out, not closed.</p>
-    </div>
-    <details id="moreFilters2">
-    <summary>More filters</summary>
-    <div style="display:grid; gap:10px; margin-top:10px">
-    <div id="tierBox">
-      <span class="l">How organized the sport is</span>
-      <div class="chips" id="tiers" role="group" aria-label="How organized the sport is (inferred from the sport sheet)">
-        <button class="chip" type="button" data-t="1" aria-pressed="false" title="Sports with a world federation and organized competition (inferred)">Established</button>
-        <button class="chip" type="button" data-t="2" aria-pressed="false" title="Competitive sports with a named governing body (inferred)">Organized</button>
-        <button class="chip" type="button" data-t="3" aria-pressed="false" title="Casual or recreational sports, no governing body listed (inferred)">Casual</button>
+      <div class="frow" id="surfBox"><span class="k">Surface</span>
+        <div class="chips" id="chipsPlay" role="group" aria-label="Surface">
+          <button class="chip" data-k="hard" aria-pressed="false" title="Includes untagged outdoor pickleball, park tennis and basketball-shared courts, most likely hard (inferred)">Hard</button>
+          <button class="chip" data-k="clay" aria-pressed="false">Clay</button>
+          <button class="chip" data-k="grass" aria-pressed="false">Grass</button>
+          <button class="chip" data-k="sand" aria-pressed="false" title="Includes courts of sand-only sports with no surface tag (inferred)">Sand / beach</button>
+        </div>
       </div>
-      <p id="tiernote" class="note" hidden></p>
-    </div>
-    <div id="surfBox">
-      <span class="l">Surface</span>
-      <div class="chips" id="chipsPlay">
-        <button class="chip" data-k="sand" aria-pressed="false" title="Includes courts of sand-only sports with no surface tag (inferred)">Sand / beach</button>
-        <button class="chip" data-k="clay" aria-pressed="false">Clay</button>
-        <button class="chip" data-k="grass" aria-pressed="false">Grass</button>
-        <button class="chip" data-k="hard" aria-pressed="false" title="Includes untagged outdoor pickleball, park tennis and basketball-shared courts, most likely hard (inferred)">Hard</button>
+      <div class="frow"><span class="k">Lights</span>
+        <div class="chips" id="chipsLights" role="group" aria-label="Lights (only what the map tags: most courts are not tagged either way)">
+          <button class="chip" data-k="lit" aria-pressed="false" title="Courts tagged as lit in OpenStreetMap. Hand-added places are not checked for lights, so many lit courts are not listed here">Lit (tagged)</button>
+          <button class="chip" data-k="litinf" aria-pressed="false" title="Inferred, not tagged: indoor courts are almost always lit, so venues with indoor courts are listed here. Check the venue before you go">Lit (inferred, indoor)</button>
+          <button class="chip" id="chipUnlit" data-k="unlit" aria-pressed="false" hidden title="Courts tagged as having no lights in OpenStreetMap">Unlit (tagged)</button>
+        </div>
       </div>
-    </div>
-    <div>
-      <span class="l">Lights</span>
-      <div class="chips" id="chipsLights" role="group" aria-label="Lights (only what the map tags: most courts are not tagged either way)">
-        <button class="chip" data-k="lit" aria-pressed="false" title="Courts tagged as lit in OpenStreetMap. Hand-added places are not checked for lights, so many lit courts are not listed here">Lit (tagged)</button>
-        <button class="chip" data-k="litinf" aria-pressed="false" title="Inferred, not tagged: indoor courts are almost always lit, so venues with indoor courts are listed here. Check the venue before you go">Lit (inferred, indoor)</button>
-        <button class="chip" id="chipUnlit" data-k="unlit" aria-pressed="false" hidden title="Courts tagged as having no lights in OpenStreetMap">Unlit (tagged)</button>
-        <button class="chip" data-k="litunk" aria-pressed="false" title="No lights information yet: the map does not say either way, so these may or may not be lit">Unknown</button>
+      <div class="frow"><span class="k">Cost</span>
+        <div class="chips" id="chipsFee" role="group" aria-label="Cost to play (only what a tag or a public page states: most courts say neither)">
+          <button class="chip" data-k="free" aria-pressed="false" title="Free to play, as an OpenStreetMap fee=no tag or a public page we quote says. An untagged public park court is not counted: many free courts are not listed here">Free</button>
+          <button class="chip" id="chipPaid" data-k="paid" aria-pressed="false" hidden title="A fee to play, as an OpenStreetMap fee=yes tag or a public page we quote says (some places are free at some times and paid at others)">Paid</button>
+        </div>
       </div>
-    </div>
-    <div>
-      <span class="l">Cost to play</span>
-      <div class="chips" id="chipsFee" role="group" aria-label="Cost to play (only what a tag or a public page states: most courts say neither)">
-        <button class="chip" data-k="free" aria-pressed="false" title="Free to play, as an OpenStreetMap fee=no tag or a public page we quote says. An untagged public park court is not counted: many free courts are not listed here">Free</button>
-        <button class="chip" id="chipPaid" data-k="paid" aria-pressed="false" hidden title="A fee to play, as an OpenStreetMap fee=yes tag or a public page we quote says (some places are free at some times and paid at others)">Paid</button>
-        <button class="chip" data-k="feeunk" aria-pressed="false" title="No cost information yet: neither a tag nor a page we read says, so these may be free or paid">Unknown</button>
+      <div class="frow" id="offerBox" hidden><span class="k">Offers</span>
+        <div class="chips" id="chipsOffer" role="group" aria-label="What they offer">
+          <button class="chip" data-o="O" aria-pressed="false">Open play</button>
+          <button class="chip" data-o="C" aria-pressed="false">Clinics</button>
+          <button class="chip" data-o="L" aria-pressed="false">Private lessons</button>
+          <button class="chip" data-o="G" aria-pressed="false">Group classes</button>
+          <button class="chip" data-o="T" aria-pressed="false">Tournaments</button>
+          <button class="chip" data-o="E" aria-pressed="false">Leagues</button>
+        </div>
+        <p class="meta" id="noprog" hidden></p>
       </div>
-    </div>
-    <div>
-      <span class="l">Data gaps</span>
-      <div class="chips" id="chipsGaps" role="group" aria-label="Data gaps">
-        <button class="chip" data-k="web" aria-pressed="false">Has website</button>
-        <button class="chip" data-k="named" aria-pressed="false">Named only</button>
-        <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Unknown</button>
+      <div class="frow" id="tierBox"><span class="k">Sport type</span>
+        <div class="chips" id="tiers" role="group" aria-label="How organized the sport is (inferred from the sport sheet)">
+          <button class="chip" type="button" data-t="1" aria-pressed="false" title="Sports with a world federation and organized competition (inferred)">Established</button>
+          <button class="chip" type="button" data-t="2" aria-pressed="false" title="Competitive sports with a named governing body (inferred)">Organized</button>
+          <button class="chip" type="button" data-t="3" aria-pressed="false" title="Casual or recreational sports, no governing body listed (inferred)">Casual</button>
+        </div>
+        <p id="tiernote" class="note" hidden></p>
       </div>
-    </div>
-    <div id="offerBox" hidden>
-      <span class="l">What they offer</span>
-      <p class="meta" id="noprog" hidden></p>
-      <div class="chips" id="chipsOffer">
-        <button class="chip" data-o="O" aria-pressed="false">Open play</button>
-        <button class="chip" data-o="C" aria-pressed="false">Clinics</button>
-        <button class="chip" data-o="L" aria-pressed="false">Private lessons</button>
-        <button class="chip" data-o="G" aria-pressed="false">Group classes</button>
-        <button class="chip" data-o="T" aria-pressed="false">Tournaments</button>
-        <button class="chip" data-o="E" aria-pressed="false">Leagues</button>
+      <div class="frow"><span class="k">Listing</span>
+        <div class="chips" id="chipsGaps" role="group" aria-label="Listing details">
+          <button class="chip" data-k="web" aria-pressed="false">Has website</button>
+          <button class="chip" data-k="named" aria-pressed="false">Named only</button>
+        </div>
       </div>
-    </div>
-    </div>
-    </details>
-    </div>
-    <div class="locrow" role="group" aria-label="Zoom the map to a place">
-      <div><label class="l" for="country">Country</label><select id="country"></select></div>
-      <div id="stateWrap" hidden><label class="l" for="usState">State</label><select id="usState"></select></div>
-    </div>
+      <div class="frow"><span class="k">Not stated</span>
+        <div class="chips" id="chipsUnknown" role="group" aria-label="Not stated: places with no information yet">
+          <button class="chip" data-k="setunk" aria-pressed="false" title="Places with no indoor or outdoor information yet, not even an inferred one (often gyms and clubs)">Indoor/outdoor</button>
+          <button class="chip" data-k="litunk" aria-pressed="false" title="No lights information yet: the map does not say either way, so these may or may not be lit">Lights</button>
+          <button class="chip" data-k="feeunk" aria-pressed="false" title="No cost information yet: neither a tag nor a page we read says, so these may be free or paid">Cost</button>
+        </div>
+      </div>
+      <div class="frow" id="jumpRow"><span class="k">Jump to</span>
+        <div id="jumpSlot">
+          <div class="locrow" id="locRow" role="group" aria-label="Zoom the map to a place">
+            <div><label class="sr" for="country">Country</label><select id="country"></select></div>
+            <div id="stateWrap" hidden><label class="sr" for="usState">State</label><select id="usState"></select></div>
+          </div>
+        </div>
+      </div>
     </div>
     <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
-    <div class="tabs" role="group" aria-label="What are you looking for?">
-      <button class="tab" id="modePlay" type="button" aria-pressed="true">Play</button>
-      <button class="tab" id="modeWatch" type="button" aria-pressed="false">Events</button>
-      <button class="tab" id="modeTrips" type="button" aria-pressed="false" title="Racket vacations" hidden>Vacations</button>
-    </div>
     <div class="watchrow watchonly">
       <span class="chips" id="chipsWhen" role="group" aria-label="When">
         <button class="chip" id="todayChip" type="button" aria-pressed="false" title="Only events on today and get-togethers whose listing names today's weekday, by the clock where each one is. Anything with no readable date or day stays in the list, marked, never hidden">Today</button>
@@ -493,6 +489,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
     <p class="meta watchonly" id="ageNote" hidden>Hides listings that state a minimum age above yours. Most state no age, and those stay: check the page.</p>
     <p class="meta watchonly" id="todayNote" hidden>Today uses the dates and weekdays organizers list, which RacketConnect has not checked: it says when something is listed for today, not that courts are free. Items with no readable day stay in the list, marked "Day not listed".</p>
+    <div id="placeSlot" hidden></div>   <!-- Country and State sit here on Events and Vacations (syncControls moves them) -->
     <p id="resume" class="note" role="status" hidden></p>
     <div id="suggest" class="note suggest" hidden></div>
     <p id="anywhere" class="note" hidden></p>
@@ -1440,7 +1437,6 @@ function venueNode(v) {
   more.push(...sp.extra);
   const f = facts(v, state.sport >= 0 ? v.p.find(p => p[0] === state.sport) : null);
   if (f.length) plays.append(el("p", {text: f.join(" · ")}));
-  const pre = Object.values(PRESETS).find((d, i) => presetActive(Object.keys(PRESETS)[i])); if (pre) plays.append(el("p", {class: "meta", text: "Shown for “" + pre.label + "”: " + pre.why + "."}));
   const setBox = settingReportBox(v); if (setBox) plays.append(setBox);
   if (v.oh) {
     const st = hoursNow(v);
@@ -1881,14 +1877,11 @@ function renderActive() {
   syncSurface();
   const any = state.mode === "play" && (state.sport >= 0 || multiOn() || state.solo || state.tier || state.text || state.on.size || state.offers.size);
   $("clearFilters").hidden = !any;
-  const nOn = state.mode === "play" ? filtersOn() : 0;   // the filter groups are play-only; Watch and Vacations keep just Country and State in there
+  const nOn = state.mode === "play" ? filtersOn() : 0;   // filters are play-only; Events and Vacations have no Filters button
   $("moreLabel").textContent = nOn ? "Filters (" + nOn + " on)" : "Filters";
   $("filtersBtn").classList.toggle("on", nOn > 0);
 }
 function setFilters(open) { $("filtersBox").hidden = !open; $("filtersBtn").setAttribute("aria-expanded", String(open)); }
-// One-tap presets: each sets exactly these filters (replacing the current chips); pressed while the state matches. No hash param: the chips already share through #on= and offer=.
-const PRESETS = {rainy: {label: "Rainy day", why: "Indoor, stated or inferred as shown above", on: ["indoor"], offers: ""}, freelit: {label: "Free and lit", why: "Free and lit, as tagged or stated above", on: ["free", "lit"], offers: ""}, openplay: {label: "Open play, public", why: "Public, and lists open play (check its link for times)", on: ["public"], offers: "O"}};
-function presetActive(n) { const d = PRESETS[n]; return state.on.size === d.on.length && d.on.every(k => state.on.has(k)) && state.offers.size === d.offers.length && [...d.offers].every(c => state.offers.has(c)); }
 const filtersOn = () => state.on.size + state.offers.size + (state.tier ? 1 : 0);
 function syncControls() {
   renderActive();
@@ -1896,12 +1889,13 @@ function syncControls() {
   if (!state.text) { textOff = false; searchCentre = null; setSearchNote(""); }
   document.body.classList.toggle("watch", state.mode === "watch"); document.body.classList.toggle("social", state.mode === "watch");   // Watch & Social is one combined view
   document.body.classList.toggle("trips", state.mode === "trips");
+  const play = state.mode === "play";   // Filters belong to Play; the box stays as it was left while another tab is open
+  $("filtersBtn").hidden = !play; $("filtersBox").hidden = !play || $("filtersBtn").getAttribute("aria-expanded") !== "true";
+  const slot = $(play ? "jumpSlot" : "placeSlot"); $("placeSlot").hidden = play; if ($("locRow").parentNode !== slot) slot.append($("locRow"));   // Country and State: under Filters on Play, inline elsewhere
   $("modePlay").setAttribute("aria-pressed", state.mode === "play"); $("modeWatch").setAttribute("aria-pressed", state.mode === "watch"); $("modeTrips").setAttribute("aria-pressed", state.mode === "trips");
   if (HAS_PAID !== null) { $("chipPaid").hidden = !HAS_PAID; if (!HAS_PAID) state.on.delete("paid"); }
   if (HAS_UNLIT !== null) { $("chipUnlit").hidden = !HAS_UNLIT; if (!HAS_UNLIT) state.on.delete("unlit"); }
   for (const b of document.querySelectorAll("[data-k]")) b.setAttribute("aria-pressed", state.on.has(b.dataset.k));
-  if (state.tier || state.offers.size || document.querySelector('#moreFilters2 [data-k][aria-pressed="true"]')) $("moreFilters2").open = true;   // an active chip is never left hidden
-  for (const b of document.querySelectorAll("[data-preset]")) b.setAttribute("aria-pressed", presetActive(b.dataset.preset));
   $("openNote").hidden = !state.on.has("opennow");
   $("todayChip").setAttribute("aria-pressed", state.today); $("todayNote").hidden = !state.today;
   $("ageSel").value = String(state.age); $("ageSel").classList.toggle("on", !!state.age); $("ageNote").hidden = !state.age;
@@ -2400,12 +2394,6 @@ function initControls() {
     if (e.key !== "Enter") return;
     closeSug();
     e.preventDefault(); typed.cancel(); state.text = e.target.value.trim().toLowerCase(); renderActive(); reSearch(true, true); e.target.blur();
-  });
-  for (const b of document.querySelectorAll("[data-preset]")) b.addEventListener("click", () => {
-    const n = b.dataset.preset, was = presetActive(n);
-    state.on.clear(); state.today = false; state.offers.clear();
-    if (!was) { for (const k of PRESETS[n].on) state.on.add(k); for (const c of PRESETS[n].offers) state.offers.add(c); trackD("preset", n); }
-    syncControls(); reSearch(false); if (!was && !state.text) trackEmpty();
   });
   $("todayChip").addEventListener("click", () => { state.today = !state.today; syncControls(); reSearch(false); if (state.today) trackD("filter", "today"); });
   $("ageSel").addEventListener("change", () => { state.age = +$("ageSel").value; syncControls(); reSearch(false); if (state.age) trackD("filter", "age"); });   // the bracket itself is not counted
