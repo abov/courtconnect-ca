@@ -109,6 +109,8 @@
   .sug .meta { display: block; }
   @media (pointer: coarse) { .sug li { min-height: 44px; } }
   .searchrow { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; } .searchrow > div { flex: 1; min-width: 0; } .searchrow .chip { flex: none; min-height: 39px; border-radius: var(--r-sm); }
+  .searchrow #nearMe { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; color: var(--accent); }
+  #nearMe svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; } #nearMe svg .f { fill: currentColor; stroke: none; }
   .locrow { display: flex; gap: 8px; } .locrow > div { flex: 1; min-width: 0; }
   .mlist { display: grid; gap: 2px; max-height: 38vh; overflow: auto; border: 1px solid var(--line, #8885); border-radius: 8px; padding: 4px; }
   .mlist label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
@@ -287,7 +289,7 @@
     .searchrow { flex: 1; min-width: 0; gap: 4px; padding: 0; }
     .sugwrap { position: static; }
     .searchrow input[type=search] { border-color: transparent; background: transparent; padding-left: 6px; padding-right: 4px; text-overflow: ellipsis; }
-    .searchrow .chip { border-radius: var(--r-pill); padding-left: 12px; padding-right: 12px; }
+    .searchrow .chip { border-radius: var(--r-pill); } .searchrow #nearMe { min-height: 44px; }
     .sug { top: calc(100% + 4px); }
     .maplibregl-ctrl-top-right { top: 62px; }   /* zoom buttons sit under the floating search */
     body.sheet-up .maplibregl-ctrl-top-right { display: none; }   /* too little map left for them; pinch still zooms */
@@ -354,7 +356,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
         <input id="q" type="search" placeholder="City, ZIP or name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qsug" aria-autocomplete="list">
         <ul id="qsug" class="sug" role="listbox" aria-label="Suggestions" hidden></ul>
       </div>
-      <button class="chip" id="nearMe" type="button">Near me</button>
+      <button class="chip" id="nearMe" type="button" aria-label="Near me" title="Near me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     </div>
   </div>
 
@@ -366,7 +368,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <details id="sportBox" class="msel"><summary><span class="sr">Sport: </span><span id="sportSum"></span></summary>
         <div class="drop">
           <div id="sportList" class="mlist" role="group" aria-labelledby="sportL"></div>
-          <div class="dropfoot"><button class="link" id="modeCourt" type="button" aria-haspopup="dialog">Or find by court size ›</button><button class="chip" id="sportDone" type="button">Done</button></div>
+          <div class="dropfoot"><button class="link" id="modeCourt" type="button" aria-haspopup="dialog">Find by court size ›</button><button class="chip" id="sportDone" type="button">Done</button></div>
         </div>
       </details>
       <button class="chip" id="filtersBtn" type="button" aria-expanded="false" aria-controls="filtersBox"><span id="moreLabel">Filters</span></button>
@@ -483,7 +485,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     <p id="resume" class="note" role="status" hidden></p>
     <div id="suggest" class="note suggest" hidden></div>
     <p id="anywhere" class="note" hidden></p>
-    <details id="sportmore" class="note sportinfo" hidden><summary id="sportmore-t">More about this sport</summary>
+    <details id="sportmore" class="note sportinfo" hidden><summary id="sportmore-t">About this sport</summary>
       <div id="sportinfo" hidden><h4 id="sportinfo-t"></h4><div id="sportinfo-b"></div></div>
       <div id="wallnote" hidden><h4>About the orange pins</h4><div id="wallnote-b"></div></div>
     </details>
@@ -1793,8 +1795,8 @@ function updateCount() {
     return;
   }
   const ne = viewEv.filter(pin).length, ns = viewSoc.filter(pin).length;
-  box.replaceChildren(el("b", {text: fmt(ne)}), document.createTextNode(noun(ne, " dated event", " dated events") + " to watch · "), el("b", {text: fmt(ns)}),
-    document.createTextNode(noun(ns, " recurring get-together", " recurring get-togethers") + " to join, in view"));
+  box.replaceChildren(el("b", {text: fmt(ne)}), document.createTextNode(noun(ne, " dated event", " dated events") + " · "), el("b", {text: fmt(ns)}),
+    document.createTextNode(noun(ns, " recurring get-together", " recurring get-togethers") + " in view"));
 }
 function refresh() {
   renderActive();
@@ -2020,7 +2022,7 @@ function showPeople() {
   const g = picks.length ? playerGroups(-1).filter(s => names.has(s.sp)).length : 0, a = picks.length ? platforms.filter(p => picks.some(i => p.sp.includes(i))).length : 0;
   b.hidden = !(g + a);
   if (b.hidden) return;
-  b.textContent = "Find people to play " + (picks.length === 1 ? sports[picks[0]].n : "these sports") + " (" +
+  b.textContent = "Find people to play (" +
     [g ? countWord(g, "group", "groups") : "", a ? countWord(a, "app", "apps") : ""].filter(Boolean).join(", ") + ") ›";
 }
 function playerCard(s) {
@@ -2259,7 +2261,7 @@ function openGuide(idx, src) {
 function syncSportMore() {
   const box = $("sportmore"), s = state.sport >= 0 ? sports[state.sport] : null;
   box.hidden = [...box.querySelectorAll(":scope > div")].every(d => d.hidden || getComputedStyle(d).display === "none");
-  $("sportmore-t").textContent = s ? "More about " + s.n : "More about this sport";
+  $("sportmore-t").textContent = s ? "About " + s.n : "About this sport";
 }
 // "If you like X, try Y" (docs/sport_recommendation_plan.md, step 3): one optional card from a hand-made list (seed sport_related.csv, export key rl). Not learned and not a ranker.
 // Shown when the same sport was picked on 3 different days (counted only in this browser: cc.sportSeen) or when the picked sport has nothing in view.

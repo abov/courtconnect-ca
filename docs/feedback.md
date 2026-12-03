@@ -9,7 +9,7 @@ Goal: learn whether RacketConnect helps people find a place to play, watch or fi
 ### Owner checklist before sending
 - [x] GoatCounter (ADR 0013, site `courts`, https://courts.goatcounter.com): exclude your own visits: open the live site once on each device and browser you use (laptop, phone) with `#toggle-goatcounter` added to the address, e.g. `https://abov.github.io/courtconnect-ca/#toggle-goatcounter`; GoatCounter then says tracking is disabled in that browser (it sets a local flag, so it survives changing IP; visit the same link again to turn counting back on); optionally also add your home IP under Settings > Ignore IPs (it changes, and a phone on mobile data uses another one). Date done: 2026-11-29 (laptop), 2026-11-29 (phone). Do not quote usage numbers from before it.
 - [ ] Write the start date and the baseline from `docs/data_quality.md` (venues, named %, events) at the top of `feedback.md`.
-- [ ] Open the live map on your phone once and check the invite steps still match the screens (tabs "Play" / "Watch and meet", "Find people to play" under the sport picker once a sport is picked, "Or find by court size" in the sport list, the Established / Organized / Casual chips under Filters, "Suggest a change" in the popup).
+- [ ] Open the live map on your phone once and check the invite steps still match the screens (tabs "Play" / "Watch and meet", "Find people to play" under the sport picker once a sport is picked, "Find by court size" in the sport list, the Established / Organized / Casual chips under Filters, "Suggest a change" in the popup).
 - [ ] Hard-refresh after the last deploy (Pages caches up to 10 minutes).
 
 ### Who (6 to 10 people, ask first, no mailing list)
@@ -31,7 +31,7 @@ Swap in their sport (step 1) and a place they know (step 2). Give each person th
 > 3. Open a place and tap a link (website, open play, a club's Instagram). Did it go where you expected?
 > 4. Tap "Watch and meet" (or pick a sport, then "Find people to play") and look for an event or group. Anything useful?
 > 5. Optional: if something is wrong, tap "Suggest a change" on that place.
-> 6. Optional: open the sport list, tap "Or find by court size", pick a sport you want to play and see if the bigger courts it says it fits inside (and the close seconds) make sense.
+> 6. Optional: open the sport list, tap "Find by court size", pick a sport you want to play and see if the bigger courts it says it fits inside (and the close seconds) make sense.
 >
 > A text back is fine: did you find what you wanted, what was missing or wrong, would you use it again and for what, anything confusing (like "confirmed" vs "inferred")?
 >
