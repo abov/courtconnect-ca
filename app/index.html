@@ -502,21 +502,21 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 <dialog id="about" aria-labelledby="aboutTitle">
   <div class="dlg-h"><h2 id="aboutTitle">About RacketConnect</h2><button class="link" id="closeAbout" type="button">Close</button></div>
   <div class="dlg-b">
-    <p>One free map of every racket sport in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico: tennis, pickleball, padel, squash, badminton, table tennis and the lesser-known ones, on public parks, hitting walls, rec centers and private clubs. Each place says how sure we are (confirmed, official or reported) and when it was last checked. We link out to the venue's own page; we never take bookings or payments, and there are no accounts.</p>
-    <p id="aboutMexico">Mexico is a pilot: the border cities (Tijuana, Mexicali, Ensenada, Hermosillo, Nogales and San Luis Río Colorado) have automatic OpenStreetMap and Overture data, and Mexico City, Guadalajara, Monterrey, Cancún, Playa del Carmen, Mérida and Querétaro have clubs added by hand from their own public pages. Coverage there is partial, and ZIP search is US-only.</p>
-    <p id="aboutCanada">Canada is just starting with British Columbia: automatic OpenStreetMap and Overture data, shown as inferred until a venue's own page confirms it. Coverage is partial, and postal-code search is not available yet (search the city).</p>
+    <p>One free map of every racket sport in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico. Each place says how sure we are and when it was last checked. We link to the venue's own page: no bookings, payments or accounts.</p>
+    <p id="aboutMexico">Mexico is a pilot: partial coverage, ZIP search is US-only.</p>
+    <p id="aboutCanada">British Columbia is new: partial coverage, search by city.</p>
     <h3>For players</h3>
     <p>Find a court, see what is on to watch, and find groups to play with. <button class="link" id="aboutUse" type="button">Use the map</button></p>
     <h3>For clubs and facilities</h3>
-    <p>Is your club missing or wrong? Tell us with a link to your public page; we review it and update the listing when the page backs it up. <a id="aboutClub" href="#" target="_blank" rel="noopener noreferrer">Fix or add your listing</a> (no sign-in)</p>
+    <p>Missing or wrong? Send your public page; we update when it backs it up. <a id="aboutClub" href="#" target="_blank" rel="noopener noreferrer">Fix or add your listing</a> (no sign-in)</p>
     <h3>For companies and organizers</h3>
-    <p>Running a tournament, league or open play? Send us the dates and your public page; we review it and list it as an event when the page backs it up. <a id="aboutEvent" href="#" target="_blank" rel="noopener noreferrer">Add an event</a> (no sign-in)</p>
+    <p>Tournament, league or open play? Send the dates and your public page. <a id="aboutEvent" href="#" target="_blank" rel="noopener noreferrer">Add an event</a> (no sign-in)</p>
     <h3>Can you trust it?</h3>
-    <p>See how complete and fresh the data is: <button class="link" id="openCoverage" type="button">how complete is this data?</button> (by sport), <a href="dashboard/">the live data scorecard</a> (counts and trends after each refresh), <a href="run-history.html">run history</a>, or <a href="./?ask">ask the data a question</a> in the Ask box (counts, rankings, how sure the names are).</p>
+    <p><button class="link" id="openCoverage" type="button">How complete is this data?</button> · <a href="dashboard/">Data scorecard</a> · <a href="run-history.html">Run history</a> · <a href="./?ask">Ask the data</a></p>
     <h3>For builders</h3>
-    <p>Open data in, a tested dbt warehouse, one static file out. <a href="how-its-built.html">How it's built</a>, with the numbers and the limits.</p>
+    <p>Open data in, a tested dbt warehouse, one static file out. <a href="how-its-built.html">How it's built</a></p>
     <h3>Other languages</h3>
-    <p>RacketConnect is written in English and has no translation of its own. Your browser can translate it: in Chrome or Edge use the address-bar Translate button (on a phone, the &#8942; menu, then Translate); in Safari, the <b>aA</b> menu, then Translate; in Firefox, the Translate button in the address bar. Pick Spanish, Portuguese, French, Italian, German or any other language it offers. Names of places, events and groups are left as written. Machine translation can be wrong, and venue notes come from English sources.</p>
+    <p>Use your browser's Translate option. Place names stay as written, and machine translation can be wrong.</p>
     <p class="meta">A listing or label changes only with public evidence. It cannot be bought, and there is no paid or featured placement.</p>
   </div>
 </dialog>
