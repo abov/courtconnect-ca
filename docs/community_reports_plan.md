@@ -100,3 +100,12 @@ Indoor / outdoor / covered / both reports from the popup reuse this channel and 
 2. Add an optional multiple-choice question titled exactly `Courts setting` with options `Indoor` / `Outdoor` / `Covered` / `Both`. Leave `Map ID` and `Sport` as they are.
 3. Form menu (three dots) -> "Get pre-filled link". Answer `What are you reporting?` with the new option, `Courts setting` with `Indoor`, `Sport` with `X`, then "Get link". In the copied URL find `entry.<number>=` for each: the number next to `The+setting+of...` is `type`, the one next to `Indoor` is `setting`, the one next to `X` is `sport`.
 4. Send those three entry ids (or paste them into `SETTING_FORM_ENTRY` in `app/index.html`). Until they are set the popup offers GitHub only. The approved tab's `REPORTS_CSV_URL` is already used by `make setting-reports`, which now reads it when no `--form-file` is given.
+
+## Short form (2026-12-03): two doors only
+Contributing is now two ways: GitHub (issues and pull requests) or this one short form. The popup shows "Report a problem or add info" (form) and "Or suggest it on GitHub"; the OpenStreetMap link and the extra GitHub templates (`report-a-venue`, `confirm-a-venue`) are gone. `make sync-reports` now needs only `Venue name`, `What are you reporting?` and `What did you see?`; city and sport come from the pin (`Map ID`), the date defaults to the day sent.
+
+**Owner: trim the Google Form (about 3 minutes; delete questions, do not recreate them, so the prefilled ids keep working).**
+1. Keep: `Venue name`, `Map ID`, `What are you reporting?`, `What did you see?`. Mark all four required except `Map ID`.
+2. Delete: `City`, `Date you saw it`, `Sport`, the link question, the credit question and the walls question (walls go through GitHub). Optional to keep `Sport` if you want it.
+3. `What are you reporting?` options (exact text): `A racket sport is played here` / `I visited, or the operator's page says so` / `Something is wrong or it closed` / `Something else (a new place, an event, anything)`.
+4. Description: "Please don't include phone numbers, emails or other personal details."

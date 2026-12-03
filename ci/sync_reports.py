@@ -32,12 +32,13 @@ CHOICES = {   # the form's "What are you reporting?" options -> the issue form's
     "i visited, or the operator's page says so": "Confirm a venue's details",
     "something is wrong or it closed": "Correction or closure",
     "a hitting wall to add (backboard or handball wall)": "Add a hitting wall for solo practice",
+    "something else (a new place, an event, anything)": "Something else (a new place, an event or an idea)",   # becomes a lead for a reviewer, like a correction
 }
 WALLS_COLUMN = "How many walls? (only for a hitting wall)"   # optional form question; blank for other report types
 SEED_FILES = ["all_racquet.csv", "sport_aliases.csv", "manual_venues.csv", "venue_confirmations.csv", "venue_actions.csv", "venue_leads.csv"]
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 PHONE = re.compile(r"(?<!\d)(?:\+?\d[\s().-]?){9,}\d(?!\d)")
-REQUIRED = ["Timestamp", "Venue name", "City", "What are you reporting?", "Date you saw it", "What did you see?"]
+REQUIRED = ["Timestamp", "Venue name", "What are you reporting?", "What did you see?"]   # the short form: everything else is optional
 
 
 def load_dotenv_if_any():
@@ -76,25 +77,30 @@ def seed_text():
 
 def row_to_form(r):
     stamp = parse_when(r["Timestamp"], ("%m/%d/%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S"))
-    seen = parse_when(r["Date you saw it"], ("%m/%d/%Y", "%Y-%m-%d"))
     if not stamp:
         raise ip.Rejected(f"unreadable timestamp {r['Timestamp']!r}")
+    seen_text = (r.get("Date you saw it") or "").strip()   # optional: the short form leaves it out, so the day it was sent counts
+    seen = parse_when(seen_text, ("%m/%d/%Y", "%Y-%m-%d")) if seen_text else stamp
     if not seen:
-        raise ip.Rejected(f"unreadable date {r['Date you saw it']!r}")
+        raise ip.Rejected(f"unreadable date {seen_text!r}")
+    map_id = (r.get("Map ID") or "").strip()
+    pin, pin_sports = ip.find_pin(map_id.lower())
+    city = (r.get("City") or "").strip() or ((pin or {}).get("c") or "") or "unknown"   # optional: the pin the popup filled in knows its city
+    sport = (r.get("Sport") or "").strip() or (pin_sports[0] if len(pin_sports) == 1 else "")   # ...and its sport, when it has only one
     change = CHOICES.get(r["What are you reporting?"].strip().lower())
     if not change:
         raise ip.Rejected(f"unknown report type {r['What are you reporting?']!r}")
     details = r["What did you see?"]
-    free = " ".join([r["Venue name"], r["City"], details, r.get("Sport", ""), r.get("Name or handle to credit you (optional, shown publicly)", "")])
-    if EMAIL.search(free + " " + r.get("Link to a public page (optional, https)", "")) or PHONE.search(free):
+    free = " ".join([r["Venue name"], city, details, sport, r.get("Name or handle to credit you (optional, shown publicly)") or ""])
+    if EMAIL.search(free + " " + (r.get("Link to a public page (optional, https)") or "")) or PHONE.search(free):
         raise ip.Rejected("contains an email address or phone number; remove it in the sheet, then it imports next time")
     if change.startswith("Confirm") and "visited" not in details.lower():
         details = f"Reporter chose 'I visited, or the operator's page says so'. {details}"   # lets a confirmation without a link pass as a visit
-    form = {"Venue name": r["Venue name"], "City": r["City"], "Map ID": r.get("Map ID", ""),
-            "What are you suggesting": change, "Sport played here": r.get("Sport", ""),
+    form = {"Venue name": r["Venue name"], "City": city, "Map ID": map_id,
+            "What are you suggesting": change, "Sport played here": sport,
             "Date you saw": seen.date().isoformat(), "What did you see": details,
-            "Link to a public page": r.get("Link to a public page (optional, https)", ""),
-            "If adding a hitting wall, how many walls?": r.get(WALLS_COLUMN, "")}
+            "Link to a public page": r.get("Link to a public page (optional, https)") or "",
+            "If adding a hitting wall, how many walls?": r.get(WALLS_COLUMN) or ""}
     return stamp.strftime("%Y-%m-%dT%H:%M:%S"), form
 
 
@@ -112,7 +118,7 @@ def import_rows(rows):
             if f"community form response {stamp}".lower() in seed_text():
                 skipped += 1
                 continue
-            credit = ip.clean(r.get("Name or handle to credit you (optional, shown publicly)", ""), 60)
+            credit = ip.clean(r.get("Name or handle to credit you (optional, shown publicly)") or "", 60)
             origin = f"community form response {stamp}" + (f" (credited as {credit})" if credit else "")
             num = stamp.replace("-", "").replace(":", "")
             print(f"{stamp}: " + ip.process(form, num, f"form:{stamp}", origin, f"form:{stamp}", "form", "community_form"))

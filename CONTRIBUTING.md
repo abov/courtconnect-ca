@@ -3,16 +3,12 @@
 Thank you for helping. RacketConnect is a map that links out to venues; it takes no bookings or payments. Honesty matters more than
 polish: label what is guessed, and only mark something confirmed when you can show how you know.
 
-## Ways to help
-1. **Report a venue** (no code needed): open an issue with the "Report a venue" form. A reviewer turns it into a lead.
-2. **Confirm a venue** (no code needed): open an issue with the "Confirm a venue" form to say you visited it, or to point to the
-   operator's own page.
-3. **Suggest a change** on the map: the "Suggest a change to this venue" link in a venue popup opens a prefilled form; a reviewer
-   approves it and a pull request is opened for you. Pick **Report a racket sport played here** to pass on what you saw or were told
-   (no link needed): it shows on the map as "Reported, not independently confirmed" until more people or an official page back it.
-4. **No GitHub account?** The popup's "Report without a GitHub account" link opens a Google Form (no sign-in, no email asked). The owner
-   checks each response for plausibility and spam, approves it, and it is imported the same way as a GitHub report.
-5. **Edit the data** with a pull request (below). Approved reviewers merge.
+## Two ways to help
+1. **Short form, no account.** Every venue popup has "Report a problem or add info": pick what you saw, add a line, send. It takes
+   under a minute. The owner's importer screens each report (spam, personal details, https links only) and a reviewer checks it. A sport
+   you only heard about shows as "Reported, not independently confirmed" until more people or an official page back it.
+2. **GitHub.** Open an issue (the "Suggest a change" form, or a plain issue for anything else) or send a pull request with a data or code
+   fix (below). Approved issues become pull requests automatically.
 
 ## Editing data
 Data lives in CSV seeds in `transform/seeds/`. Edit these, never the files noted as generated:

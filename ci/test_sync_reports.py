@@ -40,6 +40,15 @@ try:
     assert "[walls: three_wall]" in " ".join(lead.values()), lead
     no_count = dict(wall_row, Timestamp="10/03/2025 09:00:00", **{sr.WALLS_COLUMN: ""})
     assert sr.import_rows([no_count]) == (0, 0, 1)
+    # the short form: no city, date or sport; the pin (Map ID) supplies the city and its one sport, the send day is the date
+    short = {"Timestamp": "10/04/2025 09:00:00", "Venue name": "Test Park Courts", "Map ID": "aaaaaaaaaa",
+             "What are you reporting?": "A racket sport is played here", "What did you see?": "Pickleball nets were up on Saturday."}
+    assert sr.import_rows([short]) == (1, 0, 0)
+    assert seed("venue_confirmations.csv")[-1]["confirmed_on"] == "2025-10-04"
+    other = {"Timestamp": "10/05/2025 09:00:00", "Venue name": "New Courts", "What are you reporting?": "Something else (a new place, an event, anything)",
+             "What did you see?": "New padel courts opening on Main St."}
+    assert sr.import_rows([other]) == (1, 0, 0)       # a brand-new place needs no city: it becomes a lead
+    assert seed("venue_leads.csv")[-1]["name"] == "New Courts"
     print("sync_reports: ok")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
