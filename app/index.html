@@ -929,7 +929,7 @@ function renderTripList() {
   if (!viewTrips.length) ul.append(emptyItem("No racket vacations match these filters yet. Try all sports.", "Show all sports"));
   else if (!shown.length) ul.append(el("li", {class: "empty"}, el("p", {text: "Nothing in this view. Zoom out or pan the map to see more."})));
   ul.append(el("li", {class: "meta"}, document.createTextNode("We list a trip only after reading its own page, and take no bookings. Know one we are missing? "),
-    el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new/choose", target: "_blank", rel: "noopener noreferrer", text: "Tell us about it"}), document.createTextNode(".")));
+    el("a", {href: REPORT_FORM, target: "_blank", rel: "noopener noreferrer", text: "Tell us about it"}), document.createTextNode(".")));
   updateCount();
 }
 
@@ -1025,7 +1025,7 @@ function renderWatchList() {
   if (!viewEv.length && !viewSoc.length) ul.append(emptyItem("No events or get-togethers match these filters. Try all sports.", "Show all sports"));
   else if (!viewEv.some(inMapView) && !viewSoc.some(inMapView)) ul.append(el("li", {class: "empty"}, el("p", {text: "Nothing in this view. Zoom out or pan the map to see more."})));
   ul.append(el("li", {class: "meta"}, document.createTextNode("Know a tournament we are missing? "),
-    el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new?template=report-an-event.yml", target: "_blank", rel: "noopener noreferrer", text: "Tell us about it"}), document.createTextNode(".")));
+    el("a", {href: REPORT_FORM, target: "_blank", rel: "noopener noreferrer", text: "Tell us about it"}), document.createTextNode(".")));
   updateCount();
 }
 
@@ -1099,9 +1099,8 @@ function wallNode(v) {
   for (const t of addressNotes(v)) src.append(el("p", {class: "meta", text: t}));
   src.append(el("p", {class: "meta", text: w.cf === "tagged" ? "Sport is as tagged in OpenStreetMap. OpenStreetMap does not say how many walls a handball court has, so we assume one wall until a source or visit report says otherwise; condition and public access were not checked." : "Sports listed are what the wall is thought to suit."}));
   if (w.ev) src.append(el("p", {class: "meta", text: w.ev}));
-  if (w.cf === "tagged") src.append(el("p", {class: "meta"}, el("a", {href: "https://www.openstreetmap.org/edit#map=19/" + v.y + "/" + v.x, target: "_blank", rel: "noopener noreferrer", text: "Fix or improve this on OpenStreetMap"})));
   const q = new URLSearchParams({template: "suggest-a-change.yml", title: "Change: " + (v.n || "Hitting wall") + (v.c ? " (" + v.c + ")" : ""), venue: v.n || "", city: v.c || "", map_id: v.i});
-  src.append(el("p", {class: "meta"}, el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new?" + q, target: "_blank", rel: "noopener noreferrer", text: "Suggest a change"}), document.createTextNode(" (GitHub form)")));
+  src.append(el("p", {class: "meta"}, el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new?" + q, target: "_blank", rel: "noopener noreferrer", text: "Or suggest it on GitHub"}), document.createTextNode(" (needs a GitHub account)")));
   const rq = new URLSearchParams({usp: "pp_url", "entry.643805557": v.n || "", "entry.251841484": v.c || "", "entry.401515442": v.i});   // same prefill as the court popup
   box.append(el("p", {class: "meta"}, document.createTextNode("Gone or wrong? "), el("a", {href: REPORT_FORM + "?" + rq, target: "_blank", rel: "noopener noreferrer", text: "Tell us"}), document.createTextNode(" (no account needed).")), src);
   return box;
@@ -1442,12 +1441,9 @@ function venueNode(v) {
   for (const t of more) src.append(el("p", {class: "meta", text: t}));
   src.append(el("p", {class: "meta", text: "Source: " + SRC[v.s]+ (v.q === "i" ? ". Name is a guess from the park or school the courts sit inside." : "")}));
   const q = new URLSearchParams({template: "suggest-a-change.yml", title: "Change: " + (v.n || "Unnamed courts") + (v.c ? " (" + v.c + ")" : ""), venue: v.n || "", city: v.c || "", map_id: v.i});
-  src.append(el("p", {class: "meta"}, el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new?" + q, target: "_blank", rel: "noopener noreferrer", text: "Suggest a change"}), document.createTextNode(" (GitHub form)")));
   const rq = new URLSearchParams({usp: "pp_url", "entry.643805557": v.n || "", "entry.251841484": v.c || "", "entry.401515442": v.i});   // Venue name, City, Map ID of the report form
-  src.append(el("p", {class: "meta"}, el("a", {href: REPORT_FORM + "?" + rq, target: "_blank", rel: "noopener noreferrer", text: "Report without a GitHub account"}), document.createTextNode(" (Google Form)")));
-  if (v.s === "o" || v.s === "b") {
-    src.append(el("p", {class: "meta"}, el("a", {href: "https://www.openstreetmap.org/edit#map=19/" + v.y + "/" + v.x, target: "_blank", rel: "noopener noreferrer", text: "Fix or improve this on OpenStreetMap"}), document.createTextNode(" (needs a free OSM account; add only what you have seen or the venue's own page says)")));
-  }
+  src.append(el("p", {class: "meta"}, el("a", {href: REPORT_FORM + "?" + rq, target: "_blank", rel: "noopener noreferrer", text: "Report a problem or add info"}), document.createTextNode(" (short form, no account)")));
+  src.append(el("p", {class: "meta"}, el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new?" + q, target: "_blank", rel: "noopener noreferrer", text: "Or suggest it on GitHub"}), document.createTextNode(" (needs a GitHub account)")));
   src.append(el("p", {class: "meta", text: "A reviewer checks every suggested change. RacketConnect takes no registrations or payments; the provider does."}));
   box.append(el("p", {class: "meta"}, document.createTextNode("Closed or wrong? "), el("a", {href: REPORT_FORM + "?" + rq, target: "_blank", rel: "noopener noreferrer", text: "Tell us"}), document.createTextNode(" (no account needed).")), src);   // always in view, not inside Details: a closure report is the cheapest staleness signal
   return box;
@@ -2272,9 +2268,8 @@ function showAnywhere() {
   n.replaceChildren();
   if (s && s.w) n.textContent = s.wn;
   else if (none) {
-    const q = new URLSearchParams({template: "report-a-venue.yml", sport: s.n});
     n.append(document.createTextNode("No place for " + s.n + " is listed in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia or parts of Mexico yet. Know one? "),
-      el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new?" + q, target: "_blank", rel: "noopener noreferrer", text: "Tell us about it"}), document.createTextNode("."));
+      el("a", {href: REPORT_FORM, target: "_blank", rel: "noopener noreferrer", text: "Tell us about it"}), document.createTextNode("."));
   }
   syncSportMore();
 }
