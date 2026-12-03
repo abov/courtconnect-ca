@@ -795,6 +795,7 @@ venue_id,lat,lon,subregion,source,checked_on
 3aab1c04c55738bd3cd29b8d6fe0ce06,24.799074,-107.413667,MX-SIN,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 3ae0116ac5c84001c057a7d7cc02189a,32.460968,-117.006592,MX-BCN,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
 3af3593716473dd91711ad8d500b9f54,19.067136,-98.295295,MX-PUE,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
+3b21384d6bc0a3ff33a550469abd8b23,29.09376,-110.949455,MX-SON,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 3b569744ec7ba60d3710bf60f9fb778b,19.189842,-99.586642,MX-MEX,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
 3b63d085105c12039cc478dbe52aeb3c,25.617121,-100.304304,MX-NLE,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
 3b71fec88a4a34ddf05fbe34902fadbc,19.451651,-99.154968,MX-CMX,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
@@ -1196,6 +1197,7 @@ venue_id,lat,lon,subregion,source,checked_on
 5bccc9af7dd0c12f822dfcca21001024,21.506199,-104.900926,MX-NAY,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 5beba5566d5498bd19345f80ca5284c4,20.709912,-105.276768,MX-NAY,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
 5bf1cd412c5aad7644c190631121b335,20.70936,-105.236084,MX-JAL,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
+5bff4a6347f5de902d195e0cb3cfcd6d,29.086555,-110.996506,MX-SON,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 5c077bf0e1d9c0ee95451e12b1b1c3e9,25.194845,-99.843376,MX-NLE,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 5c2b5ae42e2ea9a8fe6bbeeb794b919f,18.989537,-98.278798,MX-PUE,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 5c4bd571d4ae0cae451872301bc36c7f,19.1248,-99.49924,MX-MEX,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
@@ -2292,6 +2294,7 @@ b85979b46e6bed3c2b679892cd859774,20.65876,-103.436661,MX-JAL,Overture Maps divis
 b874fe21d0e608d58ca2cdf5207779aa,28.585972,-106.119351,MX-CHH,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 b87d503896906467b9e55242089ddd15,25.563731,-103.435608,MX-COA,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 b881bcd19c24619de2f9784efa913b0f,19.547035,-99.320198,MX-MEX,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
+b8a7f7d3d509329c63746ee451936f23,29.067232,-111.000191,MX-SON,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 b8aef908dc74c08b7baf682e77b11983,26.998752,-105.034352,MX-CHH,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
 b8c7be41100036da4d2ad23636d46b29,20.118765,-98.741058,MX-HID,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
 b8cf96a46fd6e62e2fda276ffd1f74af,20.621729,-103.448274,MX-JAL,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
@@ -2515,6 +2518,7 @@ ccd02d00d931ee082f10fef8e8c8864c,18.140259,-94.437111,MX-VER,Overture Maps divis
 cce521ac54c2520ee6d47ad9b8a30f6f,25.716115,-100.316293,MX-NLE,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
 ccf37e58f018986858e55a59edc3c4a0,17.066953,-96.711202,MX-OAX,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 ccf677b8e9fec5b54d37c51e747f4c1c,19.799919,-99.874283,MX-MEX,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
+cd0004cb13100afd91c096c8b3a2be7e,29.13475,-110.954338,MX-SON,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 cd0081904164662e15a0a39b709aa3b3,18.930587,-99.217347,MX-MOR,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
 cd0a1a4047d8f1461df06526c8d41bfe,21.141077,-101.692276,MX-GUA,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-11-24
 cd147f7add73a69220cb617eaf40ecae,18.149775,-94.482168,MX-VER,Overture Maps divisions municipio boundary (CDLA-Permissive),2026-12-02
