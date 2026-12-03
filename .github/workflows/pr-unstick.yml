@@ -1,18 +1,15 @@
 name: PR unstick
 
-# Two things stall PR checks (2026-11-11): (1) a PR that conflicts with main gets no
-# pull_request run at all; (2) GitHub sometimes leaves a pull_request run "queued" with no
-# jobs. This flags conflicting PRs (label + one comment) and cancels and re-runs ci runs that
-# sat queued for 20+ minutes. Runs when main moves (conflicts appear then) and hourly.
+# A PR that conflicts with main gets no pull_request run at all (2026-11-11). This flags
+# conflicting PRs (label + one comment) and clears the label once they merge cleanly. Runs when
+# main moves (conflicts appear then). The old hourly re-run of stuck queued ci runs was removed
+# 2026-12-03: it never fired in 40+ sampled runs.
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '7 * * * *'
   workflow_dispatch:
 
 permissions:
-  actions: write
   pull-requests: write
   issues: write
 
@@ -28,21 +25,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
     steps:
-      - name: Re-run ci runs stuck in the queue
-        run: |
-          cutoff=$(date -u -d '20 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
-          # Ignore runs older than 3 h: ghost runs (queued, no jobs, can't be cancelled or deleted) would be retried forever.
-          oldest=$(date -u -d '3 hours ago' +%Y-%m-%dT%H:%M:%SZ)
-          gh run list --repo "$REPO" --workflow ci --status queued --limit 50 \
-            --json databaseId,createdAt,headBranch \
-            --jq ".[] | select(.createdAt < \"$cutoff\" and .createdAt > \"$oldest\") | \"\(.databaseId) \(.headBranch)\"" |
-          while read -r id branch; do
-            echo "Stuck: run $id on $branch; cancel and re-run"
-            gh run cancel "$id" --repo "$REPO" || true
-            sleep 5
-            gh run rerun "$id" --repo "$REPO" || echo "::warning::could not re-run $id"
-          done
-
       - name: Flag PRs that conflict with main
         run: |
           gh label create merge-conflict --repo "$REPO" --color d93f0b \
