@@ -40,8 +40,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           month=$(date -u +%Y-%m)
-          prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --state all --limit 50 --json headRefName \
-                  --jq "[.[] | select(.headRefName | startswith(\"recheck/venues-$month\"))] | length")
+          prs=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=all&per_page=100" \
+                  --jq "[.[] | select(.head.ref | startswith(\"recheck/venues-$month\"))] | length")
           runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow venue-recheck.yml --event schedule --status success \
                   --created ">=$month-01" --json databaseId --jq 'length')
           echo "Re-check PRs this month: $prs; successful scheduled runs this month: $runs"
