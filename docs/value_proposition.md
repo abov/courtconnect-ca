@@ -13,7 +13,7 @@ Each is already true and backed by the competitor scan; the page should show the
 1. **Every racket sport, one map.** Pickleheads/Places2Play: pickleball. Playtomic: padel/tennis/pickleball clubs. Show it: the sport picker lists the lesser-known sports with a one-line About card.
 2. **Every place, not only bookable ones.** Parks, walls, YMCAs and rec centers sit next to clubs. Show it: pins for free public courts are first-class, not hidden behind "book now".
 3. **Honest labels.** Confirmed / official / reported with a date; inferred data says so (ADR 0007). Stale data is the known weakness of the directories. Show it: the trust chip and "verified on" date in every popup.
-4. **Links out, never books or charges.** No account, no fees, no lock-in: a club's own booking page, league or Meetup is one tap away. Show it: link-outs stay the main button; footer line "We link out; we never take bookings or payments".
+4. **Links out, never books or charges.** No account, no fees, no lock-in: a club's own booking page, league or Meetup is one tap away. Show it: link-outs stay the main button; the About line "We link out and never book or charge".
 
 ## Audiences and what each gets
 

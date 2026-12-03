@@ -9,7 +9,7 @@ Goal: learn whether RacketConnect helps people find a place to play, watch or fi
 ### Owner checklist before sending
 - [x] GoatCounter (ADR 0013, site `courts`, https://courts.goatcounter.com): exclude your own visits: open the live site once on each device and browser you use (laptop, phone) with `#toggle-goatcounter` added to the address, e.g. `https://abov.github.io/courtconnect-ca/#toggle-goatcounter`; GoatCounter then says tracking is disabled in that browser (it sets a local flag, so it survives changing IP; visit the same link again to turn counting back on); optionally also add your home IP under Settings > Ignore IPs (it changes, and a phone on mobile data uses another one). Date done: 2026-11-29 (laptop), 2026-11-29 (phone). Do not quote usage numbers from before it.
 - [ ] Write the start date and the baseline from `docs/data_quality.md` (venues, named %, events) at the top of `feedback.md`.
-- [ ] Open the live map on your phone once and check the invite steps still match the screens (buttons "Play" / "Watch and meet" / "Find players" / "Find by court", the Established / Organized / Casual chips, "Suggest a change" in the popup).
+- [ ] Open the live map on your phone once and check the invite steps still match the screens (tabs "Play" / "Watch and meet", "Find people to play" under the sport picker once a sport is picked, "Or find by court size" in the sport list, the Established / Organized / Casual chips under Filters, "Suggest a change" in the popup).
 - [ ] Hard-refresh after the last deploy (Pages caches up to 10 minutes).
 
 ### Who (6 to 10 people, ask first, no mailing list)
@@ -29,9 +29,9 @@ Swap in their sport (step 1) and a place they know (step 2). Give each person th
 > 1. Find a place near you to play [their sport] this week. Is there one you didn't know?
 > 2. Look up [a club or court you know]. Is it there and correct?
 > 3. Open a place and tap a link (website, open play, a club's Instagram). Did it go where you expected?
-> 4. Tap "Watch and meet" (or "Find players") and look for an event or group. Anything useful?
+> 4. Tap "Watch and meet" (or pick a sport, then "Find people to play") and look for an event or group. Anything useful?
 > 5. Optional: if something is wrong, tap "Suggest a change" on that place.
-> 6. Optional: tap "Find by court", pick a sport you want to play and see if the bigger courts it says it fits inside (and the close seconds) make sense.
+> 6. Optional: open the sport list, tap "Or find by court size", pick a sport you want to play and see if the bigger courts it says it fits inside (and the close seconds) make sense.
 >
 > A text back is fine: did you find what you wanted, what was missing or wrong, would you use it again and for what, anything confusing (like "confirmed" vs "inferred")?
 >
@@ -54,7 +54,7 @@ When they reply, ask what they did, not whether they liked it ("What did you sea
 
 #### Built since the first draft (questions 12 and 13: one line each)
 12. Do the Established / Organized / Casual chips (in Filters, "How organized the sport is") help you pick a sport, or confuse you? They are inferred from the sport sheet (world federation, named governing body), not from pro play: would you want a real pro-tour label? (`docs/archive/session_digest.md`)
-13. Did you ever want to search by court size or net height, or ask "I have a tennis court, what else fits?" Did "Find by court" give results that made sense? (`docs/archive/session_digest.md`)
+13. Did you ever want to search by court size or net height, or ask "I have a tennis court, what else fits?" Did "Find by court size" (in the sport list) give results that made sense? (`docs/archive/session_digest.md`)
 
 #### Ask-first ideas (questions 8 to 11 and 14: one line each, a quick yes / maybe / no is enough; skip if the person is short on time)
 These four ideas are marked "ask in the beta first" in CLAUDE.md. Nothing is built for them; the answers decide whether they are.

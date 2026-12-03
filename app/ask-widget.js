@@ -25,7 +25,8 @@
   #askq { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border-radius: var(--r-sm, 8px); border: 1px solid var(--line); background: var(--bg); color: var(--text); }
   #askform button { font: 700 14px var(--font-head, system-ui); padding: 8px 14px; border: 0; border-radius: var(--r-sm, 8px); background: var(--accent); color: var(--on-accent); cursor: pointer; }
   @media (max-width: 800px) {
-    #askfab { right: auto; left: 12px; bottom: calc(58vh + 12px); bottom: calc(58dvh + 12px); top: auto; }   /* phones: the map is the top 42dvh, so sit at its bottom-left */
+    #askfab { right: auto; left: 12px; bottom: calc(42vh + 28px); bottom: calc(100dvh - var(--map-h, 58dvh) + 28px); top: auto; }   /* phones: sit at the bottom-left of the map (--map-h, index.html), above the sheet */
+    #askfab { z-index: 2; }   /* under the panel's search suggestions and sport list */
     #askpanel { left: 0; right: 0; bottom: 0; width: auto; height: 70dvh; border-radius: var(--r-md, 12px) var(--r-md, 12px) 0 0; padding-bottom: env(safe-area-inset-bottom); }
   }
   .askfb { font-size: 13px; color: var(--muted, inherit); }
