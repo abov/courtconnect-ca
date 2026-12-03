@@ -52,7 +52,7 @@
   #panel { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
   #sheetHandle { display: none; }   /* phones only, see the max-width: 800px block */
   #map { min-height: 0; }
-  /* Panel, top to bottom: header (logo + About), search row, sport + Filters, find-people line, tabs, count + list. Phones: .top floats over the map (max-width: 800px block). */
+  /* Panel, top to bottom: header (logo + About), search row, sport + Filters, "or find by court size", find-people line, tabs, count + list. Phones: .top floats over the map (max-width: 800px block). */
   header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 16px; border-bottom: 2px solid var(--hi); }
   h1 { font: 800 19px/1.2 var(--font-head); letter-spacing: -.02em; margin: 0; color: var(--accent); display: flex; align-items: center; gap: 8px; }
   .infobtn { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: var(--accent); cursor: pointer; }
@@ -129,9 +129,13 @@
   .drop { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow); }
   .drop .mlist { border: 0; padding: 0; }
   .drop .allrow { font-weight: 600; }
-  .dropfoot { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); }
-  #modeCourt { flex: 1; padding: 4px 6px; text-align: left; font-size: 14px; }
-  #sportDone { display: none; }
+  .dropfoot { display: none; justify-content: flex-end; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); }   /* phones only: holds Done */
+  /* The second way in, level with the sport picker: pick a sport above, or a court size here. */
+  .courtrow { display: flex; align-items: center; gap: 8px; }
+  .courtrow .or { flex: none; font-size: 13px; color: var(--muted); }
+  #modeCourt { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 39px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  #modeCourt:hover { border-color: var(--accent); }
+  #modeCourt::after { content: ""; flex: none; width: 6px; height: 6px; margin-right: 2px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
   #filtersBtn { flex: none; min-height: 39px; border-radius: var(--r-sm); font-weight: 600; }
   #filtersBtn.on, #filtersBtn[aria-expanded=true] { background: var(--chip-on); border-color: var(--accent); }
   #clearFilters { flex: none; font-size: 13px; } #clearFilters[hidden] { display: none; }
@@ -260,6 +264,7 @@
   /* Touch: every standalone control gets a 44 px target (the `.searchrow` chip rule above is more specific than the generic coarse rule, so it is repeated here). Text links inside popup lines keep their look and grow only their hit area. */
   @media (pointer: coarse) {
     button.link, #listbar .link { min-height: 44px; padding-left: 8px; padding-right: 8px; }
+    #modeCourt { min-height: 44px; }
     .maplibregl-popup-content button.share, .maplibregl-popup-content a.btn { min-height: 44px; }
     .maplibregl-popup-content a.btn { display: inline-flex; align-items: center; }
     .maplibregl-popup-content p a:not(.btn):not(.act) { display: inline-block; padding: 13px 4px; margin: -13px -4px; }
@@ -279,7 +284,7 @@
     #panel { overflow-y: auto; }
     #list { overflow: visible; flex: none; }
     .controls { padding: 6px 14px 10px; }
-    /* phones: logo (opens About), search and Near me float as one pill over the map; the sheet holds sport + Filters, the tabs and the list */
+    /* phones: logo (opens About), search and Near me float as one pill over the map; the sheet holds sport + Filters, court size, the tabs and the list */
     .top { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--shadow); }
     header { flex: none; padding: 0; border: 0; }
     h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -296,8 +301,8 @@
     select, input[type=search] { font-size: 16px; }
     .drop { position: fixed; top: auto; bottom: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-radius: var(--r-md) var(--r-md) 0 0; }   /* phones: the sport list is its own bottom sheet, so all of it is in reach */
     .drop .mlist { max-height: 52vh; max-height: 52dvh; }
-    #sportDone { display: inline-block; }
-    .msel > summary { font-size: 15px; }
+    .dropfoot { display: flex; }
+    .msel > summary, #modeCourt { font-size: 15px; }
     #count { padding-left: 14px; padding-right: 14px; }
     #list button { padding-left: 10px; padding-right: 14px; }
     #mapkey .legend { padding-left: 14px; padding-right: 14px; }
@@ -367,12 +372,13 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <details id="sportBox" class="msel"><summary><span class="sr">Sport: </span><span id="sportSum"></span></summary>
         <div class="drop">
           <div id="sportList" class="mlist" role="group" aria-labelledby="sportL"></div>
-          <div class="dropfoot"><button class="link" id="modeCourt" type="button" aria-haspopup="dialog">Find by court size ›</button><button class="chip" id="sportDone" type="button">Done</button></div>
+          <div class="dropfoot"><button class="chip" id="sportDone" type="button">Done</button></div>
         </div>
       </details>
       <button class="chip" id="filtersBtn" type="button" aria-expanded="false" aria-controls="filtersBox"><span id="moreLabel">Filters</span></button>
       <button class="link" id="clearFilters" type="button" hidden>Clear</button>
     </div>
+    <div class="courtrow"><span class="or">or</span><button id="modeCourt" type="button" aria-haspopup="dialog">Find by court size</button></div>
     <div id="filtersBox" role="group" aria-label="Filters" hidden>
     <div class="fgroups playonly">
     <div class="chips" id="presets" role="group" aria-label="Quick filters: each turns on a set of filters at once">
@@ -1429,7 +1435,7 @@ function venueNode(v) {
   }
   if (v.wl) {
     plays.append(el("p", {}, el("b", {text: "Hitting walls on site: "}), document.createTextNode(wallLinkText(v.wl))));
-    more.push("Hitting walls: " + (v.wl.some(w => w[2] === "tagged" || w[2] === "inferred") ? "the tagged or inferred ones are not checked (condition, count and public access unknown). " : "") + "They are solo-practice walls, not courts: the wall sports they suit are listed under Plays as inferred from the wall type. Turn on hitting alone (find by court size, in the sport menu) to see every hitting wall.");
+    more.push("Hitting walls: " + (v.wl.some(w => w[2] === "tagged" || w[2] === "inferred") ? "the tagged or inferred ones are not checked (condition, count and public access unknown). " : "") + "They are solo-practice walls, not courts: the wall sports they suit are listed under Plays as inferred from the wall type. Turn on hitting alone (find by court size, under the sport menu) to see every hitting wall.");
   }
   if (v.o && !noPrograms()) plays.append(el("p", {}, el("b", {text: "Offers: "}), document.createTextNode([...v.o].sort((a, b) => "OCLGDTES".indexOf(a) - "OCLGDTES".indexOf(b)).map(c => OFFER[c]).join(", "))));
   if (v.ru) plays.append(el("p", {}, el("b", {text: "Notes: "}), document.createTextNode(v.ru)));
@@ -2349,7 +2355,7 @@ function initControls() {
   $("modePlay").addEventListener("click", () => setMode("play"));
   $("modeTrips").addEventListener("click", () => setMode("trips"));   // stay-and-play trips (ADR 0036)
   $("modeWatch").addEventListener("click", () => setMode("watch"));   // one view: dated events to watch and recurring get-togethers to join
-  $("modeCourt").addEventListener("click", () => { $("sportBox").open = false; openCourt("sport"); });
+  $("modeCourt").addEventListener("click", () => openCourt("sport"));
   // The sport list drops over the panel: a click or tab elsewhere, or Escape, closes it.
   document.addEventListener("pointerdown", e => { if (!$("sportBox").contains(e.target)) $("sportBox").open = false; });
   $("sportBox").addEventListener("focusout", e => { if (e.relatedTarget && !$("sportBox").contains(e.relatedTarget)) $("sportBox").open = false; });
