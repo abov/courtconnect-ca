@@ -28,6 +28,14 @@ For whoever maintains the project.
 - [Project README](../README.md): quick start. Editing the data: [data guide](data_guide.md). Then the [twice-monthly refresh](monthly_refresh.md).
 - [Status](status.md): what is being worked on now.
 
+## Start here
+
+1. [Open the live map](https://abov.github.io/courtconnect-ca/).
+2. [Project README](../README.md): what it is, how to help, run it in 3 commands.
+3. [How to contribute](../CONTRIBUTING.md): a short form or GitHub.
+4. [Data guide](data_guide.md): build the data and edit it.
+5. [Architecture](architecture.md): how the pieces fit, in one diagram.
+
 ## All docs and tools
 
 Every doc, runbook, monitor and tool, grouped by purpose, with a search box. Docs open on GitHub; each question has one home here, other pages link instead of repeating it.
@@ -38,7 +46,7 @@ Every doc, runbook, monitor and tool, grouped by purpose, with a search box. Doc
 
 ### Understand it
 - [Source repository](https://github.com/abov/courtconnect-ca) and [`../README.md`](../README.md): what it is, quick start, how to edit the data. Reports and PRs: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
-- [Decision records](decisions) (ADRs 0001-0043).
+- [Decision records](decisions) (ADRs, architecture decision records 0001-0043: one short file per design choice).
 - [`architecture.md`](architecture.md) (with `architecture.svg`): layers and flow.
 - [`tools_and_strategies.md`](tools_and_strategies.md): tools, sources, governance, ML, CI. The tool dictionary (every tool, lifecycle, license) is a private [Google Sheet](https://docs.google.com/spreadsheets/d/1RWONK-tLDJh5lRNyAISlNMEY4UH9ZHWGSW2ytlo5k1c/edit?gid=0#gid=0) (owner); update its row and this file's in the same task whenever a tool, library, service or data source is added or removed.
 - [`data_guide.md`](data_guide.md): sources, seeds and how to edit them.

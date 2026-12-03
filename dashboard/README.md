@@ -1,5 +1,7 @@
 # Dashboard prototype (Evidence.dev)
 
+Optional: you do not need this to use the map or edit its data. It is the live data scorecard, published at <https://abov.github.io/courtconnect-ca/dashboard/>.
+
 A one-page BI-as-code scorecard: service-level numbers, venue and name-quality trends, ask-box use, accuracy against popularity, search interest against coverage, ML scores and sport coverage. Markdown plus SQL, built to a static site. **Published at <https://abov.github.io/courtconnect-ca/dashboard/> by `pages.yml` (added 2026-11-04): the Pages deploy exports the CSVs from committed files, runs `npm ci --ignore-scripts`, `npm run sources` and `npm run build`, and copies `build/` to `app/dashboard/`. It is not part of the CI check workflow.**
 
 ## Run it

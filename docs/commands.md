@@ -1,5 +1,7 @@
 # Commands
 
+Most people need three: `make build` (build and test the data), `make app-data` (write the map's data file) and `make app` (serve the map at localhost:8765). The rest are for maintainers.
+
 Moved out of `CLAUDE.md` on 2026-11-17 so every session does not load it (token efficiency). `CLAUDE.md` keeps the five commands used most. Run from Git Bash on Windows (no `make` there: run the script behind the target, see the `Makefile`).
 
 - `make build`      dbt seeds + models + tests (the main check; run after any change to `transform/`)

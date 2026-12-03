@@ -2,6 +2,18 @@
 
 Detail moved out of the README. Live numbers: `docs/coverage_snapshot.md` (`make report`) and `make quality`.
 
+## Build the data yourself
+The pipeline is Python scripts that fetch public data, then dbt (a tool that runs tested SQL steps) on DuckDB (a database in one local file), then a static map page. See [architecture](architecture.md).
+
+Start with the small sample in the repo (Pasadena area, what CI runs, a few minutes):
+```bash
+python ingestion/load_raw.py --data-dir ci/fixtures
+make build        # load the seed files, build every table, run the tests
+```
+Do not run `make app-data` on the sample: it would overwrite the real `app/data/venues.json` with sample data. For the real data, `make demo` fetches public sources and builds (about 15 minutes); maintainers with the shared raw data use `make fresh-db` (about 1 minute), then `make app-data`. The raw data and the `.duckdb` file are never committed.
+
+Reusing it for another area or sport: the covered region is one file, `ingestion/regions.json`; see the [fork guide](fork_guide.md).
+
 ## The sports list (`all_racquet`)
 The Google Sheet tab **All Raquet** is the source of truth for the supported sports. `make sync-sports` pulls it into
 `transform/seeds/all_racquet.csv` (needs `SPORTS_SHEET_ID` in `.env`); `dim_sport` cleans it.
