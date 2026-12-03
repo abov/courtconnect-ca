@@ -7,6 +7,7 @@ select
     trim(sport)                                               as sport_name,
     lower(trim(level))                                        as level,
     lower(trim(watch_format))                                 as watch_format,
+    lower(nullif(trim(age_focus), ''))                        as age_focus,
     trim(venue_name)                                          as venue_name,
     trim(city)                                                as city,
     cast(lat as double)                                       as lat,
