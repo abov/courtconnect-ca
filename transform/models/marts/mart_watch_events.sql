@@ -6,6 +6,7 @@ select
     e.sport_name,
     e.level,
     e.watch_format,
+    e.age_focus,
     e.venue_name,
     e.city,
     e.lat,

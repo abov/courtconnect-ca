@@ -363,13 +363,14 @@ def main() -> None:
 
     # Watch events: link-out discovery only (nothing is sold or booked here). Dates stay ISO strings; the page hides past events itself.
     events = []
-    for (name, sport, level, fmt, venue, city, lat, lon, prec, start, end, dstat, tix, info, tickets, verified) in con.execute("""
-            select event_name, sport_name, level, watch_format, venue_name, city, lat, lon, location_precision,
+    for (name, sport, level, fmt, age, venue, city, lat, lon, prec, start, end, dstat, tix, info, tickets, verified) in con.execute("""
+            select event_name, sport_name, level, watch_format, age_focus, venue_name, city, lat, lon, location_precision,
                    start_date, end_date, date_status, ticket_info, info_url, tickets_url, verified_on
             from marts.mart_watch_events order by coalesce(start_date, date '2999-01-01'), event_name""").fetchall():
         events.append({"n": name, "sp": sport, "l": level, "f": fmt, "v": venue, "c": city, "y": round(float(lat), 5), "x": round(float(lon), 5),
                        "pr": prec or "", "s": str(start) if start else "", "e": str(end) if end else "", "d": dstat,
                        "t": tix or "", "u": info or "", "k": tickets or "", "vo": str(verified)})
+        if age: events[-1]["ag"] = age      # stated ages only; no key = not stated
 
     # Racket sport vacations (ADR 0036): verified rows only, link-out only. `sp` is the offer's sports as a list of names.
     vacations = []

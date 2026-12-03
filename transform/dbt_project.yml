@@ -170,6 +170,7 @@ seeds:
         info_url: varchar
         tickets_url: varchar
         source_note: varchar
+        age_focus: varchar
     racket_vacations:        # all text; the staging model casts the date and coordinates
       +column_types:
         vacation_key: varchar
@@ -235,6 +236,7 @@ seeds:
     player_groups:           # all text; leads for the groups shelf (ADR 0009 amendment 2026-10-21), not exported yet
       +column_types:
         group_key: varchar
+        age_focus: varchar
         name: varchar
         platform: varchar
         sports: varchar

@@ -725,7 +725,13 @@ seeds:
       Public player-group links (Meetup, WhatsApp, Partiful, Facebook) that a club or organizer publishes itself, kept as leads for
       a future groups shelf (ADR 0009 amendment 2026-10-21). Link-outs only: groups are never joined or read, no member data is
       stored. `published_at` is the club page or bio that carries the link; a link that stops loading is removed, not guessed at.
+      `age_focus` is only what the club states; blank = not stated.
     columns:
+      - name: age_focus
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['all_ages', 'juniors', '18_plus', '21_plus', '50_plus']
       - name: group_key
         tests: [unique, not_null]
       - name: url
@@ -741,7 +747,14 @@ seeds:
     description: >
       Pro and amateur events people can go and watch, curated by hand, one row per event. A discovery list only:
       every row links out to the organizer; nothing is sold or booked here. `verified_on` records when the facts were last checked.
+      `age_focus` is only what the event's name or listing states (40+ counts as 18_plus, 55+ and 65+ as 50_plus); blank = not stated
+      or no value fits (e.g. ages 14+), never assumed all_ages.
     columns:
+      - name: age_focus
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['all_ages', 'juniors', '18_plus', '21_plus', '50_plus']
       - name: event_key
         tests: [unique, not_null]
       - name: sport
@@ -1682,6 +1695,8 @@ models:
       - name: level
         data_type: varchar
       - name: watch_format
+        data_type: varchar
+      - name: age_focus
         data_type: varchar
       - name: venue_name
         data_type: varchar
