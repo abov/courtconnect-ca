@@ -8,6 +8,12 @@ Status: PLAN ONLY (2026-10-29), nothing built. Owner idea 2026-10-29, listed und
 - `player_groups.csv`: 3 WhatsApp communities, all Padel.
 - So other sports (Badminton, Table Tennis, Squash, Racquetball, Pickleball outside apps) have almost nothing, and no row says "juniors" or "50+" in a structured way.
 
+## Age split (2026-12-03)
+- The All / Juniors / Adults 18+ chips on the events tab were removed the day they shipped (owner): the goal is telling young-adult groups and tournaments from older ones, and "18+" cannot. Stated-age badges stay; `age_focus` stays in the seeds and export.
+- Current listings that day: 97 watch events (juniors 5, 18+ 7, 50+ 4, none stated 81), 158 get-togethers (18+ 38, 25 of them Seattle Parks; 50+ 1; none 119), 53 player groups, not shown in the app (18+ 1). None states a young-adult focus or an upper age limit.
+- `18_plus` also holds 40+ events (`transform/models/schema.yml`), so it is no stand-in for "young".
+- No replacement filter and no web research for ages until the owner picks one.
+
 ## Rules that do not change
 No accounts, no data about individual people, no matching, no moderation job (ADR 0024). Links out only. A group is "reported" unless the organizer's own page shows it. Age and level are **inferred unless the group's own page states them**; blank beats a guess. Juniors: show a group's stated age focus, never a way to contact a minor.
 
