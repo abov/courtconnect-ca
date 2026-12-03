@@ -194,6 +194,8 @@
   .vhead.st-c { --band: var(--ok); } .vhead.st-p { --band: var(--accent); } .vhead.st-i { --band: var(--warn); }
   @supports (background: color-mix(in srgb, red 10%, white)) { .vhead { background: color-mix(in srgb, var(--band) 11%, var(--bg)); } }
   .maplibregl-ctrl-attrib a { text-decoration: underline; }   /* the expanded credits: links need more than colour to stand out from the text (axe link-in-text-block) */
+  .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { display: flex; align-items: center; padding: 0 28px 0 8px; min-height: 24px; }
+  .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show)::before { content: "© OpenStreetMap"; font-size: 10.5px; color: #333; }   /* folded credits still name OpenStreetMap, as its licence asks */
   .vhead .badge { background: var(--bg); }   /* chips keep their own contrast on the tinted band */
   .vhead h2 { margin-bottom: 6px; } .vhead > .meta { margin: 5px 0 0; }
   .vsec { margin-top: 8px; padding-top: 2px; border-top: 1px solid var(--line); } .vsec:empty { display: none; }
@@ -1126,6 +1128,8 @@ function createMap() {
                             fitBoundsOptions: {padding: 20}, attributionControl: false});
   map.addControl(new maplibregl.NavigationControl({showCompass: false}), "top-right");
   map.addControl(new maplibregl.AttributionControl({compact: true, customAttribution: "Venues: OpenStreetMap, Overture Maps"}));
+  const credit = map.getContainer().querySelector(".maplibregl-ctrl-attrib");   // MapLibre opens compact credits expanded: start folded, the (i) button shows them all
+  credit.classList.remove("maplibregl-compact-show"); credit.removeAttribute("open");
   popup = new maplibregl.Popup({closeButton: true, maxWidth: "300px", offset: 12, anchor: "bottom"});
   popup.on("close", () => { shownVenue = null; });
   styleReady = new Promise(res => map.once("style.load", res));
