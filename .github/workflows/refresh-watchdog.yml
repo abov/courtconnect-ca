@@ -21,7 +21,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           since=$(date -u -d '3 days ago' +%Y-%m-%dT%H:%M:%SZ)
-          n=$(gh pr list --repo "$GITHUB_REPOSITORY" --state all --limit 30 \
+          # Search instead of scanning the newest N PRs: 100+ PRs can open in
+          # 3 days, which pushed the tournament PRs past a --limit 30 window.
+          n=$(gh pr list --repo "$GITHUB_REPOSITORY" --state all --limit 100 \
+            --search "Tournaments in:title created:>=$since" \
             --json title,createdAt \
             --jq "[.[] | select(.createdAt >= \"$since\" and (.title | startswith(\"Tournaments\")))] | length")
           echo "Tournament PRs since $since: $n"
