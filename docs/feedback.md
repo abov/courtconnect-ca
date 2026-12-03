@@ -9,7 +9,7 @@ Goal: learn whether RacketConnect helps people find a place to play, watch or fi
 ### Owner checklist before sending
 - [x] GoatCounter (ADR 0013, site `courts`, https://courts.goatcounter.com): exclude your own visits: open the live site once on each device and browser you use (laptop, phone) with `#toggle-goatcounter` added to the address, e.g. `https://abov.github.io/courtconnect-ca/#toggle-goatcounter`; GoatCounter then says tracking is disabled in that browser (it sets a local flag, so it survives changing IP; visit the same link again to turn counting back on); optionally also add your home IP under Settings > Ignore IPs (it changes, and a phone on mobile data uses another one). Date done: 2026-11-29 (laptop), 2026-11-29 (phone). Do not quote usage numbers from before it.
 - [ ] Write the start date and the baseline from `docs/data_quality.md` (venues, named %, events) at the top of `feedback.md`.
-- [ ] Open the live map on your phone once and check the invite steps still match the screens (tabs "Play" / "Events", "Find people to play" under the sport picker once a sport is picked, "Find by court size" under the sport picker, the Established / Organized / Casual chips under Filters, "Suggest a change" in the popup).
+- [ ] Open the live map on your phone once and check the invite steps still match the screens (tabs "Play" / "Events" above the sport picker, "Find people to play" under the sport picker once a sport is picked, "Find by court size" under the sport picker, the Established / Organized / Casual chips in the "Sport type" row under Filters, "Suggest a change" in the popup).
 - [ ] Hard-refresh after the last deploy (Pages caches up to 10 minutes).
 
 ### Who (6 to 10 people, ask first, no mailing list)
@@ -53,7 +53,7 @@ When they reply, ask what they did, not whether they liked it ("What did you sea
 7. Did you find someone to play with through the site (a group, open play, an app we link)? Would you want to post that you are looking for a partner? (Evidence for ADR 0024; "no" is a useful answer.)
 
 #### Built since the first draft (questions 12 and 13: one line each)
-12. Do the Established / Organized / Casual chips (in Filters, "How organized the sport is") help you pick a sport, or confuse you? They are inferred from the sport sheet (world federation, named governing body), not from pro play: would you want a real pro-tour label? (`docs/archive/session_digest.md`)
+12. Do the Established / Organized / Casual chips (in Filters, the "Sport type" row) help you pick a sport, or confuse you? They are inferred from the sport sheet (world federation, named governing body), not from pro play: would you want a real pro-tour label? (`docs/archive/session_digest.md`)
 13. Did you ever want to search by court size or net height, or ask "I have a tennis court, what else fits?" Did "Find by court size" (under the sport picker) give results that made sense? (`docs/archive/session_digest.md`)
 
 #### Ask-first ideas (questions 8 to 11 and 14: one line each, a quick yes / maybe / no is enough; skip if the person is short on time)
