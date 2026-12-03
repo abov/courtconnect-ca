@@ -9,7 +9,9 @@ name: venue-recheck
 # confirmed_on and an appended evidence note.
 on:
   schedule:
-    - cron: '0 14 3 * *'   # 3rd of each month, 14:00 UTC; clear of the 1st/15th refresh chain
+    # 3rd-5th of each month, 14:00 UTC; clear of the 1st/15th refresh chain. GitHub delays or drops scheduled runs (the 2026-12-03
+    # run never fired), so three days are tried and the gate job skips the later ones once this month is done.
+    - cron: '0 14 3-5 * *'
   workflow_dispatch:
     inputs:
       limit:
@@ -25,7 +27,33 @@ concurrency:
   group: venue-recheck-${{ github.event_name }}
   cancel-in-progress: false
 jobs:
+  gate:
+    # Scheduled runs only: skip if a re-check PR (any state, any trigger) or an earlier successful scheduled run exists this month.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: gate
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          month=$(date -u +%Y-%m)
+          prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --state all --limit 50 --json headRefName \
+                  --jq "[.[] | select(.headRefName | startswith(\"recheck/venues-$month\"))] | length")
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow venue-recheck.yml --event schedule --status success \
+                  --created ">=$month-01" --json databaseId --jq 'length')
+          echo "Re-check PRs this month: $prs; successful scheduled runs this month: $runs"
+          if [ "$prs" -gt 0 ] || [ "$runs" -gt 0 ]; then
+            echo "::notice::Already done this month; skipping."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
   recheck:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
