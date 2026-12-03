@@ -8,7 +8,8 @@ needs no boundary data. `core.dim_venue.subregion` reads it, and only while the 
     python ingestion/subregion_from_boundaries.py
 
 Needs a built courtconnect.duckdb with raw.census_boundaries loaded (`make load` appends census_boundaries_mx.csv) and DuckDB's spatial
-extension. Run it after adding or moving Mexican pins, then rebuild. Nothing is downloaded. Seeds keep CRLF.
+extension. Nothing runs it automatically: run it after adding or moving Mexican pins and after every Mexican extract, then rebuild.
+Rows of unchanged pins are kept as they are. Nothing is downloaded. Seeds keep CRLF.
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "transform" / "seeds" / "venue_subregion.csv"
 FIELDS = ["venue_id", "lat", "lon", "subregion", "source", "checked_on"]
 NEAR_DEG = 0.05   # ~5 km: the municipio shapes are simplified land polygons, so a shore pin can fall just outside every one
+SAME_DEG = 0.0003  # dim_venue reads a row only while the pin is this close to where it was looked up
 SOURCE = "Overture Maps divisions municipio boundary (CDLA-Permissive)"
 
 
@@ -53,12 +55,23 @@ def main() -> None:
         if vid not in found:
             near[vid] = sub
     today = date.today().isoformat()
+    with SEED.open(newline="", encoding="utf-8") as f:
+        old = {r["venue_id"]: r for r in csv.DictReader(f)}
     rows = []
+    kept = 0
     for vid, lat, lon in pins:
         sub = found.get(vid) or near.get(vid)
-        if sub:
-            rows.append({"venue_id": vid, "lat": round(lat, 6), "lon": round(lon, 6), "subregion": sub,
-                         "source": SOURCE + (", nearest shape (pin just off the simplified coast)" if vid in near else ""), "checked_on": today})
+        if not sub:
+            continue
+        prev = old.get(vid)
+        # an unchanged pin keeps its row (and checked_on): same entity, still within the distance dim_venue accepts
+        if prev and prev["subregion"] == sub and abs(lat - float(prev["lat"])) < SAME_DEG and abs(lon - float(prev["lon"])) < SAME_DEG:
+            rows.append(prev)
+            kept += 1
+            continue
+        rows.append({"venue_id": vid, "lat": round(lat, 6), "lon": round(lon, 6), "subregion": sub,
+                     "source": SOURCE + (", nearest shape (pin just off the simplified coast)" if vid in near else ""), "checked_on": today})
+    print(f"rows kept unchanged {kept}, new or changed {len(rows) - kept}, dropped (pin gone) {len(old.keys() - {r['venue_id'] for r in rows})}")
     with SEED.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\r\n")
         w.writeheader()
