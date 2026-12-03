@@ -26,7 +26,7 @@
 <meta name="twitter:title" content="RacketConnect: where to play racket sports in California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico">
 <meta name="twitter:description" content="Tennis, pickleball, padel, squash, badminton and more on one map, with honest notes on how complete the data is.">
 <meta name="twitter:image" content="https://abov.github.io/courtconnect-ca/share-card.png">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css" integrity="sha384-S+OnE5M4U3Qc2nR0RgljGrVs06xqfRg8L7uFk/pOF5+sRuSDG4oKkqKZmFrx7w09" crossorigin="anonymous">
 <style>
   /* Headings, sport names and buttons use Plus Jakarta Sans (SIL OFL 1.1, fonts/OFL.txt), hosted here so no visitor data goes to a font service. Body text stays on the system font. */
   @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin.woff2) format("woff2"); }
@@ -151,8 +151,7 @@
   .tab:hover { background: var(--hover); }
   .tab[aria-pressed=true] { background: var(--hi); color: var(--on-hi); }
   .tab[hidden] { display: none; }
-  .watchrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .watchrow .l { margin: 0 0 0 4px; }
-  .watchrow .chip { padding-left: 10px; padding-right: 10px; }
+  .watchrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   #peopleBtn { display: block; text-align: left; font-size: 13px; } #peopleBtn[hidden] { display: none; }   /* a quiet line under the sport picker, only once a sport is picked */
   .maplibregl-popup-content button.peoplelink { font: inherit; font-weight: 600; margin-top: 6px; padding: 5px 12px; border-radius: var(--r-pill); border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--bg)); color: var(--accent); cursor: pointer; }
   .maplibregl-popup-content button.peoplelink:hover { background: var(--hover); }
@@ -479,14 +478,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <span class="chips" id="chipsWhen" role="group" aria-label="When">
         <button class="chip" id="todayChip" type="button" aria-pressed="false" title="Only events on today and get-togethers whose listing names today's weekday, by the clock where each one is. Anything with no readable date or day stays in the list, marked, never hidden">Today</button>
       </span>
-      <span class="l">Age</span>
-      <span class="chips" id="chipsAge" role="group" aria-label="Age, only what the organizer states">
-        <button class="chip" type="button" data-age="" aria-pressed="true">All</button>
-        <button class="chip" type="button" data-age="juniors" aria-pressed="false" title="Listed for juniors or all ages. Listings that state no age stay in the list, marked">Juniors</button>
-        <button class="chip" type="button" data-age="adults" aria-pressed="false" title="Listed as 18+, 21+, 50+ or all ages. Listings that state no age stay in the list, marked">Adults 18+</button>
-      </span>
     </div>
-    <p class="meta watchonly" id="ageNote" hidden>Ages are only what organizers state. Listings with no stated age stay in the list, marked "Age not stated": check the page.</p>
     <p class="meta watchonly" id="todayNote" hidden>Today uses the dates and weekdays organizers list, which RacketConnect has not checked: it says when something is listed for today, not that courts are free. Items with no readable day stay in the list, marked "Day not listed".</p>
     <p id="resume" class="note" role="status" hidden></p>
     <div id="suggest" class="note suggest" hidden></div>
@@ -593,9 +585,10 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 <script src="opening-hours.js"></script>
 <script src="ask.js"></script>
 <script src="ask-widget.js"></script>
-<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
-<script>
-"use strict";
+<script type="importmap">{"imports":{"maplibre-gl":"https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs"},"integrity":{"https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs":"sha384-DuR2y8bnIeEFo3Tp4r2J9SqN197QwqqBnSWgug70FtayOT+CtRKoHOrv2kU7KNI8"}}</script>
+<link rel="modulepreload" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs" integrity="sha384-DuR2y8bnIeEFo3Tp4r2J9SqN197QwqqBnSWgug70FtayOT+CtRKoHOrv2kU7KNI8" crossorigin="anonymous">
+<script type="module">
+import * as maplibregl from "maplibre-gl";
 // ---------- anonymous usage counts (ADR 0013) ----------
 // GoatCounter: no cookies, no personal data, honours Do Not Track. OFF until the owner sets the site code (the part before .goatcounter.com).
 // Display name and scope for text built in script. The static <title>, <meta> and About text below repeat them: change both (docs/decisions/0029).
@@ -719,7 +712,7 @@ const PROVIDER = {la_rap: "LA Recreation & Parks", mbbc_site: "Manhattan Beach B
   ivgid: "Incline Village (IVGID)", washoetennis_site: "Washoe Tennis Club", vba_site: "Vegas Badminton Academy", reno_gov: "City of Reno", henderson_gov: "City of Henderson", washoe_county: "Washoe County Regional Parks", clark_county: "Clark County Parks & Recreation", suncity_summerlin: "Sun City Summerlin", lifetime_site: "Life Time", nlv_gov: "City of North Las Vegas"};
 
 let DATA, sports, venues, events = [], socials = [], socialPins = [], platforms = [], gear = [], trips = [];
-const state = {mode: "play", sport: -1, multi: new Set(), tier: 0, text: "", on: new Set(), today: false, age: "", offers: new Set(), solo: false, soloPub: false};   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier 0 = all; 1-3 = inferred competitive tier (sports[].t)
+const state = {mode: "play", sport: -1, multi: new Set(), tier: 0, text: "", on: new Set(), today: false, offers: new Set(), solo: false, soloPub: false};   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier 0 = all; 1-3 = inferred competitive tier (sports[].t)
 const $ = id => document.getElementById(id);
 let sharedVenue = "";   // map id from a #venue= link, opened once the map is ready
 let userPos = null;   // {lat, lng} after a successful "Near me"
@@ -854,7 +847,7 @@ const todayOk = st => !state.today || st !== "no";
 function todayBadge(st) { return !state.today ? null : st === "yes" ? el("span", {class: "badge", text: "Listed for today"}) : el("span", {class: "badge warn", text: "Day not listed"}); }
 function eventsFiltered() {
   const names = pickedNames();
-  return upcomingEvents().filter(ev => (!names || names.has(ev.sp)) && evTierOk(ev) && evAgeOk(ev) && textHit(evText(ev)) && todayOk(eventToday(ev))).sort((a, b) => nearCmp(a, b) || (a.s || "9999").localeCompare(b.s || "9999") || a.n.localeCompare(b.n));
+  return upcomingEvents().filter(ev => (!names || names.has(ev.sp)) && evTierOk(ev) && textHit(evText(ev)) && todayOk(eventToday(ev))).sort((a, b) => nearCmp(a, b) || (a.s || "9999").localeCompare(b.s || "9999") || a.n.localeCompare(b.n));
 }
 function fmtDate(iso, o) { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", Object.assign({timeZone: "UTC"}, o)); }
 function fmtRange(ev) {
@@ -969,7 +962,7 @@ const SOCIAL_SRC = {official_site: "the organizer's own site", instagram: "the o
 const isCurrentSocial = s => !s.ll || s.ll >= todayIso();                // recomputed in the browser, like watch events
 function socialFiltered() {
   const names = pickedNames();
-  return socials.filter(s => isCurrentSocial(s) && (!names || names.has(s.sp)) && evTierOk(s) && evAgeOk(s) && textHit(evText(s)) && todayOk(socialToday(s))).sort((a, b) => nearCmp(a, b) || a.c.localeCompare(b.c) || a.v.localeCompare(b.v) || a.n.localeCompare(b.n));
+  return socials.filter(s => isCurrentSocial(s) && (!names || names.has(s.sp)) && evTierOk(s) && textHit(evText(s)) && todayOk(socialToday(s))).sort((a, b) => nearCmp(a, b) || a.c.localeCompare(b.c) || a.v.localeCompare(b.v) || a.n.localeCompare(b.n));
 }
 function socialGroups(list) {                                            // one pin per venue; every series there shares its popup
   const g = new Map();
@@ -1835,7 +1828,6 @@ function writeHash() {
   if (state.solo) { p.set("solo", "1"); if (state.soloPub) p.set("pub", "1"); }
   if (state.on.size) p.set("on", [...state.on].join(","));
   if (state.today) p.set("today", "1");
-  if (state.age) p.set("age", state.age);
   if (state.offers.size) p.set("offer", [...state.offers].join(""));
   if (state.text) p.set("q", state.text);
   history.replaceState(null, "", p.toString() ? "#" + p : location.pathname + location.search);
@@ -1850,7 +1842,6 @@ function readHash() {
   if (["1", "all", "one", "three"].includes(p.get("solo"))) { state.solo = true; state.soloPub = p.get("pub") === "1"; setPicked([]); }   // old links split the wall types (one / three): hitting alone shows them all now
   for (const k of (p.get("on") || "").split(",")) if (k) state.on.add(k);
   state.today = p.get("today") === "1";
-  state.age = ["juniors", "adults"].includes(p.get("age")) ? p.get("age") : "";
   for (const c of (p.get("offer") || "")) if (OFFER[c]) state.offers.add(c);
   state.text = (p.get("q") || "").toLowerCase();
   sharedVenue = p.get("venue") || "";   // a "Share this place" link
@@ -1896,8 +1887,6 @@ function syncControls() {
   for (const b of document.querySelectorAll("[data-preset]")) b.setAttribute("aria-pressed", presetActive(b.dataset.preset));
   $("openNote").hidden = !state.on.has("opennow");
   $("todayChip").setAttribute("aria-pressed", state.today); $("todayNote").hidden = !state.today;
-  for (const b of document.querySelectorAll("[data-age]")) b.setAttribute("aria-pressed", b.dataset.age === state.age);
-  $("ageNote").hidden = !state.age;
   for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", state.offers.has(b.dataset.o));
 }
 function populateSports() {
@@ -1965,11 +1954,7 @@ const TIER_NOTE = {1: "Established: sports with a world federation and organized
 const tierNow = () => state.mode === "play" ? state.tier : 0;   // the chips live in the play-only Filters, so Watch & Social ignores the tier
 const tierOk = s => !tierNow() || s.t === tierNow();
 const evTierOk = ev => { if (!tierNow()) return true; const s = sports.find(x => x.n === ev.sp); return !!s && s.t === tierNow(); };
-// Age chips (Watch & Social only): `ag` is what the organizer states; a listing with none stays visible, marked, never assumed all ages.
-const AGE_OK = {juniors: ["juniors", "all_ages"], adults: ["18_plus", "21_plus", "50_plus", "all_ages"]};
-const ageNow = () => state.mode === "watch" ? state.age : "";
-const evAgeOk = ev => !ageNow() || !ev.ag || AGE_OK[ageNow()].includes(ev.ag);
-const ageBadge = ev => ev.ag ? el("span", {class: "badge", text: SOCIAL_AGE[ev.ag] || ev.ag}) : ageNow() ? el("span", {class: "badge warn", text: "Age not stated"}) : null;
+const ageBadge = ev => ev.ag ? el("span", {class: "badge", text: SOCIAL_AGE[ev.ag] || ev.ag}) : null;   // `ag` is only what the organizer states; none = no badge
 function syncTiers() {
   for (const b of document.querySelectorAll("#tiers [data-t]")) b.setAttribute("aria-pressed", +b.dataset.t === state.tier);
   const n = $("tiernote"); n.hidden = !state.tier;
@@ -2404,7 +2389,6 @@ function initControls() {
     if (!was) { for (const k of PRESETS[n].on) state.on.add(k); for (const c of PRESETS[n].offers) state.offers.add(c); trackD("preset", n); }
     syncControls(); reSearch(false); if (!was && !state.text) trackEmpty();
   });
-  for (const b of document.querySelectorAll("[data-age]")) b.addEventListener("click", () => { state.age = b.dataset.age; syncControls(); reSearch(false); if (state.age) trackD("filter", "age-" + state.age); });
   $("todayChip").addEventListener("click", () => { state.today = !state.today; syncControls(); reSearch(false); if (state.today) trackD("filter", "today"); });
   for (const b of document.querySelectorAll("[data-k]")) b.addEventListener("click", () => {
     const k = b.dataset.k; state.on.has(k) ? state.on.delete(k) : state.on.add(k); syncControls(); reSearch(false);
@@ -2423,7 +2407,7 @@ function initControls() {
   });
   $("keytoggle").addEventListener("click", () => { const open = $("mapkey").hidden; setKey(open); if (open) track("map-key"); });
   $("clearFilters").addEventListener("click", () => $("reset").click());
-  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier = 0; populateSports(); state.text = ""; state.on.clear(); state.today = false; state.age = ""; state.offers.clear(); syncControls(); refresh(); });
+  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier = 0; populateSports(); state.text = ""; state.on.clear(); state.today = false; state.offers.clear(); syncControls(); refresh(); });
   $("offerBox").hidden = !venues.some(v => v.o);
   for (const ev of ["input", "change"]) $("panel").addEventListener(ev, hideResume);   // the "picked up where you left off" note goes once they change something
   $("nearMe").addEventListener("click", () => {
