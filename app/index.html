@@ -110,7 +110,6 @@
   .searchrow { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; } .searchrow > div { flex: 1; min-width: 0; } .searchrow .chip { flex: none; min-height: 39px; border-radius: var(--r-sm); }
   .searchrow #nearMe { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; color: var(--accent); }
   #nearMe svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; } #nearMe svg .f { fill: currentColor; stroke: none; }
-  .locrow { display: flex; flex-wrap: wrap; gap: 8px; } .locrow > div { flex: 1 1 112px; min-width: 0; }
   .mlist { display: grid; gap: 2px; max-height: 38vh; overflow: auto; border: 1px solid var(--line, #8885); border-radius: 8px; padding: 4px; }
   .mlist label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
   .mlist label:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -146,8 +145,6 @@
   .frow > .k { display: flex; align-items: center; min-height: 30px; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--muted); }
   .frow .chips, .frow .seg { gap: 5px; } .frow .seg .chip { padding-left: 6px; padding-right: 6px; } .frow .chip { min-height: 30px; padding: 4px 8px; font-size: 12.5px; }
   .frow > p { grid-column: 1 / -1; margin: 0; }
-  #jumpRow { padding-top: 8px; border-top: 1px solid var(--line); }
-  #jumpRow select { min-height: 30px; padding: 3px 4px; font-size: 13px; }
   .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; white-space: nowrap; }
   .badge.c { color: var(--ok); border-color: var(--ok); } .badge.p { color: var(--accent); border-color: var(--accent); }
   .badge.i { color: var(--warn); border-color: var(--warn); }
@@ -274,7 +271,7 @@
   /* Touch: every standalone control gets a 44 px target (the `.searchrow` chip rule above is more specific than the generic coarse rule, so it is repeated here). Text links inside popup lines keep their look and grow only their hit area. */
   @media (pointer: coarse) {
     button.link, #listbar .link { min-height: 44px; padding-left: 8px; padding-right: 8px; }
-    #modeCourt, .frow > .k, .frow .chip, #activeRow .chip, #jumpRow select, .watchrow select { min-height: 44px; }
+    #modeCourt, .frow > .k, .frow .chip, #activeRow .chip, .watchrow select { min-height: 44px; }
     .maplibregl-popup-content button.share, .maplibregl-popup-content a.btn { min-height: 44px; }
     .maplibregl-popup-content a.btn { display: inline-flex; align-items: center; }
     .maplibregl-popup-content p a:not(.btn):not(.act) { display: inline-block; padding: 13px 4px; margin: -13px -4px; }
@@ -335,7 +332,6 @@
     .tab { font-size: 14px; }
     .frow > .k { font-size: 13px; }
     .frow .chip { font-size: 13.5px; padding-left: 10px; padding-right: 10px; }
-    #jumpRow select { font-size: 16px; }
     .note, .suggest .fine, summary, .sportinfo summary { font-size: 14px; }
     .meta, #list .meta, #count, .legend { font-size: 13.5px; }
     #list .nm { font-size: 15px; }
@@ -468,14 +464,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
           <button class="chip" data-k="named" aria-pressed="false">Named only</button>
         </div>
       </div>
-      <div class="frow" id="jumpRow"><span class="k">Jump to</span>
-        <div id="jumpSlot">
-          <div class="locrow" id="locRow" role="group" aria-label="Zoom the map to a place">
-            <div><label class="sr" for="country">Country</label><select id="country"></select></div>
-            <div id="stateWrap" hidden><label class="sr" for="usState">State</label><select id="usState"></select></div>
-          </div>
-        </div>
-      </div>
     </div>
     <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
     <div class="watchrow watchonly">
@@ -495,7 +483,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     </div>
     <p class="meta watchonly" id="ageNote" hidden>Hides listings that state a minimum age above yours. Most state no age, and those stay: check the page.</p>
     <p class="meta watchonly" id="todayNote" hidden>Today uses the dates and weekdays organizers list, which RacketConnect has not checked: it says when something is listed for today, not that courts are free. Items with no readable day stay in the list, marked "Day not listed".</p>
-    <div id="placeSlot" hidden></div>   <!-- Country and State sit here on Events and Vacations (syncControls moves them) -->
     <p id="resume" class="note" role="status" hidden></p>
     <div id="suggest" class="note suggest" hidden></div>
     <p id="anywhere" class="note" hidden></p>
@@ -732,7 +719,7 @@ const state = {mode: "play", sport: -1, multi: new Set(), tier: 0, text: "", on:
 const $ = id => document.getElementById(id);
 let sharedVenue = "";   // map id from a #venue= link, opened once the map is ready
 let userPos = null;   // {lat, lng} after a successful "Near me"
-// The Country and State dropdowns only zoom the map (they never filter pins); the page still opens on HOME_BOUNDS. Rough state boxes, [west, south], [east, north].
+// Picking a country or state from the search box only zooms the map (it never filters pins); the page still opens on HOME_BOUNDS. Rough state boxes, [west, south], [east, north].
 const STATE_NAMES = {AZ: "Arizona", NM: "New Mexico", CA: "California", HI: "Hawaii", NV: "Nevada", OR: "Oregon", TX: "Texas", WA: "Washington", ID: "Idaho", UT: "Utah"};
 const STATE_BOUNDS = {AZ: [[-114.9, 31.3], [-109.0, 37.0]], NM: [[-109.1, 31.3], [-103.0, 37.0]], CA: [[-124.5, 32.5], [-114.1, 42.0]], HI: [[-160.3, 18.9], [-154.8, 22.3]],
   NV: [[-120.0, 35.0], [-114.0, 42.0]], OR: [[-124.6, 42.0], [-116.4, 46.3]], TX: [[-106.7, 25.8], [-93.5, 36.6]], WA: [[-124.8, 45.5], [-116.9, 49.0]],
@@ -782,7 +769,6 @@ function showResume() {
   b.addEventListener("click", () => {
     hideResume(); store.set("hash", ""); $("reset").click();
     if (state.mode !== "play") setMode("play"); else if (mapReady) map.fitBounds(HOME_BOUNDS, {padding: 20, duration: 600});
-    resetPlace();
   });
   $("resume").replaceChildren(el("span", {text: "Picked up where you left off: " + bits.join(" · ") + "."}), b);
   $("resume").hidden = false;
@@ -1567,32 +1553,21 @@ function fitTo(pts, maxZoom) {
   const c = map.getContainer(), pad = Math.min(90, Math.floor(Math.min(c.clientWidth, c.clientHeight) / 4));
   popup.remove(); map.fitBounds(b, {padding: pad, maxZoom, duration: 600});
 }
-// Country and State dropdowns: they only move the map (the pins are never filtered), and the page starts on "All countries" = HOME_BOUNDS (every venue, Mexico included).
+// Zoom helpers: place picks only move the map (the pins are never filtered), and the page starts on HOME_BOUNDS (every venue, Mexico included).
 function zoomTo(b) { if (!mapReady) return; popup.remove(); map.fitBounds(b, {padding: 20, duration: 600}); }
 function zipNote() { const o = [hasCa && "Canada", hasMx && "Mexico"].filter(Boolean); return o.length ? " Only US ZIP codes are searchable; for " + o.join(" or ") + ", search the city." : ""; }   // Canadian postal codes and Mexican codes are not searched
 function zoomHome() { zoomTo(HOME_BOUNDS); }
-function resetPlace() { $("country").value = ""; $("usState").value = ""; $("stateWrap").hidden = true; }
-// Search suggestions also list the countries and states below (placeList); picking one runs placeGo, which sets these same two selects and zooms, so the selects stay the fallback and always show where the map was sent.
+// Search suggestions also list the countries and states below (placeList); picking one runs placeGo, which zooms the map directly.
 let placeList = [], placeGo = null;
 function initPlace(mx, ca) {
-  const country = $("country"), st = $("usState"), have = new Set(venues.map(v => v.r));
-  country.replaceChildren(new Option("All countries", ""), new Option("United States", "US"), ...(ca.length ? [new Option("Canada", "CA")] : []), ...(mx.length ? [new Option("Mexico", "MX")] : []));
-  st.replaceChildren(new Option("All states", ""), ...Object.entries(STATE_NAMES).filter(([k]) => have.has(k)).sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => new Option(n, k)));
-  const toCountry = () => {
-    st.value = ""; $("stateWrap").hidden = country.value !== "US";   // states exist only for the US (Mexico and Canada have no state or province list yet)
-    if (country.value) trackD("place-pick", country.value);
-    if (country.value === "MX") fitTo(mx.map(v => ({x: v.x, y: v.y})), 8); else if (country.value === "CA") fitTo(ca.map(v => ({x: v.x, y: v.y})), 4); else zoomTo(country.value === "US" ? US_BOUNDS : HOME_BOUNDS);   // "United States" frames every state we cover; "All countries" is the home view
+  const have = new Set(venues.map(v => v.r)), pts = l => l.map(v => ({x: v.x, y: v.y}));
+  placeList = [{code: "US", name: "United States", what: "Country"}, ...(ca.length ? [{code: "CA", name: "Canada", what: "Country"}] : []), ...(mx.length ? [{code: "MX", name: "Mexico", what: "Country"}] : []),
+    ...Object.entries(STATE_NAMES).filter(([k]) => have.has(k)).sort((x, y) => x[1].localeCompare(y[1])).map(([k, n]) => ({code: k, name: n, what: "State"}))];
+  placeGo = (code, isState) => {   // "CA" is both Canada and California, so the kind is passed in
+    trackD("place-pick", code);
+    if (isState) { if (mapReady) { popup.remove(); map.fitBounds(STATE_BOUNDS[code], {padding: 20, duration: 600}); } }
+    else if (code === "MX") fitTo(pts(mx), 8); else if (code === "CA") fitTo(pts(ca), 4); else zoomTo(US_BOUNDS);   // "United States" frames every state we cover
   };
-  const toState = () => {
-    if (st.value) { trackD("place-pick", st.value); if (mapReady) { popup.remove(); map.fitBounds(STATE_BOUNDS[st.value], {padding: 20, duration: 600}); } } else zoomHome();
-  };
-  country.addEventListener("change", toCountry);
-  st.addEventListener("change", toState);
-  placeList = [...[...country.options].filter(o => o.value).map(o => ({code: o.value, name: o.text, what: "Country"})),
-    ...[...st.options].filter(o => o.value).map(o => ({code: o.value, name: o.text, what: "State"}))];
-  placeGo = (code, isState) => { if (isState) {   // "CA" is both Canada and California, so the kind is passed in
-    country.value = "US"; $("stateWrap").hidden = false; st.value = code; toState(); }
-    else { country.value = code; toCountry(); } };
 }
 async function zipPoint(q) {
   const n = +q;
@@ -1929,7 +1904,6 @@ function syncControls() {
   document.body.classList.toggle("trips", state.mode === "trips");
   const play = state.mode === "play";   // Filters belong to Play; the box stays as it was left while another tab is open
   $("filtersBtn").hidden = !play; $("filtersBox").hidden = !play || $("filtersBtn").getAttribute("aria-expanded") !== "true";
-  const slot = $(play ? "jumpSlot" : "placeSlot"); $("placeSlot").hidden = play; if ($("locRow").parentNode !== slot) slot.append($("locRow"));   // Country and State: under Filters on Play, inline elsewhere
   $("modePlay").setAttribute("aria-pressed", state.mode === "play"); $("modeWatch").setAttribute("aria-pressed", state.mode === "watch"); $("modeTrips").setAttribute("aria-pressed", state.mode === "trips");
   if (HAS_PAID !== null) { $("chipPaid").hidden = !HAS_PAID; if (!HAS_PAID) state.on.delete("paid"); }
   if (HAS_UNLIT !== null) { $("chipUnlit").hidden = !HAS_UNLIT; if (!HAS_UNLIT) state.on.delete("unlit"); }
