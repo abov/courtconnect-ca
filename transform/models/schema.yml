@@ -731,7 +731,7 @@ seeds:
         tests:
           - accepted_values:
               arguments:
-                values: ['all_ages', 'juniors', '18_plus', '21_plus', '50_plus']
+                values: ['all_ages', 'juniors', '18_plus', '21_plus', '40_plus', '45_plus', '50_plus', '55_plus', '60_plus', '65_plus']
       - name: group_key
         tests: [unique, not_null]
       - name: url
@@ -747,14 +747,14 @@ seeds:
     description: >
       Pro and amateur events people can go and watch, curated by hand, one row per event. A discovery list only:
       every row links out to the organizer; nothing is sold or booked here. `verified_on` records when the facts were last checked.
-      `age_focus` is only what the event's name or listing states (40+ counts as 18_plus, 55+ and 65+ as 50_plus); blank = not stated
+      `age_focus` is only what the event's name or listing states (40_plus to 65_plus = the exact stated minimum age, add a value for a new one; a listing that also takes 18+ stays 18_plus; "senior" with no number = blank); blank = not stated
       or no value fits (e.g. ages 14+), never assumed all_ages.
     columns:
       - name: age_focus
         tests:
           - accepted_values:
               arguments:
-                values: ['all_ages', 'juniors', '18_plus', '21_plus', '50_plus']
+                values: ['all_ages', 'juniors', '18_plus', '21_plus', '40_plus', '45_plus', '50_plus', '55_plus', '60_plus', '65_plus']
       - name: event_key
         tests: [unique, not_null]
       - name: sport
@@ -840,7 +840,7 @@ seeds:
         tests:
           - accepted_values:
               arguments:
-                values: ['all_ages', 'juniors', '18_plus', '21_plus', '50_plus']
+                values: ['all_ages', 'juniors', '18_plus', '21_plus', '40_plus', '45_plus', '50_plus', '55_plus', '60_plus', '65_plus']
       - name: source_kind
         tests:
           - accepted_values:
