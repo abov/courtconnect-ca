@@ -124,7 +124,7 @@ Problem: `answer()` in `app/ask.js` ends in one `REFUSE` string. Anything it can
 - [ ] Booking questions: already honest; add the venue link right in the answer when a sport and city are known.
 
 ### 4. Interaction in the widget (`app/ask-widget.js`)
-- [x] "Show on map" under answers that name a place: switches to Play (or Watch and meet for events and groups), picks the sport and moves the map there; on phones the panel closes (`r.map` in `ask.js`, `askShowOnMap` in `index.html`).
+- [x] "Show on map" under answers that name a place: switches to Play (or Events for events and groups), picks the sport and moves the map there; on phones the panel closes (`r.map` in `ask.js`, `askShowOnMap` in `index.html`).
 - [ ] Show follow-up chips under each answer (e.g. after venues: "Only free ones", "Lit at night", "Events nearby", "Another sport"), not just at intro.
 - [ ] Say what I can do in the intro in one plain line instead of "Prototype. Answers come only from...": move the disclaimer to a small "How this works" link.
 - [ ] Make a "Start over" / "Forget me" chip easy to find; show saved sport and city as removable chips.
