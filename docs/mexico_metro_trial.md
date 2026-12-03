@@ -161,6 +161,8 @@ One line per `all_racquet.csv` sport. [x] = pinned, lead added, searched with no
 
 **Update 2026-12-02 (Tijuana, Tecate, Rosarito, third pass):** the 2026-11-04 holds on the Floü Padel Club Héroes and Otay places-directory records were removed (one rule for every region), so both show as inferred automatic pins; Floü's own link page lists Héroes and New City branches, but every Playtomic page for them returns 404, and New City stays a lead (no firm address). The duplicate "Pacífico Padel Rosarito" record was rejected. Added: Baja Padel Club's weekly tournaments, two Pacifico Rosarito WhatsApp groups, leads for five directory-only padel names and the IMDET units with tennis. Nothing current found for squash, frontón or Basque pelota, badminton, table tennis clubs, or dated upcoming events; the unnamed court pins could not be named (reverse geocode only, no public page).
 
+**Update 2026-12-02 (Hermosillo, Mexicali, Ensenada holds):** the ten remaining 2026-11-04 padel holds are gone (one rule for every region): DOMO Indoor Padel, Padel Río Sonora, Duo Padel Park (Tamaulipas) and Desert Padel Morelos show as inferred pins, and the Padel Norte Club Deportivo record folds into its existing pin; five became rejects (duplicates of Desert Padel Indoor Salamanca, Central Padel Mxl and Independencia Padel; We Padel ZPN is a Guadalajara record; Padel & Tenis Sport Bar would take over the Club de Golf Los Lagos pin).
+
 ## CDMX/Edomex follow-up (2026-11-25)
 
 - The 7 leads from the sweep: Tepepan, Escuela Mexicana, Tennis itto Coapa and Club de Tenis Lomas were already pinned (part 5, 2026-11-20): marked resolved. Squash 73 rejected (squash73.mx: cultural space, old courts are rehearsal rooms, no play). Teniscapa stays a lead (2024 article only, no address).
