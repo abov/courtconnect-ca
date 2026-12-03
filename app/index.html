@@ -125,9 +125,7 @@
   .seg .chip.view:not([aria-pressed=true]) { background: var(--chip-on); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .seg .chip.view svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .seg .chip.find:hover { background: var(--hover); } .seg .chip.find svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .callout { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; margin-top: 8px; text-align: left; border-radius: var(--r-md); border-color: var(--accent); padding: 8px 12px;
-             background: color-mix(in srgb, var(--accent) 9%, var(--chip)); }
-  .callout b { font-size: 14px; } .callout b::after { content: " \203A"; } .callout .sub { font-size: 12px; color: var(--muted); }
+  #peopleBtn { display: block; margin-top: 4px; text-align: left; font-size: 13px; } #peopleBtn[hidden] { display: none; }   /* a quiet line under the sport picker, only once a sport is picked */
   .maplibregl-popup-content button.peoplelink { font: inherit; font-weight: 600; margin-top: 6px; padding: 5px 12px; border-radius: var(--r-pill); border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--bg)); color: var(--accent); cursor: pointer; }
   .maplibregl-popup-content button.peoplelink:hover { background: var(--hover); }
   .pcard { padding: 10px 0; border-top: 1px solid var(--line); } .pcard h4 { margin: 0 0 2px; font-size: 14px; } .pcard p { margin: 4px 0; }
@@ -348,7 +346,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <span class="l" id="sportL">Sport (tick one or more)</span>
       <div class="selrow"><span id="sporticon" class="sico" aria-hidden="true"></span><select id="sport" hidden aria-hidden="true" tabindex="-1"></select>
         <details id="sportBox" class="msel"><summary id="sportSum"></summary><div id="sportList" class="mlist" role="group" aria-labelledby="sportL"></div><button class="link" id="sportClear" type="button" hidden>Clear (all sports)</button></details></div>
-      <button class="chip callout" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
+      <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
       <div id="suggest" class="note suggest" hidden></div>
       <p id="anywhere" class="note" hidden></p>
       <details id="sportmore" class="note sportinfo" hidden><summary id="sportmore-t">More about this sport</summary>
@@ -1994,13 +1992,14 @@ const playerGroups = idx => {
 const playerApps = idx => platforms.filter(p => idx < 0 || p.sp.includes(idx));
 const countWord = (n, one, many) => n + " " + (n === 1 ? one : many);
 const peopleCount = idx => playerGroups(idx).length + playerApps(idx).length;
-// The callout under the sport picker: always one tap from the picked sport, with the counts so it is clear there is something behind it.
+// The line under the sport picker: shown once a sport is picked, with the counts so it is clear there is something behind it ("Find players" stays for everyone).
 function showPeople() {
-  const b = $("peopleBtn"), i = state.sport, g = playerGroups(i).length, a = playerApps(i).length;
+  const b = $("peopleBtn"), picks = pickedSports().filter(i => sports[i]), names = pickedNames();
+  const g = picks.length ? playerGroups(-1).filter(s => names.has(s.sp)).length : 0, a = picks.length ? platforms.filter(p => picks.some(i => p.sp.includes(i))).length : 0;
   b.hidden = !(g + a);
   if (b.hidden) return;
-  b.replaceChildren(el("b", {text: i >= 0 && sports[i] ? "Find people to play " + sports[i].n : "Find people to play with"}),
-    el("span", {class: "sub", text: [g ? countWord(g, "group", "groups") : "", a ? countWord(a, "app", "apps") : ""].filter(Boolean).join(" · ")}));
+  b.textContent = "Find people to play " + (picks.length === 1 ? sports[picks[0]].n : "these sports") + " (" +
+    [g ? countWord(g, "group", "groups") : "", a ? countWord(a, "app", "apps") : ""].filter(Boolean).join(", ") + ") ›";
 }
 function playerCard(s) {
   const card = el("div", {class: "pcard"}), where = [s.v, s.c].filter(Boolean).join(", "), dist = distLabel(s);
@@ -2345,7 +2344,7 @@ function initControls() {
   $("courtShow").addEventListener("click", showCourtPicks);
   $("courtClear").addEventListener("click", () => { for (const c of document.querySelectorAll("#courtLike input")) c.checked = false; courtPicked(); });
   $("courtWall").addEventListener("click", () => enterSolo("court"));
-  $("peopleBtn").addEventListener("click", () => openPlayers(state.sport, "sport"));
+  $("peopleBtn").addEventListener("click", () => openPlayers(pickedSports(), "sport"));
   $("closePlayers").addEventListener("click", () => $("players").close());
   $("closeGuide").addEventListener("click", () => $("guide").close());
   $("playersTell").href = REPORT_FORM;

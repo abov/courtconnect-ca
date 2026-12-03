@@ -28,7 +28,7 @@ Numbers are from the live export: **10,257 venues** (4,521 with a known name, 1,
 | Sport picker (82 sports) + About card | Pickleball is not the whole story | Sport discovery, tennis and lesser-known sports stay findable | Curious | Yes |
 | Link-outs (`venue_actions`) | Website, leagues, clinics, open play, lessons | RacketConnect links out and takes no bookings or payments, so the *action* lives on the venue's page | Player | Yes, in the popup ("Join & follow") |
 | Watch & Social view | Dated events (80) plus recurring groups (21) | Answers "what is on" and "who can I play with" without building accounts (social phase A, closed 2026-10-21) | Spectator, gatherer | Yes (mode button) |
-| Player platforms + "Find people to play with" | 10 apps/groups linked per sport | Same, link-out only | Gatherer | Yes (note under the sport picker) |
+| Player platforms + "Find people to play with" | 10 apps/groups linked per sport | Same, link-out only | Gatherer | Yes (line under the sport picker, once a sport is picked) |
 | Hitting walls | 927 solo-practice spots | Underserved need, very few sources | Tennis/racquet players | Yes (only when a wall sport is picked) |
 | Suggest a change / community form / OSM fix link | Three ways to correct data | Keeps data fresh without owner review; feeds the self-service goal (ADR 0008, 0011) | Contributor | Yes, tucked in popup details |
 | "How complete is this data?" | Per-sport coverage table | Honesty about gaps | Skeptic, owner | Yes, in the footer |
