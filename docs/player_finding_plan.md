@@ -11,8 +11,9 @@ Status: PLAN ONLY (2026-10-29), nothing built. Owner idea 2026-10-29, listed und
 ## Age split (2026-12-03)
 - The All / Juniors / Adults 18+ chips on the events tab were removed the day they shipped (owner): the goal is telling young-adult groups and tournaments from older ones, and "18+" cannot. Stated-age badges stay; `age_focus` stays in the seeds and export.
 - Current listings that day: 97 watch events (juniors 5, 18+ 7, 50+ 4, none stated 81), 158 get-togethers (18+ 38, 25 of them Seattle Parks; 50+ 1; none 119), 53 player groups, not shown in the app (18+ 1). None states a young-adult focus or an upper age limit.
-- `18_plus` also holds 40+ events (`transform/models/schema.yml`), so it is no stand-in for "young".
-- No replacement filter and no web research for ages until the owner picks one.
+- Young-adult trial dropped the same day (owner): assume young adults can play anywhere. No young-adult or student label. What needs marking is the older groups.
+- `age_focus` now has `40_plus`, `45_plus`, `55_plus`, `60_plus` and `65_plus` beside `50_plus`: the exact stated minimum; a listing that also takes 18+ stays `18_plus`; "senior" with no number stays blank. 9 rows retagged (8 watch events, 1 player group).
+- Los Angeles: no listing dated 2026-12-03 or later states a 40+, 50+ or 55+ minimum in our seeds. Next: one scoped LA web search for such groups, leagues and tournaments (not done). Nothing under 40 gets grouped. Owner wants a filter that hides listings whose stated minimum is above the viewer's age (not built).
 
 ## Rules that do not change
 No accounts, no data about individual people, no matching, no moderation job (ADR 0024). Links out only. A group is "reported" unless the organizer's own page shows it. Age and level are **inferred unless the group's own page states them**; blank beats a guess. Juniors: show a group's stated age focus, never a way to contact a minor.
