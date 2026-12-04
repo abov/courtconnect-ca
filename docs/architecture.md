@@ -56,7 +56,7 @@ Between syncs, the suggest-a-change flow (ADR 0008) turns an approved issue into
 
 ## CI/CD (GitHub Actions)
 
-- **`ci.yml`** (every PR, every push to main, and by hand) never calls live sources. It loads a small real-data sample (`ci/fixtures`, Pasadena area), runs the gate scripts, then `dbt build`. Gates: seed evidence, sport names, export freshness, review-priority file, sync-reports test, gold-set match check, scorecard no-regression against main, and the offline LLM-reader guard rail.
+- **`ci.yml`** (every PR, every push to main, and by hand) never calls live sources. It loads a small real-data sample (`ci/fixtures`, Pasadena area), runs the gate scripts, then `dbt build`. Path-aware (2026-12-04): when every file in a PR is `docs/**/*.md` or a root `*.md` (`ci/docs_only.py`), only the docs, seed-evidence and site gates run and the job still reports `dbt-build`; main pushes and manual runs run everything. Gates: seed evidence, sport names, export freshness, review-priority file, sync-reports test, gold-set match check, scorecard no-regression against main, and the offline LLM-reader guard rail.
 - **`issue-to-pr.yml`**: approved issue to a PR that edits one seed row.
 - **`venue-recheck.yml`** (3rd to 5th of each month, first day that runs wins; and by hand): `make reconfirm` on a GitHub runner, then a PR that re-dates rows in `manual_venues.csv` only; a guard fails the run if any row is added, removed or otherwise changed, and `venues.json` is never rebuilt there.
 - **`usage-refresh.yml`** (Mondays, and by hand): `make usage` on a GitHub runner (needs the `GOATCOUNTER_API_TOKEN` repo secret), then a PR that changes only `docs/usage_daily.csv` and `docs/usage_events.csv`; a guard fails the run on any other change.
