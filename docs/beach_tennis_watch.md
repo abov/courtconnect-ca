@@ -15,8 +15,8 @@ Courts used: Santa Monica Beach at Tower 26 (pins "Beach Tennis Santa Monica" an
 Part 3 does these too, and reports each as read or failed:
 - One standard web search: `"beach tennis" tournament <this month> <year>` plus the covered regions (San Diego, San Francisco Bay, Texas, Arizona, Hawaii, British Columbia, Mexico), and one for next month. Add only what meets the rules below; out-of-region stops (Florida ITF BT10s) are not added.
 - San Francisco Beach Tennis: https://www.sfbeachtennis.com/ and @sanfranciscobeachtennis (the site returned 404 on 2026-12-04; retry each run).
-- Vancouver Beach Tennis Open (held Aug 22 per a search result; Zeffy page `zeffy.com/en-CA/ticketing/vancouver-beach-tennis-open--2026` returned 403, not read): search for the next edition from May.
-- ITF World Tennis beach tour calendar (https://www.world.tennis/en/tournament-calendar/beach-tennis-tour-calendar/): loads empty without a browser; in a local run read it in the browser pane, in the cloud list it as failed.
+- Vancouver Beach Tennis Open (Vancouver Beach Tennis Club; the 2026 edition was Aug 22-23 at Locarno Beach per its Zeffy page `zeffy.com/en-CA/ticketing/vancouver-beach-tennis-open--2026`, which returns 403 to a fetch tool but opens in the browser pane): search for the next edition from May.
+- ITF World Tennis beach tour calendar (https://www.world.tennis/en/tournament-calendar/beach-tennis-tour-calendar/): loads empty without a browser; in a local run try it in the browser pane (a bot check on 2026-12-04: don't work around it, list it as unread), in the cloud list it as failed.
 - Instagram handles above are often unreadable in the cloud (429). Small tournaments may be posted only there: a cloud run that cannot read them says so, by handle, in the PR body so a local run reads them.
 
 ## Rules
@@ -32,3 +32,8 @@ Next: recheck in early November for a December / 2027 calendar (Santa Monica Ope
 
 ## Read on 2026-12-04 (owner asked about Dec 12)
 The CaliClub Christmas Tournament (Manhattan Beach, Dec 12) is already seeded (added 2026-11-24). No other tournament dated Dec 1 or later found in a covered region on the BT Cali Club, BTSM, OLA or Beach Tennis Love pages or by two web searches. Not read: Instagram, the ITF calendar, sfbeachtennis.com, the Vancouver Zeffy page.
+
+## Read on 2026-12-04, local browser pane (logged out)
+- Instagram, read: @btcaliclub, @btsantamonica, @olabeachtennis, @beachtennisluv, @sanfranciscobeachtennis (captions of the first 12 grid posts each; stories and images not read). No tournament dated Dec 5 or later other than the seeded CaliClub Christmas Tournament; BTSM and OLA mention 2027 without dates; OLA's Dec 4 holiday party is not a tournament.
+- Vancouver Zeffy page, read: Aug 22-23, 2026 is past, not added.
+- sfbeachtennis.com: 404 again. ITF calendar: unread (Incapsula bot check).
