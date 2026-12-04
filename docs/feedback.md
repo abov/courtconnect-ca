@@ -8,7 +8,7 @@ Goal: learn whether RacketConnect helps people find a place to play, watch or fi
 
 ### Owner checklist before sending
 - [x] GoatCounter (ADR 0013, site `courts`, https://courts.goatcounter.com): exclude your own visits: open the live site once on each device and browser you use (laptop, phone) with `#toggle-goatcounter` added to the address, e.g. `https://abov.github.io/courtconnect-ca/#toggle-goatcounter`; GoatCounter then says tracking is disabled in that browser (it sets a local flag, so it survives changing IP; visit the same link again to turn counting back on); optionally also add your home IP under Settings > Ignore IPs (it changes, and a phone on mobile data uses another one). Date done: 2026-11-29 (laptop), 2026-11-29 (phone). Do not quote usage numbers from before it.
-- [ ] Write the start date and the baseline from `docs/data_quality.md` (venues, named %, events) at the top of `feedback.md`.
+- [x] Write the start date and the baseline at the top of the findings section below. Done 2026-12-04 (start 2026-12-04; baseline from the 2026-12-03 export, since `make quality` needs raw data this session did not have).
 - [ ] Open the live map on your phone once and check the invite steps still match the screens (tabs "Play" / "Events" above the sport picker, "Find people to play" under the sport picker once a sport is picked, "Find by court size" under the sport picker, the Established / Organized / Casual chips in the "Sport type" row under Filters, "Suggest a change" in the popup).
 - [ ] Hard-refresh after the last deploy (Pages caches up to 10 minutes).
 
@@ -90,8 +90,8 @@ These four ideas are marked "ask in the beta first" in CLAUDE.md. Nothing is bui
 
 Plan and method: `docs/feedback.md`. Fill in when the round starts.
 
-Round: start ____, end ____. GoatCounter own-IP excluded since ____.
-Baseline (scorecard run locally 2026-10-29 via `make quality`; not committed because the CI no-regression gate rejects it until the refresh clears the breaches): venues 10,279, named 16.1% (target 25%, breach), upcoming events 71. Known SLA breaches at baseline: Overture places last seen 2026-09-23 (97.1% of venues fresh vs 99%), oldest event check 17 days (14 allowed); 5 of 8 service levels met.
+Round: start 2026-12-04, end 2026-12-18 (replies due; findings written within 3 days). GoatCounter own-IP excluded since 2026-11-29 (laptop and phone).
+Baseline (from `app/data/venues.json` generated 2026-12-03, main at 75af885; not a `make quality` run, so no service-level count): venues 29,785 (12 regions; CA 10,427, TX 5,553, MX 3,157, AZ 2,239, WA 2,099, UT 1,609, BC 1,368, OR 1,215, NV 565, ID 548, NM 538, HI 467), sports with a venue 46 of 82, named 15,331 (51.5%: any name, including ones inferred from a nearby park or school), real names 7,131 (23.9%: named by a source or person or a business listing; the scorecard's "real name" rule counted 28.1% on 2026-11-25 and is not the same measure), hitting-wall venues 492, link-outs 1,055, upcoming events 95 (175 listed), social series 165. Last full scorecard: `docs/data_quality.md` 2026-11-25, 6 of 8 service levels met (breaches: oldest event check, venues seen in 35 days).
 
 ### Log
 All feedback (issues, comments, messages, form reports), beta or not, is tracked in `docs/feedback_log.csv` (`make feedback`). The table below is for the beta round only.
