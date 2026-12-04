@@ -11,6 +11,7 @@ Moved out of `CLAUDE.md` on 2026-11-17 so every session does not load it (token 
 - `make extract` / `make load`   refresh raw data (extract takes ~15 min; don't run unless asked)
 - `make extract-osm AREA=texas` / `make extract-walls AREA=texas`   one state at a time; add `RESUME=1` to continue a dropped run from its per-tile checkpoint (`data/raw/*.progress.jsonl`). `make extract RESUME=1` resumes the whole loop.
 - `make extract-court-buildings AREA=oregon`   untagged OSM pitches inside a mapped building (`ingestion/extract_osm_court_buildings.py`, per-tile checkpoints, `RESUME=1`); feeds the INFERRED indoor reason `in_building`. Not part of `make extract` yet: run one state first, then `make load` + build + `make app-data`.
+- `make fetch-export`   download the published export (the `export` release) into `app/data/`; `TAG=export-YYYY-MM-DD-<sha7>` pins a dated copy (`ingestion/fetch_export.py`, `docs/export_workflow.md`); `make app` runs it when `venues.json` is missing
 - `make push-data`   after extract + load: dry-run list of what differs from the `raw-data` release of this repo; `ARGS=--push` uploads the changes (`ingestion/push_data_bundle.py`; refuses files that shrank >10% unless `--force`)
 - `make check-links` / `make check-websites`   verify link-outs / flag dead venue sites
 - `make check-pages`   list verified pages that changed or vanished since the last look (conditional requests + text hash, no model); recheck only those

@@ -1,6 +1,6 @@
 """Offline test for the merge-gate classifier (ci/check_refresh_diff.py): synthetic exports, no git, no network.
 A refresh-sized change must stay R0; a link swap, a bulk event rewrite or a new array must escalate. Run: python ci/test_check_refresh_diff.py"""
-import copy, sys
+import copy, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
@@ -77,3 +77,13 @@ def drop_links(d):
 assert reasons_for(drop_links) == []
 assert any("surprise" in r for r in reasons_for(lambda d: d.__setitem__("surprise", [{"n": i} for i in range(6)])))
 print("check_refresh_diff: all cases ok")
+
+# --base-file: export_at reads a plain or gzipped previous venues.json instead of a git ref
+import gzip, tempfile
+with tempfile.TemporaryDirectory() as d:
+    raw = json.dumps(export()).encode()
+    for name, payload in (("prev.json", raw), ("prev.json.gz", gzip.compress(raw))):
+        (Path(d) / name).write_bytes(payload)
+        got = g.export_at("no-such-ref", str(Path(d) / name))   # the ref is ignored when a file is given
+        assert got == export() and g.classify_exports(got, export())[1] == []
+print("check_refresh_diff --base-file: ok")

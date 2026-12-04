@@ -65,7 +65,7 @@ Every doc, runbook, monitor and tool, grouped by purpose, with a search box. Doc
 - [`monthly_refresh.md`](monthly_refresh.md): the twice-monthly refresh.
 - [`merge_conflicts.md`](merge_conflicts.md): how the repo avoids PR merge conflicts (venues.json layout and merge driver, union merges, rerere).
 - [`working_practices.md`](working_practices.md), [`commands.md`](commands.md), [`token_efficiency.md`](token_efficiency.md): build and ship practices, every `make` target, and the hooks that keep sessions cheap (moved out of `CLAUDE.md`).
-- [`export_workflow.md`](export_workflow.md): the `export-venues` workflow that rebuilds `venues.json` from the full raw data after a seed merge, so no local build is needed.
+- [`export_workflow.md`](export_workflow.md): the `export-venues` workflow that rebuilds `venues.json` from the full raw data after a seed merge, so no local build is needed. Also publishes the pair to the `export` release (`make fetch-export`, `ingestion/fetch_export.py`).
 - [`cloud_routines.md`](cloud_routines.md): the scheduled cloud routines and their ids; run at <https://claude.ai/code/routines> (owner login).
 - [`tournament_run_parts.md`](tournament_run_parts.md) (the eight parts), [`tournament_refresh.md`](tournament_refresh.md) (tournament steps), [`tournament_sources.md`](tournament_sources.md) (source list and the table tennis/badminton pass), [`event_group_search.md`](event_group_search.md) (events, leagues, groups per state).
 - [`dependency_watch.md`](dependency_watch.md): what flags outdated dependencies (Dependabot, the weekly `ci/check_outdated.py` issue for CDN pins and held-back majors).

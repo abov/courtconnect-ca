@@ -2,6 +2,7 @@
 
     python ingestion/build_changes.py                      # new venues.json vs the one on origin/main (run in the refresh PR)
     python ingestion/build_changes.py --base-ref <ref>     # compare with another commit
+    python ingestion/build_changes.py --base-file PREV_VENUES [--base-changes PREV_CHANGES]   # baseline from files (.gz ok), no git
     python ingestion/build_changes.py --check              # CI: feed is well formed and venue ids did not drift
 
 No personal data: the feed is derived only from the public export. The previous feed is read from the base ref and kept
@@ -20,6 +21,7 @@ Venue ids that vanish and reappear under another id at the same name within ID_D
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
 import re
@@ -40,6 +42,14 @@ def load_ref(ref: str, path: Path) -> dict | None:
     """The file as committed at `ref` (None when it did not exist there)."""
     r = subprocess.run(["git", "show", f"{ref}:{path.as_posix()}"], capture_output=True, text=True, encoding="utf-8")
     return json.loads(r.stdout) if r.returncode == 0 else None
+
+
+def load_file(path: str | Path) -> dict:
+    """A previous export or feed from a file (plain or gzip, told by its magic bytes, so `venues.json.gz` works as is)."""
+    raw = Path(path).read_bytes()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    return json.loads(raw.decode("utf-8"))
 
 
 def name(v: dict) -> str:
@@ -150,14 +160,26 @@ def social_changes(old: dict, new: dict, day: str) -> list[dict]:
     return rows
 
 
-def build(base_ref: str, day: str, new_path: Path) -> dict:
-    old = load_ref(base_ref, VENUES)
-    if old is None:
-        sys.exit(f"{VENUES} does not exist at {base_ref}")
+def build(base_ref: str, day: str, new_path: Path, base_file: str | None = None, base_changes: str | None = None) -> dict:
+    """Baseline = --base-file (else the venues.json at base_ref). History = --base-changes; with --base-file alone there is none
+    (a file baseline never silently mixes in a git ref's history); otherwise the changes.json at base_ref."""
+    if base_file:
+        old, base_ref = load_file(base_file), f"file:{Path(base_file).name}"
+    else:
+        old = load_ref(base_ref, VENUES)
+        if old is None:
+            sys.exit(f"{VENUES} does not exist at {base_ref}")
     new = json.loads(new_path.read_text(encoding="utf-8"))
     vrows, stats = venue_changes(old, new, day)
     rows = vrows + event_changes(old, new, day) + social_changes(old, new, day)
-    prior = (load_ref(base_ref, OUT) or {}).get("changes", [])
+    if base_changes:
+        prior_feed = load_file(base_changes)
+    elif base_file:
+        print("note: --base-file without --base-changes: the feed starts with no history")
+        prior_feed = {}
+    else:
+        prior_feed = load_ref(base_ref, OUT) or {}
+    prior = prior_feed.get("changes", [])
     cutoff = (date.fromisoformat(day) - timedelta(days=HISTORY_DAYS)).isoformat()
     keep = [r for r in prior if r["d"] >= cutoff and r["d"] != day]
     changes = sorted(keep + rows, key=lambda r: (r["d"], r["k"], r.get("i", ""), r["n"]), reverse=True)
@@ -169,7 +191,7 @@ def build(base_ref: str, day: str, new_path: Path) -> dict:
     return {"meta": meta, "changes": changes}
 
 
-def check(feed: dict, base_ref: str | None) -> list[str]:
+def check(feed: dict, base_ref: str | None, base_file: str | None = None) -> list[str]:
     problems = []
     for r in feed.get("changes", []):
         if r.get("k") not in KINDS or not r.get("d") or not r.get("n") or r.get("l") not in ("confirmed", "reported", "inferred"):
@@ -179,8 +201,8 @@ def check(feed: dict, base_ref: str | None) -> list[str]:
     text = json.dumps(feed)
     if re.search(r"[\w.+-]+@[\w-]+\.\w+", text):
         problems.append("feed contains an email address (none belongs here)")
-    if base_ref and VENUES.exists():
-        old = load_ref(base_ref, VENUES)
+    if (base_file or base_ref) and VENUES.exists():
+        old = load_file(base_file) if base_file else load_ref(base_ref, VENUES)
         if old:
             _, stats = venue_changes(old, json.loads(VENUES.read_text(encoding="utf-8")), "1970-01-01")
             if stats["id_drift"] > MAX_ID_DRIFT * max(stats["venues_old"], 1):
@@ -191,18 +213,20 @@ def check(feed: dict, base_ref: str | None) -> list[str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-ref", default="origin/main")
+    ap.add_argument("--base-file", help="previous venues.json (plain or .gz) instead of the one at --base-ref")
+    ap.add_argument("--base-changes", help="previous changes.json instead of the one at --base-ref (with --base-file alone: no history)")
     ap.add_argument("--date", default=date.today().isoformat())
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     if a.check:
         if not OUT.exists():
             sys.exit(f"{OUT} is missing; run python ingestion/build_changes.py")
-        problems = check(json.loads(OUT.read_text(encoding="utf-8")), a.base_ref)
+        problems = check(json.loads(OUT.read_text(encoding="utf-8")), a.base_ref, a.base_file)
         if problems:
             sys.exit("Change feed problems:\n- " + "\n- ".join(problems))
         print("Change feed OK.")
         return
-    feed = build(a.base_ref, a.date, VENUES)
+    feed = build(a.base_ref, a.date, VENUES, a.base_file, a.base_changes)
     OUT.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     m = feed["meta"]
     print(f"Wrote {OUT}: {len(feed['changes'])} rows kept; this run {m['this_run'] or 'none'}; id drift {m['id_drift']} of {m['venues_old']}")
