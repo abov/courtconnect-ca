@@ -460,3 +460,4 @@ vars:
   wall_venue_link_radius_m: 150   # a wall pin links to the nearest listed venue within this distance (int_wall_venue_link)
   wall_venue_link_name_radius_m: 300   # ...or to the venue named in its near_venue_name within this distance
   osm_court_duplicate_radius_m: 1.5   # two OSM pitch ways of the same sport closer than this are one drawn-twice court (stg_osm_courts keeps the lower id)
+
