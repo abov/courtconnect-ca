@@ -137,8 +137,10 @@
   #filtersBtn { flex: none; min-height: 39px; border-radius: var(--r-sm); font-weight: 600; }
   #filtersBtn.on, #filtersBtn[aria-expanded=true] { background: var(--chip-on); border-color: var(--accent); }
   #clearFilters { flex: none; font-size: 13px; } #clearFilters[hidden] { display: none; }
-  #filtersBox { display: grid; gap: 8px; padding: 10px 8px; border: 1px solid var(--line); border-radius: var(--r-md); }
+  /* Filters drop over the panel like the sport list (a popover, a bottom sheet on phones), so opening them never pushes the results down. */
+  #filtersBox { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; display: grid; gap: 8px; padding: 10px 8px 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow); max-height: max(240px, calc(100vh - 260px)); overflow-y: auto; }
   #filtersBox[hidden] { display: none; }
+  .filtfoot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; padding: 6px 0 8px; background: var(--panel); border-top: 1px solid var(--line); }
   /* One list, labels down the side. A row that does not apply is hidden with its label. */
   .frow { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 6px; align-items: start; }
   .frow[hidden] { display: none; }
@@ -150,6 +152,7 @@
   .badge.i { color: var(--warn); border-color: var(--warn); }
   .seg { display: flex; gap: 6px; flex-wrap: wrap; }
   #activeRow[hidden], #litInfRow[hidden] { display: none; }
+  #activeRow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #activeRow::-webkit-scrollbar { display: none; } #activeRow .chip { flex: none; white-space: nowrap; }   /* one line, swipe for more */
   #activeRow .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 6px 3px 10px; font-size: 13px; background: var(--chip-on); border-color: var(--accent); }
   #activeRow .chip::after { content: "\00d7"; font-size: 16px; line-height: 1; color: var(--muted); }
   .tabs { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--bg); }
@@ -285,7 +288,6 @@
   @media (min-width: 801px) {
     #panel { overflow-y: auto; }
     #list { flex: 1 0 320px; }
-    #filtersBox { max-height: max(240px, calc(100vh - 300px)); overflow-y: auto; }
   }
   @media (max-width: 800px) {
     body { grid-template-columns: 1fr; }
@@ -310,6 +312,8 @@
     .drop { position: fixed; top: auto; bottom: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-radius: var(--r-md) var(--r-md) 0 0; }   /* phones: the sport list is its own bottom sheet, so all of it is in reach */
     .drop .mlist { max-height: 52vh; max-height: 52dvh; }
     .dropfoot { display: flex; }
+    #filtersBox { position: fixed; top: auto; bottom: 0; left: 0; right: 0; max-height: 72vh; max-height: 72dvh; padding: 12px 12px 0; border-radius: var(--r-md) var(--r-md) 0 0; }
+    .filtfoot { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
     .msel > summary, #modeCourt { font-size: 15px; }
     #count { padding-left: 14px; padding-right: 14px; }
     #list button { padding-left: 10px; padding-right: 14px; }
@@ -391,9 +395,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       </details>
       <button class="chip" id="filtersBtn" type="button" aria-expanded="false" aria-controls="filtersBox"><span id="moreLabel">Filters</span></button>
       <button class="link" id="clearFilters" type="button" hidden>Clear</button>
-    </div>
-    <div class="courtrow"><span class="or">or</span><button id="modeCourt" type="button" aria-haspopup="dialog">Find by court size</button></div>
-    <div class="chips playonly" id="activeRow" role="group" aria-label="Filters on: tap one to turn it off" hidden></div>
     <div id="filtersBox" role="group" aria-label="Filters" hidden>
       <div class="frow"><span class="k">Who</span>
         <div class="chips" id="chipsInfo" role="group" aria-label="Who can play, and open now">
@@ -464,7 +465,11 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
           <button class="chip" data-k="named" aria-pressed="false">Named only</button>
         </div>
       </div>
+      <div class="filtfoot"><button class="chip" id="filtersDone" type="button">Done</button></div>
     </div>
+    </div>
+    <div class="courtrow"><span class="or">or</span><button id="modeCourt" type="button" aria-haspopup="dialog">Find by court size</button></div>
+    <div class="chips playonly" id="activeRow" role="group" aria-label="Filters on: tap one to turn it off" hidden></div>
     <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
     <div class="watchrow watchonly">
       <span class="chips" id="chipsWhen" role="group" aria-label="When">
@@ -1878,6 +1883,7 @@ function renderActive() {
   $("filtersBtn").classList.toggle("on", nOn > 0);
 }
 function setFilters(open) { $("filtersBox").hidden = !open; $("filtersBtn").setAttribute("aria-expanded", String(open)); }
+const closeFilters = refocus => { if ($("filtersBox").hidden) return; setFilters(false); if (refocus) $("filtersBtn").focus(); };
 const filtersOn = () => state.on.size + state.offers.size + (state.tier ? 1 : 0);
 // Segmented controls (Lights, Cost): one pick per group, "Any" clears it. They still write the same state.on keys, so links, presets and counts are unchanged.
 const SEGS = {lights: ["lit", "litinf", "unlit", "litunk"], fee: ["free", "paid", "feeunk"]};
@@ -2391,6 +2397,10 @@ function initControls() {
   $("sportBox").addEventListener("keydown", e => { if (e.key === "Escape" && $("sportBox").open) { e.preventDefault(); $("sportBox").open = false; $("sportBox").querySelector("summary").focus(); } });
   $("sportDone").addEventListener("click", () => { $("sportBox").open = false; $("sportBox").querySelector("summary").focus(); });
   $("filtersBtn").addEventListener("click", () => setFilters($("filtersBox").hidden));
+  // The Filters list drops over the panel like the sport list: Done, Escape or a click on the map or list closes it.
+  $("filtersDone").addEventListener("click", () => closeFilters(true));
+  document.addEventListener("pointerdown", e => { if (!$("filtersBox").contains(e.target) && !$("filtersBtn").contains(e.target)) closeFilters(false); });
+  $("filtersBox").addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); closeFilters(true); } });
   $("closeCourt").addEventListener("click", () => $("court").close());
   $("courtShow").addEventListener("click", showCourtPicks);
   $("courtClear").addEventListener("click", () => { for (const c of document.querySelectorAll("#courtLike input")) c.checked = false; courtPicked(); });
