@@ -7,6 +7,7 @@ Both are snapshots; the live source of truth is `marts.mart_sport_gaps` in DuckD
 from __future__ import annotations
 
 import csv
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -41,6 +42,27 @@ def write_if_changed(path: Path, text: str) -> bool:
         return False
     path.write_text(text, encoding="utf-8", newline="")
     return True
+
+
+def venues_by_region_section(path: Path = Path("app/data/venues.json")) -> list[str]:
+    """Markdown lines for "Venues by region", counted from the export (no database needed)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    counts: dict[str, list[int]] = {}
+    for v in data["venues"]:
+        c = counts.setdefault(v["r"], [0, 0, 0, 0])
+        c[0] += 1
+        c[1] += bool(v.get("n"))
+        c[2] += v.get("q") == "c"
+        c[3] += v.get("kd") == "w"
+    tot = [sum(c[i] for c in counts.values()) for i in range(4)]
+    return [f"\n## Venues by region (export of {data['meta']['generated']})\n",
+            f"Counted from `app/data/venues.json`, not from the database: {tot[0]:,} venues in all. The sport table below stays as of the "
+            "last `make report` run. Not checked: how current the underlying OSM and Overture data is. That needs the extract date, "
+            "which isn't in the export.\n",
+            "| Region | Venues | Named | Name confirmed | Hitting walls |", "|---|---:|---:|---:|---:|",
+            *[f"| {r} | {c[0]:,} | {c[1]:,} | {c[2]:,} | {c[3]:,} |"
+              for r, c in sorted(counts.items(), key=lambda kv: (-kv[1][0], kv[0]))],
+            f"| **All** | {tot[0]:,} | {tot[1]:,} | {tot[2]:,} | {tot[3]:,} |"]
 
 
 def main() -> None:
@@ -86,7 +108,8 @@ def main() -> None:
          "Sports by status: " + ", ".join(f"**{k}** {v}" for k, v in status.items()) + ".\n",
          "`possible_only` means no confirmed venue, but some business names mention the sport (weak matches, never counted as venues). "
          "Review them in `marts.mart_places_to_review` and confirm real ones in `transform/seeds/place_sport_overrides.csv`.\n",
-         "## Every racket sport on the master sheet\n",
+         *venues_by_region_section(),
+         "\n## Every racket sport on the master sheet\n",
          "| Sport | Status | Venues | from OSM | from places | Courts | Weak name matches | Next source if not covered |",
          "|---|---|---:|---:|---:|---:|---:|---|"]
     for n, s, v, k, osm, pl, weak, rec in rows:
