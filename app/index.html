@@ -239,6 +239,9 @@
   .legend[hidden] { display: none; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
   .chip[hidden] { display: none; }
+  /* Sport type row: tiny pills at the top of the panel; tick any of the three to narrow the whole page, "All" (the default) shows everything */
+  .typerow { display: flex; flex-wrap: wrap; gap: 5px; }
+  .typerow .chip { min-height: 26px; padding: 2px 10px; font-size: 12px; }
   .dlg-b .lead { font: 800 17px/1.3 var(--font-head); margin-top: 0; }
   /* Venue popup: a status band at the top (green confirmed name, blue listed business, gold guessed name, grey unnamed: the pin colours) and sections split by thin rules. The colour repeats the text badge, never replaces it. */
   .vhead { --band: var(--muted); margin: -14px -16px 8px; padding: 10px 16px 6px; border-top: 4px solid var(--band); border-radius: var(--r-md) var(--r-md) 0 0; background: var(--panel); }
@@ -297,6 +300,7 @@
   @media (pointer: coarse) {
     button.link, #listbar .link { min-height: 44px; padding-left: 8px; padding-right: 8px; }
     .frow > .k, .frow .chip, #activeRow .chip, .watchrow select { min-height: 44px; }
+    .typerow .chip { min-height: 34px; }
     .maplibregl-popup-content button.share, .maplibregl-popup-content a.btn { min-height: 44px; }
     .maplibregl-popup-content a.btn { display: inline-flex; align-items: center; }
     .maplibregl-popup-content p a:not(.btn):not(.act) { display: inline-block; padding: 13px 4px; margin: -13px -4px; }
@@ -400,6 +404,13 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
   </div>
 
   <div class="controls">
+    <div class="typerow" id="tiers" role="group" aria-label="Sport type: show only the kinds you pick (none picked = all sports)">
+      <button class="chip" type="button" data-t="0" aria-pressed="true" title="Every racket sport">All</button>
+      <button class="chip" type="button" data-t="1" aria-pressed="false" title="Established: sports with a world federation and organized competition (inferred)">Established</button>
+      <button class="chip" type="button" data-t="2" aria-pressed="false" title="Organized: competitive sports with a named governing body (inferred)">Organized</button>
+      <button class="chip" type="button" data-t="3" aria-pressed="false" title="Casual: recreational sports with no governing body listed (inferred)">Casual</button>
+    </div>
+    <p id="tiernote" class="note" hidden></p>
     <p id="searchnote" class="note" hidden aria-live="polite"></p>
     <div class="tabs" role="group" aria-label="What are you looking for?">
       <button class="tab" id="modePlay" type="button" aria-pressed="true">Play</button>
@@ -486,14 +497,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
           <button class="chip" data-o="E" aria-pressed="false">Leagues</button>
         </div>
         <p class="meta" id="noprog" hidden></p>
-      </div>
-      <div class="frow" id="tierBox"><span class="k">Sport type</span>
-        <div class="chips" id="tiers" role="group" aria-label="How organized the sport is (inferred from the sport sheet)">
-          <button class="chip" type="button" data-t="1" aria-pressed="false" title="Sports with a world federation and organized competition (inferred)">Established</button>
-          <button class="chip" type="button" data-t="2" aria-pressed="false" title="Competitive sports with a named governing body (inferred)">Organized</button>
-          <button class="chip" type="button" data-t="3" aria-pressed="false" title="Casual or recreational sports, no governing body listed (inferred)">Casual</button>
-        </div>
-        <p id="tiernote" class="note" hidden></p>
       </div>
       <div class="frow"><span class="k">Listing</span>
         <div class="chips" id="chipsGaps" role="group" aria-label="Listing details">
@@ -756,7 +759,7 @@ const PROVIDER = {la_rap: "LA Recreation & Parks", mbbc_site: "Manhattan Beach B
   ivgid: "Incline Village (IVGID)", washoetennis_site: "Washoe Tennis Club", vba_site: "Vegas Badminton Academy", reno_gov: "City of Reno", henderson_gov: "City of Henderson", washoe_county: "Washoe County Regional Parks", clark_county: "Clark County Parks & Recreation", suncity_summerlin: "Sun City Summerlin", lifetime_site: "Life Time", nlv_gov: "City of North Las Vegas"};
 
 let DATA, sports, venues, events = [], socials = [], socialPins = [], platforms = [], gear = [], trips = [];
-const state = {mode: "play", sport: -1, multi: new Set(), tier: 0, text: "", on: new Set(), today: false, age: 0, offers: new Set(), solo: false, soloPub: false};   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier 0 = all; 1-3 = inferred competitive tier (sports[].t)
+const state = {mode: "play", sport: -1, multi: new Set(), tier: new Set(), text: "", on: new Set(), today: false, age: 0, offers: new Set(), solo: false, soloPub: false};   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier: empty = all; else any of 1-3 = inferred competitive tier (sports[].t)
 const $ = id => document.getElementById(id);
 let sharedVenue = "";   // map id from a #venue= link, opened once the map is ready
 let userPos = null;   // {lat, lng} after a successful "Near me"
@@ -859,7 +862,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   let mask;
   if (sport < 0 && multiOn()) { if (!v.p.some(p => state.multi.has(p[0]))) return false; mask = v.p.reduce((a, p) => state.multi.has(p[0]) ? a | p[2] : a, 0); }   // a sport with no surface data has mask 0: still a match (only the surface/setting chips need bits)
   else if (sport >= 0) { const e = v.p.find(p => p[0] === sport); if (!e) return false; mask = e[2]; }
-  else if (tierNow()) { mask = v.p.reduce((a, p) => sports[p[0]].t === tierNow() && !(sports[p[0]].b || []).length ? a | p[2] : a, 0); if (!mask) return false; }   // all sports, narrowed to the inferred tier; sports played on another sport's courts (b) don't count, or every tennis court would be "casual"
+  else if (tierOn()) { mask = v.p.reduce((a, p) => state.tier.has(sports[p[0]].t) && !(sports[p[0]].b || []).length ? a | p[2] : a, 0); if (!mask) return false; }   // all sports, narrowed to the inferred tier; sports played on another sport's courts (b) don't count, or every tennis court would be "casual"
   else mask = v.m;
   if (sm && !(mask & sm)) return false;
   if (tm && !setOk(mask, tm)) return false;
@@ -1833,7 +1836,7 @@ function venueCourts(v) {
   for (const p of v.p) {
     if (p[2] & 128) continue;   // hitting walls are not courts
     if (multiOn() && !state.multi.has(p[0])) continue;
-    if (tierNow() && (sports[p[0]].t !== tierNow() || (sports[p[0]].b || []).length)) continue;
+    if (tierOn() && (!state.tier.has(sports[p[0]].t) || (sports[p[0]].b || []).length)) continue;
     if ((sports[p[0]].b || []).some(b => have.has(b))) continue;
     const k = famOf(sports[p[0]].n);
     if (k) fam[k] = Math.max(fam[k] || 0, p[1] || 0); else solo += p[1] || 0;
@@ -1936,7 +1939,7 @@ function syncSurface() {
 // What is picked shows in place (the Sport menu, the search box, "Filters (N on)") and the filters that are on also sit in one removable row under the sport picker; one "Clear" link beside Filters resets them.
 function renderActive() {
   syncSurface(); renderActiveRow();
-  const any = state.mode === "play" && (state.sport >= 0 || multiOn() || state.solo || state.tier || state.text || state.on.size || state.offers.size);
+  const any = state.mode === "play" && (state.sport >= 0 || multiOn() || state.solo || state.tier.size || state.text || state.on.size || state.offers.size);
   $("clearFilters").hidden = !any;
   const nOn = state.mode === "play" ? filtersOn() : 0;   // filters are play-only; Events and Vacations have no Filters button
   $("moreLabel").textContent = nOn ? "Filters (" + nOn + " on)" : "Filters";
@@ -1944,7 +1947,7 @@ function renderActive() {
 }
 function setFilters(open) { $("filtersBox").hidden = !open; $("filtersBtn").setAttribute("aria-expanded", String(open)); }
 const closeFilters = refocus => { if ($("filtersBox").hidden) return; setFilters(false); if (refocus) $("filtersBtn").focus(); };
-const filtersOn = () => state.on.size + state.offers.size + (state.tier ? 1 : 0);
+const filtersOn = () => state.on.size + state.offers.size;
 // Segmented controls (Lights, Cost): one pick per group, "Any" clears it. They still write the same state.on keys, so links, presets and counts are unchanged.
 const SEGS = {lights: ["lit", "litinf", "unlit", "litunk"], fee: ["free", "paid", "feeunk"]};
 const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members: "Private / members", opennow: "Open now", atwhen: "Open at a time", sand: "Sand / beach", clay: "Clay", grass: "Grass", hard: "Hard", lit: "Lit (tagged)", litinf: "Lit (inferred, indoor)", unlit: "Unlit (tagged)", litunk: "Lights not stated", free: "Free", paid: "Paid", feeunk: "Cost not stated", web: "Has website", named: "Named only", setunk: "Indoor/outdoor not stated"};
@@ -1954,7 +1957,6 @@ function renderActiveRow() {
   const items = [];   // [label, turn it off, true when that handler already refreshes]
   for (const k of state.on) items.push([FLABEL[k] || k, () => state.on.delete(k)]);
   for (const c of state.offers) { const b = document.querySelector('[data-o="' + c + '"]'); items.push([b ? b.textContent : c, () => state.offers.delete(c)]); }
-  if (state.tier) { const b = document.querySelector('#tiers [data-t="' + state.tier + '"]'); if (b) items.push([b.textContent, () => b.click(), true]); }
   row.replaceChildren(...items.map(([label, off, done]) => {
     const b = el("button", {class: "chip", type: "button", text: label, title: "Turn off", "aria-label": "Turn off filter: " + label});
     b.addEventListener("click", () => { off(); if (!done) { syncControls(); reSearch(false); } });
@@ -2049,14 +2051,14 @@ function greySportsOutOfView() {
 }
 // How organized the sport is (not a player's ability level): INFERRED from the sport sheet (world federation / named governing body / neither), never a claim about a venue or a player. Ability levels (beginner to advanced) are a separate, later feature.
 const TIER_NOTE = {1: "Established: sports with a world federation and organized competition.", 2: "Organized: competitive sports with a named governing body.", 3: "Casual: recreational sports with no governing body listed. Most are played on another sport's courts, so they have few pins of their own; pick one from the list to see where."};
-const tierNow = () => state.mode === "play" ? state.tier : 0;   // the chips live in the play-only Filters, so Watch & Social ignores the tier
-const tierOk = s => !tierNow() || s.t === tierNow();
-const evTierOk = ev => { if (!tierNow()) return true; const s = sports.find(x => x.n === ev.sp); return !!s && s.t === tierNow(); };
+const tierOn = () => state.tier.size > 0;   // the chips sit at the top of the panel, so every mode (Play, Events, Vacations) honours them
+const tierOk = s => !tierOn() || state.tier.has(s.t);
+const evTierOk = ev => { if (!tierOn()) return true; const s = sports.find(x => x.n === ev.sp); return !!s && state.tier.has(s.t); };
 const ageBadge = ev => ev.ag ? el("span", {class: "badge", text: SOCIAL_AGE[ev.ag] || ev.ag}) : null;   // `ag` is only what the organizer states; none = no badge
 function syncTiers() {
-  for (const b of document.querySelectorAll("#tiers [data-t]")) b.setAttribute("aria-pressed", +b.dataset.t === state.tier);
-  const n = $("tiernote"); n.hidden = !state.tier;
-  if (state.tier) n.textContent = TIER_NOTE[state.tier] + " Inferred from the sport sheet, not confirmed.";
+  for (const b of document.querySelectorAll("#tiers [data-t]")) b.setAttribute("aria-pressed", +b.dataset.t ? state.tier.has(+b.dataset.t) : !state.tier.size);
+  const n = $("tiernote"); n.hidden = !state.tier.has(3);
+  if (!n.hidden) n.textContent = TIER_NOTE[3] + " Inferred from the sport sheet, not confirmed.";   // only Casual needs the caveat: the other two are self-explanatory
 }
 const SPORT_LINKS = [["r", "Rules"], ["c", "Court size"], ["g", "Gear"], ["l", "Learn more"]];
 // "About <sport>": our own one-line blurb + the sheet's facts + link-outs to the rules, court and gear pages (never copied text).
@@ -2446,7 +2448,8 @@ function initControls() {
   const sel = $("sport");
   populateSports();
   for (const b of document.querySelectorAll("#tiers [data-t]")) b.addEventListener("click", () => {
-    state.tier = state.tier === +b.dataset.t ? 0 : +b.dataset.t; trackD("tier", String(state.tier));
+    const t = +b.dataset.t; if (!t) state.tier.clear(); else state.tier.has(t) ? state.tier.delete(t) : state.tier.add(t);
+    trackD("tier", [...state.tier].sort().join("") || "all");
     const before = state.sport; populateSports();
     if (state.sport !== before) sel.dispatchEvent(new Event("change")); else { renderActive(); refresh(); if (state.mode !== "play") applyMode(true); }
   });
@@ -2513,7 +2516,7 @@ function initControls() {
   });
   $("keytoggle").addEventListener("click", () => { const open = $("mapkey").hidden; setKey(open); if (open) track("map-key"); });
   $("clearFilters").addEventListener("click", () => $("reset").click());
-  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier = 0; populateSports(); state.text = ""; state.on.clear(); state.today = false; state.age = 0; state.offers.clear(); syncControls(); refresh(); });
+  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier.clear(); populateSports(); state.text = ""; state.on.clear(); state.today = false; state.age = 0; state.offers.clear(); syncControls(); refresh(); });
   $("offerBox").hidden = !venues.some(v => v.o);
   for (const ev of ["input", "change"]) $("panel").addEventListener(ev, hideResume);   // the "picked up where you left off" note goes once they change something
   $("nearMe").addEventListener("click", () => {
