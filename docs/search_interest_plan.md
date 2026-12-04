@@ -1,6 +1,6 @@
 # Search interest (Google Trends)
 
-Status: BUILT 2026-10-25 (first export 2026-10-25). Refresh runs from the cloud routine "RacketConnect search interest refresh (quarterly)" (`docs/cloud_routines.md`; quarterly, opens a PR; a person merges). The cloud run has no browser pane: it tries WebFetch once and stops if no real `comparedgeo` values load (never estimates); a full read needs a local run in the browser pane.
+Status: BUILT 2026-10-25 (first export 2026-10-25). Refresh runs from the cloud routine "RacketConnect search interest refresh (quarterly)" (`docs/cloud_routines.md`; quarterly, opens a PR; a person merges). The cloud run has no browser pane: it tries WebFetch once and stops if no real `comparedgeo` values load (never estimates); a full read needs a local run (`ingestion/search_interest_refresh.py` or the browser pane); Trends 429s cloud IPs.
 
 **Goal:** an internal planning signal: where do people search for a sport but we have few pins? It picks the next facility scan or lead pass. It is NOT shown on the map and is not a ranking of venues. `make interest` prints it.
 
@@ -18,7 +18,8 @@ Status: BUILT 2026-10-25 (first export 2026-10-25). Refresh runs from the cloud 
 - Padel in Las Vegas: NV resort/casino courts follow the all-states resort rule (ADR 0028, reopened 2026-11-02); the 2026-10-17 passes stand, so a Las Vegas gap is not a reason to redo them.
 
 ## Refresh procedure (about quarterly; the routine follows this)
-Read-only use of the public Trends pages in the built-in browser pane: no sign-in, no download, no `pytrends`, no API. Take no screenshots.
+Fast path (2026-12-04): `python ingestion/search_interest_refresh.py` on a home connection (`--dry-run` to preview; `pip install playwright && playwright install chromium` once). It reads the same `comparedgeo` responses, matches terms by the request's keyword, rewrites the seed and stops without writing on 429 or empty data. Then steps 5-7 below. The steps 1-4 manual route stays as the fallback.
+Read-only use of the public Trends pages: no sign-in, no download, no `pytrends` (unofficial, against Google's terms), no unofficial API. Take no screenshots. The official Google Trends API (alpha, by access request) is not ruled out: no ADR or terms forbid it; it was left out only because it was not available. If access is granted, use it and drop the browser.
 1. For each of the 4 URLs in `source_url` (geo `US-CA`/`US-NV` x query set A/B; only change the sport list if the sheet's sports change): open the URL in the browser pane, wait 5 s, scroll down once so every widget loads.
 2. `read_network_requests` with `urlPattern=comparedgeo`: the last 5 requests are the five terms in the order of the `q=` list. Read each one by `requestId`; each body is `{"default":{"geoMapData":[{"geoCode","geoName","value":[n],"hasData":[bool]}]}}`.
 3. Check the order once: the third response of set A must equal a padel-only query (`q=padel`).

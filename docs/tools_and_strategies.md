@@ -26,6 +26,7 @@ The long version is the owner's Google Sheet [RacketConnect tool dictionary](htt
 - Privacy: homes show the city only, no personal contact in outbound requests, phone numbers never exported.
 - Export release (`ingestion/fetch_export.py`, `make fetch-export`; the `export-venues` workflow publishes `venues.json.gz` + `changes.json`, `docs/export_workflow.md`). The private tool dictionary sheet needs a row for it.
 - Players' indoor/outdoor reports (map popup -> GitHub issue form, counted by `ci/aggregate_setting_reports.py`, rows only when 2+ reporters agree; ADR 0008 update 2026-12-01). The private tool dictionary sheet needs a row for it.
+- Search-interest refresh without a model (`ingestion/search_interest_refresh.py`, `make interest-refresh`, local browser window; `docs/search_interest_plan.md`). The private tool dictionary sheet needs a row for it.
 - Quality scorecard with a 35-day freshness SLA and a no-regression check; setting, surface and court rows: monthly page re-read (`ingestion/reconfirm_setting_rows.py`, guard `ci/check_setting_recheck_guard.py`, 90-day warning `assert_setting_seeds_fresh`) and per-region indoor/outdoor/unknown trend with swing warnings (`ingestion/setting_buckets_trend.py`, `ci/check_setting_swings.py`); link and website checkers; coverage reports; hand-labelled gold set for the match (`make eval-match`).
 - ADRs as the decision record.
 
