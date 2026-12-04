@@ -53,7 +53,7 @@ Outside the runbook but on the "Open, in order" list in `docs/status.md`:
 
 ## Order
 1. Fix the cheap gaps above (small PRs, each human-merged as today).
-2. Wrap steps 1, 2, 4-9 into one `refresh` agent in **draft mode**: it opens the PR, a person merges (ADR 0019 stage 0).
+2. Wrap steps 1, 2, 4-9 into one `refresh` agent in **draft mode**: it opens the PR, the next interactive or cloud session merges it once `dbt-build` is green (ADR 0019 stage 0; CLAUDE.md "Merging").
 3. Build the page reader and the triage agent, also in draft mode; log how often the owner changes the output.
 4. Promote classes to auto-merge only by the ADR 0019 rule.
 
