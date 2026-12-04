@@ -19,6 +19,7 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
         tagged/inferred/reported/official, d reported on, ev evidence, pr location precision, wn walls at this pin (absent = 1)}   (only with kd)
      a street address; ai 1 + ad metres = nearest address point (inferred); ap 1 = address of the enclosing park/school/club (inferred); ns = nearest road name when no address (shown "Near <street>", inferred)
      r region, a state code from regions.json (CA/NV today; ADR 0014, 0028); ac link-outs [type,title,url,provider,start,end,price]; ru notes (hand-curated); xu 1 = public access not confirmed; cf v/o/r confirmation; cd date; cn number of different people who confirmed it; up 'Opening soon' = confirmed but not open yet, or 'Reported: opening soon' with ul 1 = only a directory said so (ud = date checked)
+     op open play / drop-in windows stated on an official page: [[sport index, index into `hours` (venue-local weekly table), access p public / m members / n not stated, note, source name, source URL, verified on]] (seeds/open_play_schedule.csv; app/open-play.js)
      wl hitting walls on site (int_wall_venue_link): [[wall types joined by ';', walls at this venue, confirmation tagged/inferred/reported/official, access label or ''], ...], only on court venues
         with a wall pin at them; the wall sports they suit join p (flag 128), the walls themselves are not courts (tagged = from OpenStreetMap tags, not checked)
   events  : [{n name, sp sport, l level, f watch format, v venue, c city, y, x, pr location precision, s start, e end, d date status,
@@ -49,6 +50,7 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from opening_hours import parse as parse_hours, zone_for
+from open_play import week_table
 from overpass import region_at
 from schedule_days import weekday_mask
 
@@ -316,6 +318,12 @@ def main() -> None:
     hours_table: list = []
     hours_index: dict = {}
     hours_stats: dict = defaultdict(lambda: [0, 0])   # region -> [venues with hours, parsed]
+    # Open play / drop-in windows stated on the venue's own or an official page (seeds/open_play_schedule.csv): op = [[sport index, index into
+    # `hours` (same [zone, week] shape as posted hours), access code (p public, m members, n not stated), note, source name, source URL, verified_on]].
+    op_groups: dict = defaultdict(list)
+    for r in con.execute("""select venue_id, sport, weekdays, start_time, end_time, access, coalesce(note, ''), source_name, source_url, cast(verified_on as varchar)
+                            from marts.mart_open_play_schedule order by venue_id, sport, note, start_time""").fetchall():
+        op_groups[(r[0], r[1], r[5], r[6], r[7], r[8], r[9])].append({"weekdays": r[2], "start": r[3], "end": r[4]})
     out_venues = []
     for vid, v in venues.items():
         if v.get("oh"):
@@ -328,6 +336,17 @@ def main() -> None:
                 if v["hs"] == len(hours_table):
                     hours_table.append([zone, week])
                 st[1] += 1
+        for (gvid, gsport, gacc, gnote, gsrc, gurl, gon), grows in op_groups.items():
+            if gvid != vid or gsport not in sport_index:
+                continue
+            zone = zone_for(v["r"], v["y"], v["x"])
+            if not zone:
+                continue
+            key = json.dumps([zone, week_table(grows)], separators=(",", ":"))
+            idx = hours_index.setdefault(key, len(hours_table))
+            if idx == len(hours_table):
+                hours_table.append([zone, week_table(grows)])
+            v.setdefault("op", []).append([sport_index[gsport], idx, {"public": "p", "members": "m"}.get(gacc, "n"), gnote, gsrc, gurl, gon])
         v["p"] = sorted(entries[vid])
         if not (v["f"] & 17) and any(e[2] != 128 and e[2] & (1 | 512) for e in v["p"]):
             v["f"] |= 64   # lit INFERRED: indoor courts (stated or inferred) are almost always lit; never set over a lit=yes / lit=no tag
