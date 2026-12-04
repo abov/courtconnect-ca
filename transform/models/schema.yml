@@ -559,6 +559,33 @@ seeds:
               arguments:
                 values: ['visited', 'official', 'reported']
 
+  - name: open_play_schedule
+    description: >
+      Open play / drop-in windows STATED on a venue's own or an official page (hand-added venues, by venue_key). One row per sport, weekday set
+      and time window; times are local to the venue (the app works the time zone out from the pin). `evidence` is a quote from the page and
+      `verified_on` the day it was read; rows older than 90 days are flagged. Never filled from free text or from court apps behind a login.
+    columns:
+      - name: venue_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('manual_venues')
+                field: venue_key
+      - name: sport
+        tests: [not_null]
+      - name: access
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['public', 'members', 'not_stated']
+      - name: source_url
+        tests: [not_null]
+      - name: evidence
+        tests: [not_null]
+      - name: verified_on
+        tests: [not_null]
+
   - name: venue_opening_status
     description: >
       Hand-added venues (manual_venues, by venue_key) that are confirmed but NOT OPEN YET. The map still shows them, with a hollow pin and an
@@ -923,6 +950,10 @@ seeds:
       see ADR 0020.
 
 models:
+  - name: stg_open_play_schedule
+    description: Open play / drop-in windows from open_play_schedule.csv, trimmed and typed (times are venue-local HH:MM, weekdays a semicolon list).
+  - name: mart_open_play_schedule
+    description: Open play windows keyed by the map's venue id (hand-added venues merged into an OSM/Overture venue resolve to it), with an is_stale flag at 90 days; read by the app export.
   - name: stg_sports
     description: Cleaned sports reference data (typos fixed, text parsed into typed columns, de-duplicated).
     columns:

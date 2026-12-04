@@ -3,6 +3,7 @@
 // Works in the browser (window.Ask) and in Node (module.exports) so chatbot/test_ask.js can check the 30 questions.
 (function (root) {
   "use strict";
+  const OP = root.OpenPlay || (typeof require !== "undefined" ? require("./open-play.js") : null);   // open-play schedules (app/open-play.js)
   const OH = root.OpeningHours || (typeof require !== "undefined" ? require("./opening-hours.js") : null);   // posted-hours evaluator (app/opening-hours.js)
   const norm = s => " " + String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
   const has = (t, re) => re.test(t);
@@ -237,6 +238,10 @@
         if (flt.free && !(f & 4)) continue;
         if (flt.lit && !(f & 65)) continue;   // 1 tagged lit, 64 inferred lit (indoor)
         if (flt.open) { const h = v.hs !== undefined && data.hours && OH && OH.status(data.hours[v.hs]); if (!h || !h.open) continue; }   // posted hours only; no hours = left out, not closed
+        if (flt.play) {   // open play still to come today / tonight, per a posted official-page schedule on the place's own clock; no schedule = left out
+          const f2 = flt.play === "tonight" ? OP.tonight : OP.today;
+          if (!OP || !(v.op || []).some(e => e[0] === sp.idx && data.hours && data.hours[e[1]] && ((f2(data.hours[e[1]], new Date()) || {}).ranges || []).length)) continue;
+        }
         let d = null;
         if (loc) { d = km(loc.y, loc.x, v.y, v.x); if (d > loc.r) continue; }
         rows.push([v, d]);
@@ -444,11 +449,12 @@
     }
 
     function venuesAnswer(sp, loc, st, t, lead) {
-      const want = {pub: has(t, / (public|non members|non member|nonmembers|open to the public) /) || has(t, / free /), free: has(t, / (free|no cost) /), lit: has(t, / (lit|lights|lighting|night|evening) /), open: has(t, / (open now|open right now|currently open|open at the moment) /)};
+      const want = {pub: has(t, / (public|non members|non member|nonmembers|open to the public) /) || has(t, / free /), free: has(t, / (free|no cost) /), lit: has(t, / (lit|lights|lighting|night|evening) /), open: has(t, / (open now|open right now|currently open|open at the moment) /),
+        play: has(t, / (open play|drop in|dropin|open gym) /) && has(t, / (tonight|this evening) /) ? "tonight" : has(t, / (open play|drop in|dropin|open gym) /) && has(t, / today /) ? "today" : ""};
       const where = loc ? (loc.area ? "in " : "near ") + loc.label : st ? "in " + st : "in the states we cover";
       let rows = searchVenues(sp, loc, st, want), notes = [];
-      if (!rows.length && (want.pub || want.free || want.lit || want.open)) {
-        const dropped = [want.open && "open now per posted hours", want.free && "marked free", want.lit && "tagged or indoor (inferred) lit", want.pub && !want.free && "marked public"].filter(Boolean);
+      if (!rows.length && (want.pub || want.free || want.lit || want.open || want.play)) {
+        const dropped = [want.play && "listed with open play " + want.play + " on an official page", want.open && "open now per posted hours", want.free && "marked free", want.lit && "tagged or indoor (inferred) lit", want.pub && !want.free && "marked public"].filter(Boolean);
         notes.push("No " + sp.name + " place " + where + " is " + dropped.join(" or ") + " in our data. That often means it isn't recorded, not that it's false. Here are the places we do have:");
         rows = searchVenues(sp, loc, st, {});
       }
@@ -457,7 +463,7 @@
       }
       if (!rows.length) return deadEnd("venues", [lead, "No " + sp.name + " places " + where + " in our data yet. That doesn't mean there are none; they may just not be mapped."], sp, loc,
         loc && data.venues.filter(v => v.kd !== "w" && (!st || v.r === st) && v.p.some(e => e[0] === sp.idx && e[2] !== 128)), sp.name + " place");
-      const applied = [want.open && "open now per posted hours (OpenStreetMap, unchecked; places with no posted hours are left out)", want.free && "free", want.lit && "lit (tagged, or inferred from indoor courts)", want.pub && !want.free && "public"].filter(Boolean);
+      const applied = [want.play && "open play " + want.play + " per a schedule posted on an official page (read by a person, not checked live; places without a posted schedule are left out)", want.open && "open now per posted hours (OpenStreetMap, unchecked; places with no posted hours are left out)", want.free && "free", want.lit && "lit (tagged, or inferred from indoor courts)", want.pub && !want.free && "public"].filter(Boolean);
       if (applied.length && !notes.length) notes.push("Only places marked " + applied.join(" and ") + " in our data are shown.");
       const shown = rows.slice(0, 5), names = {};
       shown.forEach(([v]) => { names[v.n] = (names[v.n] || 0) + 1; });

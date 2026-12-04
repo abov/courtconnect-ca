@@ -412,6 +412,19 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
         </div>
         <p class="meta" id="openNote" hidden>Open now uses hours posted on OpenStreetMap, which RacketConnect has not checked, and ignores holidays. Places with no posted hours (most courts) are left out, not closed.</p>
       </div>
+      <div class="frow"><span class="k">When</span>
+        <div class="chips" id="chipsWhen" role="group" aria-label="Open play today or tonight, or open at a chosen time">
+          <button class="chip" data-k="opentoday" aria-pressed="false" title="Places with an open play or drop-in session still to come today, per a schedule posted on an official page, on the place's own clock">Open play today</button>
+          <button class="chip" data-k="opentonight" aria-pressed="false" title="Open play still on at or after 5 pm today, on the place's own clock">Open play tonight</button>
+          <button class="chip" data-k="atwhen" aria-pressed="false" title="Places with open play, or posted hours, that cover the day and time you pick">Open at a time</button>
+        </div>
+        <div class="chips" id="whenBox" hidden>
+          <select id="whenDay" aria-label="Day"><option value="0">Mon</option><option value="1">Tue</option><option value="2">Wed</option><option value="3">Thu</option><option value="4">Fri</option><option value="5">Sat</option><option value="6">Sun</option></select>
+          <input type="time" id="whenTime" value="15:30" aria-label="Time">
+          <select id="whenZone" aria-label="Whose clock"><option value="me">My time</option><option value="court">Each place's time</option></select>
+        </div>
+        <p class="meta" id="whenNote" hidden></p>
+      </div>
       <div class="frow"><span class="k">Court</span>
         <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
           <button class="chip" data-k="indoor" aria-pressed="false">Indoor</button>
@@ -598,6 +611,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 
 <script src="venue-data.js"></script>
 <script src="opening-hours.js"></script>
+<script src="open-play.js"></script>
 <script src="ask.js"></script>
 <script src="ask-widget.js"></script>
 <script type="importmap">{"imports":{"maplibre-gl":"https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs"},"integrity":{"https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs":"sha384-DuR2y8bnIeEFo3Tp4r2J9SqN197QwqqBnSWgug70FtayOT+CtRKoHOrv2kU7KNI8"}}</script>
@@ -813,6 +827,18 @@ function setPicked(list) {
   if (list.length > 1) { state.sport = -1; list.forEach(i => state.multi.add(i)); } else state.sport = list.length ? list[0] : -1;
 }
 // Posted hours (OpenStreetMap, third party, unchecked): v.hs indexes DATA.hours; undefined = no posted hours, or text we cannot read (the popup then shows the text only)
+const USER_ZONE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })();
+const hoursAt = (v, inst) => v.hs === undefined || !DATA.hours ? null : OpeningHours.status(DATA.hours[v.hs], inst);
+// Open play (official-page schedule, venue-local): v.op entries; `sport` -1 = any sport. "My time" turns the picked day and time into one instant on the viewer's clock;
+// "Each place's time" reads it on every place's own clock. Either way the schedule is looked up on the place's own clock.
+const opEntries = (v, sport) => (v.op || []).filter(e => (sport < 0 || e[0] === sport) && DATA.hours && DATA.hours[e[1]]);
+function whenAt(v, sport) {
+  const day = +$("whenDay").value, tm = /^(\d{2}):(\d{2})$/.exec($("whenTime").value || ""); if (!tm) return false;
+  const min = +tm[1] * 60 + +tm[2], mine = $("whenZone").value === "me" && USER_ZONE;
+  for (const e of opEntries(v, sport)) { const z = DATA.hours[e[1]][0], inst = OpenPlay.instantFor(day, min, mine ? USER_ZONE : z, new Date()); if (inst && (OpenPlay.at(DATA.hours[e[1]], inst) || {}).open) return true; }
+  if (v.hs !== undefined && DATA.hours) { const z = DATA.hours[v.hs][0], inst = OpenPlay.instantFor(day, min, mine ? USER_ZONE : z, new Date()); if (inst && (OpeningHours.status(DATA.hours[v.hs], inst) || {}).open) return true; }
+  return false;
+}
 const hoursNow = v => v.hs === undefined || !DATA.hours ? null : OpeningHours.status(DATA.hours[v.hs], new Date());
 function matches(v, sm, tm, vf, sport = state.sport) {
   let mask;
@@ -829,6 +855,9 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   if (state.on.has("web") && !v.w) return false;
   if (state.on.has("named") && v.q === "u") return false;
   if (state.on.has("opennow") && !(hoursNow(v) || {}).open) return false;
+  if (state.on.has("opentoday") && !opEntries(v, sport).some(e => ((OpenPlay.today(DATA.hours[e[1]], new Date()) || {}).ranges || []).length)) return false;
+  if (state.on.has("opentonight") && !opEntries(v, sport).some(e => ((OpenPlay.tonight(DATA.hours[e[1]], new Date()) || {}).ranges || []).length)) return false;
+  if (state.on.has("atwhen") && !whenAt(v, sport)) return false;
   if (state.offers.size && (noPrograms(sport) || ![...state.offers].some(c => v.o.includes(c)))) return false;
   if (state.text && !textOff && !textMatch(v.t)) return false;
   return true;
@@ -1448,6 +1477,17 @@ function venueNode(v) {
     if (st) plays.append(el("p", {class: "meta"}, el("b", {text: (st.open ? "Open now" : "Closed now") + " (per posted hours)"}), document.createTextNode(st.text ? " \u00b7 " + st.text : "")));
     more.push("Posted hours come from OpenStreetMap, not checked by RacketConnect." + (st ? " Open or closed is worked out in the place's own time zone (inferred from its location); public holidays and seasonal changes are not applied." : " They are shown as written: we can't read them, so we don't say whether it is open now."));
   }
+  const ops = opEntries(v, state.sport);
+  for (const e of ops) {
+    const tbl = DATA.hours[e[1]], now = new Date(), old = OpenPlay.isStale(e[6], now), nm = (sports[e[0]] || {}).n || "", acc = {p: "open to the public", m: "members only", n: "who can play is not stated"}[e[2]];
+    const t = OpenPlay.today(tbl, now), live = OpenPlay.at(tbl, now), zl = OpenPlay.zoneLabel(tbl[0], now), mon = (e[6] || "").slice(0, 7);
+    const line = el("p", {}, el("b", {text: "Open play" + (nm && (v.p.length > 1 || state.sport < 0) ? " (" + nm + ")" : "") + " (per " + e[4] + ", checked " + (mon ? new Date(mon + "-15T12:00:00Z").toLocaleString("en-US", {month: "short", year: "numeric", timeZone: "UTC"}) : "date unknown") + "): "}), document.createTextNode(OpenPlay.describe(tbl) + (zl ? " (" + zl + ")" : "")));
+    plays.append(line);
+    plays.append(el("p", {class: "meta"}, document.createTextNode([acc, e[3], live && live.open ? "open play on now, " + live.text : t && t.ranges.length ? "next today: " + OpenPlay.describe([tbl[0], tbl[1].map((r, i) => i === t.day ? t.ranges : [])]).replace(/^\w{3} /, "") : ""].filter(Boolean).join(" \u00b7 ") + " \u00b7 "), el("a", {href: e[5], target: "_blank", rel: "noopener noreferrer", text: "schedule page"})));
+    if (old) plays.append(el("p", {class: "meta", text: "Schedule last read " + OpenPlay.ageDays(e[6]) + " days ago: it may have changed. Check the page."}));
+    if (USER_ZONE && tbl[0] !== USER_ZONE && OpenPlay.zoneLabel(USER_ZONE, now) !== zl) plays.append(el("p", {class: "meta", text: "Times are on this place's clock (" + tbl[0].replace(/_/g, " ") + "); your clock is " + USER_ZONE.replace(/_/g, " ") + "."}));
+  }
+  if (ops.length) more.push("Open play times come from a schedule on an official page, read by a person on the date shown; they are not checked live and holidays or closures are not applied. Open play is a posted session, not a court booking.");
   if (v.wl) {
     plays.append(el("p", {}, el("b", {text: "Hitting walls on site: "}), document.createTextNode(wallLinkText(v.wl))));
     more.push("Hitting walls: " + (v.wl.some(w => w[2] === "tagged" || w[2] === "inferred") ? "the tagged or inferred ones are not checked (condition, count and public access unknown). " : "") + "They are solo-practice walls, not courts: the wall sports they suit are listed under Plays as inferred from the wall type. Turn on hitting alone (find by court size, under the sport menu) to see every hitting wall.");
@@ -1894,7 +1934,7 @@ const closeFilters = refocus => { if ($("filtersBox").hidden) return; setFilters
 const filtersOn = () => state.on.size + state.offers.size + (state.tier ? 1 : 0);
 // Segmented controls (Lights, Cost): one pick per group, "Any" clears it. They still write the same state.on keys, so links, presets and counts are unchanged.
 const SEGS = {lights: ["lit", "litinf", "unlit", "litunk"], fee: ["free", "paid", "feeunk"]};
-const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members: "Private / members", opennow: "Open now", sand: "Sand / beach", clay: "Clay", grass: "Grass", hard: "Hard", lit: "Lit (tagged)", litinf: "Lit (inferred, indoor)", unlit: "Unlit (tagged)", litunk: "Lights not stated", free: "Free", paid: "Paid", feeunk: "Cost not stated", web: "Has website", named: "Named only", setunk: "Indoor/outdoor not stated"};
+const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members: "Private / members", opennow: "Open now", opentoday: "Open play today", opentonight: "Open play tonight", atwhen: "Open at a time", sand: "Sand / beach", clay: "Clay", grass: "Grass", hard: "Hard", lit: "Lit (tagged)", litinf: "Lit (inferred, indoor)", unlit: "Unlit (tagged)", litunk: "Lights not stated", free: "Free", paid: "Paid", feeunk: "Cost not stated", web: "Has website", named: "Named only", setunk: "Indoor/outdoor not stated"};
 // The filters that are on, as one removable chip each, shown even while the Filters box is folded. Sport and search text already show in their own boxes.
 function renderActiveRow() {
   const row = $("activeRow"); if (!row) return;
@@ -1927,6 +1967,9 @@ function syncControls() {
   }
   $("litInfRow").hidden = !(state.on.has("lit") || state.on.has("litinf"));
   $("openNote").hidden = !state.on.has("opennow");
+  $("whenBox").hidden = !state.on.has("atwhen");
+  const wn = $("whenNote"); wn.hidden = !(state.on.has("atwhen") || state.on.has("opentoday") || state.on.has("opentonight"));
+  wn.textContent = (state.on.has("atwhen") ? "Open at a time: open play per a schedule posted on an official page, or hours posted on OpenStreetMap (unchecked), at the day and time you pick" + ($("whenZone").value === "me" && USER_ZONE ? " on your clock (" + USER_ZONE.replace(/_/g, " ") + ")" : ", read on each place's own clock") + ". Open is not bookable: check the place's page for court booking. " : "") + "Open play today/tonight use each place's own clock. Places without a posted schedule are left out, not closed. Holidays are not applied.";
   $("todayChip").setAttribute("aria-pressed", state.today); $("todayNote").hidden = !state.today;
   $("ageSel").value = String(state.age); $("ageSel").classList.toggle("on", !!state.age); $("ageNote").hidden = !state.age;
   for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", state.offers.has(b.dataset.o));
@@ -2443,7 +2486,8 @@ function initControls() {
     const k = b.dataset.k; state.on.has(k) ? state.on.delete(k) : state.on.add(k); syncControls(); reSearch(false);
     if (state.on.has(k)) { trackD("filter", k); if (!state.text) trackEmpty(); }
   });
-    for (const b of document.querySelectorAll("[data-o]")) b.addEventListener("click", () => {
+    for (const id of ["whenDay", "whenTime", "whenZone"]) $(id).addEventListener("change", () => { syncControls(); reSearch(false); if (state.on.has("atwhen")) trackD("filter", "atwhen-" + id); });
+  for (const b of document.querySelectorAll("[data-o]")) b.addEventListener("click", () => {
     const k = b.dataset.o; state.offers.has(k) ? state.offers.delete(k) : state.offers.add(k); syncControls(); reSearch(false);
     if (state.offers.has(k)) { trackD("filter", "offer-" + k); if (!state.text) trackEmpty(); }
   });
