@@ -3,7 +3,7 @@ title: RacketConnect data-quality scorecard
 ---
 
 ```sql stats
-select * exclude (as_of, map_as_of), strftime(cast(as_of as date), '%Y-%m-%d') as as_of, strftime(cast(map_as_of as date), '%Y-%m-%d') as map_as_of
+select * exclude (as_of, scorecard_as_of, map_as_of), strftime(cast(as_of as date), '%Y-%m-%d') as as_of, strftime(cast(scorecard_as_of as date), '%Y-%m-%d') as scorecard_as_of, strftime(cast(map_as_of as date), '%Y-%m-%d') as map_as_of
 from courtconnect.stats
 ```
 
@@ -213,9 +213,17 @@ Venues (not courts) sorted by what the map's Indoor / Outdoor / Unknown chips wo
   <Column id=unknown fmt=num0 title="Unknown venues" />
 </DataTable>
 
+{#if setting_unknown_trend.length > 1}
+
 <LineChart data={setting_unknown_trend} x=date y=unknown_pct title="Share of venues with no setting, all regions" yAxisTitle="% unknown" yMin=0 />
 
 One point per scorecard run; falling is better.
+
+{:else}
+
+A trend of the unknown share will show here after the next scorecard run.
+
+{/if}
 
 ## Feedback issues, open and closed
 
