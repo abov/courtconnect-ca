@@ -416,7 +416,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
         <div class="chips" id="chipsInfo" role="group" aria-label="Who can play, and open now">
           <button class="chip" data-k="public" aria-pressed="false">Public</button>
           <button class="chip" data-k="members" aria-pressed="false">Private / members</button>
-          <button class="chip" data-k="opennow" aria-pressed="false" title="Only places whose posted OpenStreetMap hours say open at this moment, in the place's own time zone. Places with no posted hours, or hours we cannot read, are left out">Open now (posted hours)</button>
+          <button class="chip" data-k="opennow" aria-pressed="false" title="Only places whose posted OpenStreetMap hours say open at this moment, in the place's own time zone. Places with no posted hours, or hours we cannot read, are left out">Open now</button>
         </div>
         <p class="meta" id="openNote" hidden>Open now uses hours posted on OpenStreetMap, which RacketConnect has not checked, and ignores holidays. Places with no posted hours (most courts) are left out, not closed.</p>
       </div>
