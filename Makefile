@@ -125,7 +125,7 @@ fetch-export:    ## download the published export (the `export` release) into ap
 
 app:             ## serve the map at http://localhost:8765 (fetches the published export first when app/data/venues.json is missing)
 	test -f app/data/venues.json || $(PY) ingestion/fetch_export.py
-	$(PY) -m http.server 8765 --directory app
+	$(PY) -m http.server 8765 --bind 127.0.0.1 --directory app
 
 report:           ## regenerate docs/coverage_snapshot.md and docs/sport_name_review.md
 	$(PY) ingestion/export_coverage_report.py

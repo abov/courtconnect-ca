@@ -5,7 +5,7 @@ Why: Claude Code re-reads the whole conversation and `CLAUDE.md` every turn, so 
 ## What enforces it
 - `CLAUDE.md` is kept short; long procedures live in [`working_practices.md`](working_practices.md) and [`commands.md`](commands.md) and are read only when needed.
 - `.claude/hooks/guard.py` (wired in `.claude/settings.json`, tested by `python ci/test_guard_hook.py`):
-  - **deny**: reading or editing `.env`; whole-file reads of `app/data/venues.json`, `*.duckdb`, `transform/target`, `transform/logs`, and of `app/index.html` without a line range.
+  - **deny**: reading or editing `.env`, also from shell commands (Bash, PowerShell, Monitor, the terminal tool; a text match, so a safety net rather than a wall); whole-file reads of `app/data/venues.json`, `*.duckdb`, `transform/target`, `transform/logs`, and of `app/index.html` without a line range.
   - **ask**: reading images, taking browser screenshots (the owner can still say yes).
   - **warn**: once the session transcript passes ~800 KB (about 150k tokens of history, repeated every +400 KB), the model is told to hand off and suggest a fresh session. Tune with `CC_GUARD_WARN_KB` and `CC_GUARD_REPEAT_KB`.
   - Fails open: a bug in the hook never blocks work.

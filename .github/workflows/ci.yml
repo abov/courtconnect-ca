@@ -52,6 +52,14 @@ jobs:
           python ci/check_venue_drop.py --base-ref origin/main
       - if: steps.changes.outputs.code == 'true'
         run: python ci/test_check_venue_drop.py
+      # Security (2026-12-04): agents read outside pages and merge their own PRs; fail on risky-looking or bulk new links.
+      - if: steps.changes.outputs.code == 'true'
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          python ci/check_new_links.py --base-ref origin/main
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_check_new_links.py
+      - run: python ci/test_guard_hook.py  # .claude/hooks/guard.py: what agent sessions are stopped from reading, offline
       - run: python ci/test_check_live_events.py  # the live-events watch rule (live-events-watch.yml), offline
       - run: python ci/test_refresh_checks.py  # the refresh-checks Action's runner (refresh-checks.yml): pass/fail/lead/skip, one issue, offline
       # ADR 0025/0026: change feed is well formed and venue ids stayed stable against main.

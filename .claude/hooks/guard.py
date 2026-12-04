@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Claude Code hook: enforce the token- and secret-saving rules from CLAUDE.md without spending tokens on prose.
 
-PreToolUse (Read/Edit/Write/Grep/Bash/browser tools):
+PreToolUse (Read/Edit/Write/Grep, shell tools incl. PowerShell, browser tools):
   - deny  : reading or editing `.env` (credentials; `.env.example` is fine)
   - deny  : whole-file reads of bulky generated files (app/data/venues.json, *.duckdb, transform/target, transform/logs)
             and of app/index.html (178 KB) without a line range (`limit`)
@@ -24,10 +24,11 @@ BULKY = re.compile(r"(^|/)(app/data/venues\.json|[^/]*\.duckdb(\.wal)?|transform
 BIG_NEEDS_RANGE = re.compile(r"(^|/)app/index\.html$")
 IMAGE = re.compile(r"\.(png|jpe?g|gif|webp|bmp)$")
 # `.env` as a whole shell word, optionally with a directory prefix (not `.venv`, `.env.example`, or a regex like `\.env`).
-BASH_ENV = re.compile(r"""(?:^|[\s=;|&<>'"(`])(?:[\w.~:-]+[/\\])*\.env(?=$|[\s;|&<>'")`])""")
+BASH_ENV = re.compile(r"""(?:^|[\s=:;,|&<>'"({`])(?:[\w.~:-]+[/\\])*\.env(?=$|[\s;,|&<>'")}`])""", re.I)
 BASH_BULKY = re.compile(
     r"\b(cat|type|more|less|bat|Get-Content|gc)\b[^|;&\n]*(venues\.json|\.duckdb|transform/(target|logs)/)", re.I
 )
+SHELL_TOOLS = {"Bash", "PowerShell", "Monitor", "mcp__terminal__run_in_terminal"}   # keep in step with the settings.json matcher
 BROWSER_COMPUTER = {"mcp__Claude_Browser__computer", "mcp__claude-in-chrome__computer"}
 BROWSER_BATCH = {"mcp__Claude_Browser__browser_batch", "mcp__claude-in-chrome__browser_batch"}
 
@@ -66,7 +67,7 @@ def pre_tool_use(data):
             if IMAGE.search(path.lower()):
                 respond("ask", "Images stay in context and are re-read every turn. Read this one only if the owner asked.")
 
-    elif tool == "Bash":
+    elif tool in SHELL_TOOLS:
         cmd = inp.get("command", "")
         if BASH_ENV.search(cmd):
             respond("deny", "Command touches .env (credentials). Scripts load it themselves; never read or print it (CLAUDE.md).")

@@ -26,7 +26,7 @@ cd dashboard
 npm install            # once; Node 18+ (built and tested on Node 26.13, npm 11.20)
 npm run sources        # load the CSVs
 npm run build          # static site in dashboard/build
-python -m http.server 8766 --directory build   # open http://localhost:8766
+python -m http.server 8766 --bind 127.0.0.1 --directory build   # this computer only; open http://localhost:8766
 ```
 `npm run dev` gives live reload. Keep the dev server on localhost only (see "Known risks").
 
