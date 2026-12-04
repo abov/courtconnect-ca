@@ -2,6 +2,8 @@
 
 Date: 2026-12-01. Status: accepted (owner 2026-12-01). Slice 1 built 2026-12-01 (Today filter in Watch & Social); venue "Open now" from OSM hours was already live (#1134, `app/opening-hours.js`).
 
+Update 2026-12-04: the "Open play today" and "Open play tonight" venue filter chips were removed from the Filters popover (owner request); "Open at a time" stays. The Watch & Social Today chip is unchanged.
+
 ## Context
 The map answers "where", not "when". A player at 6 pm wants courts open now, a match on today, or a session later today. The data already has the pieces: OSM `opening_hours` (in `dim_court` / `int_venue_court`), recurring `schedule` text in `social_events.csv` (open play, social nights), and dated `start_date`/`end_date` in `watch_events.csv`. None is filterable by time, and most venues have no hours at all.
 
