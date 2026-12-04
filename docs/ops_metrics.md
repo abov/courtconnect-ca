@@ -25,6 +25,9 @@ Computed with `gh api` REST (the script's `gh pr list` / `gh run list` are Graph
 - **Collisions:** 63 of 206 (31%) touched `venues.json`; 16 (8%) were bot "Export venues.json" PRs, so 47 of the 190 other PRs (25%) carried the generated file.
 - **ci:** 475 finished runs, 35 failed, 24 cancelled; median 1.5 min, p90 2.1 min (PR runs median 1.5, p90 1.8; main pushes median 1.6, p90 2.4). A typical PR run is 78 s: dbt build 33 s, `pip install` 16 s, setup/checkout 14 s, the 40 Python/node checks and tests about 15 s together.
 
+## After path-aware CI (2026-12-04)
+- `ci.yml` skips the build, tests and export checks when a PR only touches `docs/**/*.md` or root `*.md` (`ci/docs_only.py`); the `dbt-build` check still reports. Rerun the same `gh api` figures in a week and compare with the baseline above.
+
 ## Limits
 - GitHub does not record conflicts. The signal is inferred from commit messages (`CONFLICT_RE` in the script) and can over- or under-count.
 - Token counts come from local session logs on the machine that ran the sessions; cloud routines and other machines are not included. Cost in dollars is not computed.
