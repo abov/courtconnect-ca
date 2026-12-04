@@ -390,3 +390,10 @@ Searched: the club site (southbaytt.com) and its activity calendar, which is an 
 
 ## Utah (2026-11-28, pass 7)
 - **Player group:** Ogden Pickleball on Meetup (meetup.com/ogden-pickleball) still returns "Group not found" when opened directly; not added. No verified club or Meetup group link found for another Utah city; ci/parity_logged_empty.csv rows stay.
+
+## British Columbia: first events pass (2026-12-04)
+- **Searched (8 standard):** Tennis BC, Pickleball BC, Badminton BC, BCTTA, Squash BC, Padel Canada, Vancouver winter 2027 events. Read: tennisbc.org/tournaments (no tournaments listed), the Pickleball BC calendar (staging copy: latest event Oct 2026, none after), squash.ca 2026-27 NJC schedule and championship calendar, squashbc.com/facilities.
+- **Added:** nothing. The only dated 2027 BC events were squash. Canadian Doubles Championships, Vancouver, Apr 2-4 (A/B/C) and Apr 8-11 (age categories and open), hosted by Evergreen Squash Club (squash.ca/?p=55314; Club Locker 20035 and 20034 need a browser). NJC BC Gold #3 (Vancouver, Jan 22-24 2027) and Jesters PNW Juniors (Victoria, Feb 12-14 2027) name no venue. No event without a pin.
+- **Blocked on a pin:** Evergreen Squash Club has no pin. Its own site is https://www.evergreensquash.com/ (from Squash BC; not read yet). Squash BC says North Vancouver, tournament pages say 315 Klahanie Court, one directory says West Vancouver: settle the city from the club's own page, then pin and add the Canadian Doubles row (lead `bc-squash-private-clubs-vancouver`).
+- **Empty / past:** Tennis BC, Pickleball BC, Badminton BC (no senior circuit in 2026-27 per Badminton Canada), BCTTA and Padel Canada posted no 2027 BC dates. Past: BC Open racquetball (Vernon, Sep 2026), Okanagan Open (Oct 2026), Kelowna Open (Jul 2026).
+- **Recheck next cycle:** evergreensquash.com, Tennis BC and Pickleball BC calendars (Jan 2027), Squash BC Club Locker pages in a browser, Pickleball Canada 2027 nationals host, Vancouver Open padel/badminton.
