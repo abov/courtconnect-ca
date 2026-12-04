@@ -1,0 +1,48 @@
+name: Event source watch
+
+# 2026-12-04: small beach tennis events are announced and held between the twice-monthly agent runs, and the sources that carry them (organizer
+# pages, aggregators) change quietly. Once a week, fetch the public event pages named in docs/event_sources.csv, hash the visible text and compare
+# with the last snapshot (ingestion/watch_event_pages.py, the make check-pages logic). Changed, vanished or newly readable pages go in ONE issue that
+# Part 3 of docs/tournament_run_parts.md reads first; a page unread 2 runs in a row appears in `make exception-queue`. No model, no secrets, public
+# pages only, project User-Agent, one request per page, no retries. The snapshot is the `source_snapshots.csv` asset of the `source-snapshots`
+# release (an Action cannot push to main).
+on:
+  schedule:
+    - cron: '41 14 * * 1'   # Mondays 14:41 UTC, ahead of the 1st/15th tournament runs
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the snapshot release asset
+  issues: write
+
+concurrency:
+  group: event-source-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: github.repository == 'abov/courtconnect-ca'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install requests
+      - name: Offline test
+        run: python ci/test_watch_event_pages.py
+      - name: Get the last snapshot
+        run: |
+          mkdir -p snap
+          gh release view source-snapshots >/dev/null 2>&1 || gh release create source-snapshots --latest=false --title "Event source snapshots" \
+            --notes "Weekly page-hash snapshot written by .github/workflows/event-source-watch.yml (ingestion/watch_event_pages.py). Do not edit."
+          gh release download source-snapshots -p source_snapshots.csv -D snap || echo "no snapshot yet: this run records the baseline"
+      - name: Watch the pages
+        run: python ingestion/watch_event_pages.py --snapshot snap/source_snapshots.csv --post | tee watch.log
+      - name: Keep the snapshot
+        run: gh release upload source-snapshots snap/source_snapshots.csv --clobber
+      - name: Summary
+        run: |
+          { echo '### Event source watch'; echo '```'; cat watch.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

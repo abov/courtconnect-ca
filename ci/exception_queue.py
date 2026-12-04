@@ -6,6 +6,7 @@ Read-only. Reads outputs the project already writes, never changes anything, nev
   - docs/agent_log.csv (PRs still open, rejected, or escalated R3), the kill switch, the scheduled-chain watchdog signal
   - open GitHub issues waiting over 14 days or labelled needs-owner, via `gh`
   - the `raw-data` release behind the newest local raw extract CSV (skipped silently if `gh` or the repo is unreachable)
+  - the weekly event-page watcher's snapshot (`source-snapshots` release): pages unread 2+ runs in a row, by URL, for a local run with a browser
   - seeds: venue_opening_status rows past the 90-day staleness window, open venue_leads that name an owner call
 Anything routine (green PR, SLA met, fresh seed) is not listed. An empty queue prints "Nothing needs the owner."
 `--no-gh` skips the GitHub parts (offline). Exit code is always 0: this is a report, not a gate.
@@ -19,6 +20,7 @@ sys.path.insert(0, str(ROOT / "ingestion"))
 from rawdir import raw_dir  # noqa: E402  shared data/raw of the main checkout
 STALE_OPENING_DAYS = 90    # same window as assert_opening_status_fresh
 STALE_SEARCH_DAYS = 120   # same window as assert_search_interest_fresh
+UNREAD_CYCLES = 2          # weekly watcher runs in a row a page may go unread before it is listed
 EXTRACT_MAX_DAYS = 30      # 35-day freshness SLA: warn before it breaches
 EVENT_CHECK_MAX_DAYS = 14  # "oldest upcoming-event check" SLA
 PR_WAIT_HOURS = 24
@@ -212,6 +214,30 @@ def data_repo_items():
             "run `python ingestion/push_data_bundle.py --push` (dry run first; make push-data) or cloud runs build from stale extracts"]
 
 
+def source_items(rows=None):
+    """Event pages the weekly watcher could not read 2+ runs in a row (ingestion/watch_event_pages.py), with the exact URL.
+    `rows` = snapshot rows; None reads the `source-snapshots` release asset through `gh` (nothing listed when it does not exist yet)."""
+    if rows is None:
+        try:
+            out = subprocess.run(["gh", "release", "download", "source-snapshots", "-p", "source_snapshots.csv", "-O", "-"],
+                                 capture_output=True, text=True, timeout=60, cwd=ROOT)
+        except (OSError, subprocess.TimeoutExpired):
+            return []
+        if out.returncode or not out.stdout.strip():
+            return []
+        rows = list(csv.DictReader(out.stdout.splitlines()))
+    items = []
+    for r in sorted(rows, key=lambda r: r.get("url", "")):
+        try:
+            n = int(r.get("unread_cycles") or 0)
+        except ValueError:
+            continue
+        if n >= UNREAD_CYCLES:
+            items.append(f"event page unread {n} weekly runs ({r.get('detail') or r.get('status')}): {r['url']} (last read {r.get('last_read') or 'never'}): "
+                         "read it in a local browser, then if scripts can never read it set status blocked + a browser method in docs/event_sources.csv")
+    return items
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-gh", action="store_true", help="skip the GitHub parts (offline)")
@@ -220,6 +246,7 @@ def main():
     sections = [
         ("PRs, issues, schedule", [] if args.no_gh else gh_items(today)),
         ("Data repo", [] if args.no_gh else data_repo_items()),
+        ("Event pages the cloud cannot read", [] if args.no_gh else source_items()),
         ("Scorecard", scorecard_items()),
         ("Agents", agent_log_items(not args.no_gh)),
         ("Seeds (owner calls, stale rows)", seed_items(today)),

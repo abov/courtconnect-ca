@@ -1,92 +1,95 @@
-domain,name,kind,sports,region,method,status,last_checked,last_yielded,notes
-playtennis.usta.com,USTA Play Tennis (SoCal; Intermountain for NV),governing_body,Tennis,CA+NV,browser pane search (docs/tournament_refresh.md),active,2026-10-24,2026-10-24,Level 1-5 and prize-money Level 6 only; 403 to scripts 2026-11-15 so cloud runs skip it (ustasocal.com/adult/tournaments only links the search)
-docs.google.com,USTA NorCal tournament calendar (public Google Sheet),governing_body,Tennis,CA,curl the sheet CSV export,active,2026-10-24,2026-10-12,Sheet link changes each January
-usapickleball.org,USA Pickleball tournaments + Golden Tickets,governing_body,Pickleball,CA+NV,WebFetch or browser pane,active,2026-10-24,2026-10-24,Script-formatted list can show dates a day early
-ppatour.com,PPA Tour schedule,organizer,Pickleball,CA,WebFetch,active,2026-10-24,2026-10-24,
-bounce.game,Bounce (Las Vegas/Reno amateur pickleball),platform,Pickleball,NV,WebFetch,active,,2026-10-21,Third party: label unconfirmed
-tixr.com,Tixr ticketing,ticketing,Pickleball,unknown,link only,active,,2026-10-12,Ticket link on an event row; the event is found elsewhere
-feverup.com,Fever ticketing,ticketing,Pickleball,NV,link only,active,,2026-10-14,Ticket link on an event row; the event is found elsewhere
-mpv.tickets.com,Tickets.com,ticketing,Squash,CA,link only,active,,2026-10-12,Ticket link for the Silicon Valley Open
-usabadminton.org,USA Badminton adult + junior schedules,governing_body,Badminton,CA,WebFetch,active,2026-12-01,2026-11-15,Schedule has no states; prospectus pages give the city
-omnipong.com,OmniPong USATT tournament list,platform,Table Tennis,CA+NV,browser pane fetch,active,2026-12-01,2026-12-01,Organizer page wins on venue and dates
-usatt.org,USA Table Tennis,governing_body,Table Tennis,CA+NV,WebFetch,active,,2026-10-15,
-888ttc.com,888 TTC (NorCal Challenge Series),organizer,Table Tennis,CA,WebFetch,active,2026-11-15,2026-10-19,
-icctt.org,ICC Table Tennis,organizer,Table Tennis,CA,WebFetch,active,2026-11-15,2026-10-19,
-fremonttabletennis.com,Fremont Table Tennis,organizer,Table Tennis,CA,browser pane (bot check to scripts),active,2026-11-15,2026-11-01,Cloud substitute: Omnipong entry-form PDF or butterflyonline.com tournament posts
-octabletennisacademy.com,OC Table Tennis Academy,organizer,Table Tennis,CA,browser pane at https://octabletennisacademy.com/tournament-schedule (no trailing slash; old /tournament-schedule/ is 404),active,2026-11-15,2026-10-19,Cloud fetch 404/parked 2026-11-15; Omnipong entry-form PDFs are the non-browser substitute; see docs/tournament_run_parts.md Browser-only sources
-r2sports.com,R2 Sports,platform,Racquetball;Squash;Table Tennis;Padel;Badminton;Paddle Tennis;Paddleball;Pickleball,CA+NV,curl method (docs/tournament_refresh.md R2 row),active,2026-12-01,2026-12-01,Do not loop searches: IP-blocks on reCAPTCHA
-3wallball.com,3WallBall / World Outdoor Racquetball,organizer,Outdoor Racquetball,CA,WebFetch,active,,2026-10-19,
-padelusa.org,Padel USA calendar,platform,Padel,CA+NV,browser pane (4 pages of 20),active,,2026-10-19,Calendar-only rows are dates_not_confirmed
-uspa-tournaments.worldpadelrating.com,USPA / World Padel Rating tournaments,platform,Padel,CA,browser pane,active,,2026-10-19,Lists only ~2 weeks ahead
-padelup.club,Padel Up (public pages only),platform,Padel,CA,public pages only (never the owner's login),active,,2026-10-19,ADR 0007
-baypadel.us,Bay Padel,organizer,Padel,CA,WebFetch,active,,2026-10-19,
-beachtennissantamonica.com,Beach Tennis Santa Monica,organizer,Beach Tennis,CA,WebFetch,active,,2026-10-19,docs/beach_tennis_watch.md
-olabeachtennis.com,OLA Beach Tennis,organizer,Beach Tennis,CA,WebFetch,active,,2026-10-19,docs/beach_tennis_watch.md
-btcaliclub.com,BT Cali Club,organizer,Beach Tennis,CA,WebFetch,active,,2026-10-19,docs/beach_tennis_watch.md
-bracketsync.com,BracketSync,platform,Pop Tennis,CA,WebFetch,active,,2026-10-20,
-instagram.com,Instagram (public pages only),social,Padel;Pickleball,CA+NV,Instagram sweep snippet; never sign in,active,,2026-10-19,ADR 0009; organizer page beats a post
-itftennis.com,ITF tournament fact-sheets,governing_body,Tennis,CA+NV,browser pane one page at a time; scripts hit a bot check,blocked,2026-10-24,2026-10-17,Do not curl or work around the bot check; facts only; cloud substitute: host club event page or tennistourtalk.com / sportsdestinations.com news
-bnpparibasopen.com,BNP Paribas Open,organizer,Tennis,CA,WebFetch,active,,2026-10-09,
-lavercup.com,Laver Cup,organizer,Tennis,CA,WebFetch,active,,2026-10-15,
-siliconvalleyopen.com,Silicon Valley Open (squash),organizer,Squash,CA,WebFetch,active,2026-12-01,2026-10-12,
-brctennisclub.com,BRC Tennis Club,organizer,Tennis,CA,WebFetch,active,,2026-10-17,
-dragonridgeopen.com,Dragon Ridge Open,organizer,Tennis,NV,WebFetch,active,,2026-10-17,
-clublocker.com,Club Locker (squash),platform,Squash,CA+NV,browser pane; script-loaded list,blocked,2026-11-16,,2026-11-01: /tournaments shows only a cookie-consent banner (no decline option) and the home page redirects to login; list not readable without consent/login; cloud runs skip it; no public non-browser substitute found (use host club pages and thesquashsite.com)
-ussquash.org,US Squash calendar,governing_body,Squash,CA+NV,WebFetch,active,2026-11-16,,Junior calendar
-skyball.us,Skyball,organizer,Skyball,CA,browser pane (click Show past),active,2026-11-24,,"2026-11-01: ""No tournaments currently scheduled""; NYC-only events"
-cosm.com,Cosm Los Angeles,venue,Tennis;Pickleball;Padel;Badminton;Squash,CA,browser pane regex,active,,,Dome screenings only
-thesphere.com,Sphere Las Vegas,venue,Tennis;Pickleball;Padel;Badminton;Squash,NV,WebFetch,active,,,Flag racket sports or screenings
-ustanorcal.com,USTA NorCal,governing_body,Tennis,CA,WebFetch to find the sheet link,active,2026-10-24,,
-usracquetball.org,USA Racquetball event calendar,governing_body,Racquetball,CA+NV,not read yet,candidate,2026-11-01,,"Organizes Nightmare Before Christmas and Players Championship; found via R2; www host did not resolve 2026-11-01, no event list read [cloud 2026-11-01: host does not resolve in sandbox, not read]"
-tournamentsoftware.com,Tournament Software,platform,Badminton;Table Tennis;Squash;Tennis,CA+NV,not read yet,candidate,2026-11-01,,Common for badminton and table tennis; check public tournament lists [cloud 2026-11-01: host does not resolve in sandbox; not read]
-pickleballbrackets.com,Pickleball Brackets,platform,Pickleball,CA+NV,not read yet,candidate,2026-11-01,,Many local pickleball tournaments register here [cloud 2026-11-01: host does not resolve in sandbox; not read]
-eventbrite.com,Eventbrite,platform,All,CA+NV,not read yet,candidate,2026-11-01,,Club events and clinics; verify the organizer page before adding [cloud 2026-11-01: host does not resolve in sandbox; not read]
-over---under.com,Over Under events,organizer,Padel,CA,browser pane (events list),active,2026-10-24,2026-10-24,Lifestyle events company; hosts the OU Padel Open at The Padel Courts
-pickleballtournaments.com,PickleballTournaments.com (registration pages for PPA and USA Pickleball events),platform,Pickleball,CA+NV,"browser pane, event page only (venue and dates)",active,2026-10-24,2026-10-24,Used for the venue of the Sacramento PPA Challenger; the PPA schedule is the primary source
-csasquash.com,College Squash Association schedule,governing_body,Squash,none,WebFetch,rejected,2026-11-01,,No CA/NV events on the 2026-27 championship schedule (2026-11-01)
-pushitreplays.com,PUSHIT racket sports events hub,aggregator,All,unknown,not read,candidate,2026-11-01,,Aggregator found by search; read the organizer page before adding any event [cloud 2026-11-01: host does not resolve in sandbox; not read]
-mypickleballconnect.com,My Pickleball Connect,aggregator,Pickleball,CA+NV+OR,not read,candidate,,,Aggregator in search results; read the organizer page before adding any event
-active.com,Active Network (City of Reno PRCS listings),platform,Table Tennis;Tennis,NV,not read,candidate,,,Reno rec table tennis sessions look like classes not tournaments; read before adding
-foundrypadel.com,Foundry Padel,organizer,Padel,OR,WebFetch,active,2026-11-02,2026-11-02,Portland indoor padel club; Foundry Open Dec 5-6 2026 and Foundry League on the home page
-seattlebadminton.com,Seattle Badminton Club,organizer,Badminton,WA,WebFetch,active,2026-11-02,2026-11-02,Kirkland club; calendar page lists SBC Open Nov 6-8 2026; drop-in hours are an image
-spttc.net,Seattle Pacific Table Tennis Club,organizer,Table Tennis,WA,WebFetch,active,2026-11-02,2026-11-02,Bellevue club; open-play hours and drop-in price; no tournament dates posted 2026-11-02
-jampadelclub.com,Jam Padel,organizer,Padel,WA,WebFetch,active,2026-11-02,2026-11-02,"Bellevue padel club (formerly Pacific Padel Project); open play, no league dates yet"
-sjcc.org,Stroum Jewish Community Center,organizer,Pickleball,WA,WebFetch,active,2026-11-02,2026-11-02,Mercer Island; open court play and four Dec 2026 tournaments on the series page
-meetup.com,Meetup,platform,Tennis;Pickleball,WA+MX,WebFetch,active,2026-11-02,2026-11-02,Group pages are public; read members and upcoming events
-cob.org,City of Bellingham Parks and Recreation,organizer,Badminton,WA,WebFetch,active,2026-11-02,2026-11-02,Adult badminton league at Bloedel Donovan Park; no season dates on the page
-washingtonracquetball.org,Washington Racquetball Association,governing_body,Racquetball,WA,WebFetch,active,2026-11-02,,Home page's newest post is Feb 2025; the tournaments and events pages were not read
-ustahawaii.com,USTA Hawaii Pacific,governing_body,Tennis,HI,WebFetch of the league championships page,active,2026-11-02,2026-11-02,Sectional championships list with dates; four resort-hosted events added 2026-11-02; national championships on the same page are on the mainland and not added
-usta.com,USTA Southwest section championship dates (Arizona),governing_body,Tennis,AZ,WebFetch of the section championship dates page,active,2026-11-04,2026-11-04,Arizona sectionals with dates and venues; junior tournaments and Slam Series 2027 dates not posted yet; recheck each cycle
-phoenixtabletennisclub.org,Phoenix Table Tennis Club,club,Table Tennis,AZ,WebFetch of the tournaments page; PDFs read with pdftotext,active,2026-11-04,2026-11-04,2026 schedule PDF and Valley of the Sun Open entry form; 2027 schedule not posted yet
-wtatennis.com,WTA Tour tournament pages,governing_body,Tennis,MX,WebFetch of the tournament page (Monterrey 2027),active,2026-11-06,2026-11-06,"Abierto GNP Seguros 2027 and Mérida Open 2027 dates, venue and level; recheck for ticket prices and 2028"
-boletomovil.com,Boletomóvil (Abierto GNP Seguros tickets),ticketing,Tennis,MX,"Link only, from the WTA tournament page",active,2026-11-05,2026-11-05,Ticket purchase link for Abierto GNP Seguros; prices not read
-queretaro.travel,Querétaro state tourism board,governing_body,Tennis,MX,WebFetch of the WTA 125 event page,active,2026-11-10,2026-11-10,Querétaro Open (WTA 125) venue; recheck for 2027 dates
-ymcapkc.org,YMCA of Pierce and Kitsap Counties pickleball page,venue_page,Pickleball,WA,browser pane,active,2026-11-10,2026-11-10,Lists branch tournaments and workshops (Tacoma Center Nov 29 2026); open to non-members
-abqpickleball.org,ABQ Pickleball Club upcoming tournaments,club,Pickleball,NM,browser pane page read,active,2026-11-12,2026-11-12,Ventana Ranch and Picklr tournaments; Albuquerque
-signupgenius.com,SignUpGenius (organizer sign-up pages),registration,Pickleball,NM,link from organizer page only,active,2026-11-12,2026-11-12,Registration link for the Toys for Tots tournament; not searched on its own
-nmstatesports.com,NM State Aggies athletics (men's tennis schedule),organizer,Tennis,NM,WebFetch of the sport schedule page,active,2026-11-12,2026-11-12,2026-27 home matches at the NMSU Tennis Center and the C-USA championship; admission not stated; women's schedule not read; recheck each season
-playtomic.com,Playtomic,platform,Padel,TX,WebFetch,active,2026-11-12,2026-11-12,Club and tournament pages are public; read dates and prices (P39 Challenge Day Cup)
-thewoodlandsparks.com,The Woodlands Township pickleball page,venue_page,Pickleball,TX,WebFetch of the pickleball page,active,2026-11-12,2026-11-12,Fall tournaments at Falconwing with dates only (Nov 14 and 17, Dec 12); open play schedule on the same page
-hittacademy.com,Houston International Table Tennis Academy,club_page,Table Tennis,TX,WebFetch of the home page,active,2026-11-12,2026-11-12,Upcoming tournaments listed on the home page (Youth Nov 28 2026, Final Smash Dec 5 2026, Junior Ranking I Jan 2027)
-mensclaycourt.com,U.S. Men's Clay Court Championship,event_site,Tennis,TX,WebFetch of the home page,active,2026-11-12,2026-11-12,Dates Mar 27 to Apr 4 2027 at River Oaks Country Club; ticket page not read
-houstontennis.org,Houston Tennis Association,governing_body,Tennis,TX,WebFetch of the home page,active,2026-11-12,2026-11-12,USTA Texas affiliate; adult leagues and tournaments listed; site for some events to be announced
-dallasopen.com,Nexo Dallas Open (ATP 500),event_site,Tennis,TX,WebFetch of the home page + search listings,active,2026-11-12,2026-11-12,Feb 6-14 2027 at Ford Center at The Star (Frisco); single-session tickets on sale
-grovepickleball.com,The Grove Pickleball (Dallas),club_site,Pickleball,TX,WebFetch of the open play page,active,2026-11-12,2026-11-12,The Grove Finals Nov 20-22 2026; host club not named; programs on grove.podplay.app
-purpledoortx.org,The Purple Door (Corpus Christi charity events),organizer,Pickleball,TX,WebFetch,active,2026-11-12,2026-11-12,Annual Purple Pickleball Tournament page (year not printed; recheck)
-explorejeffersoncountytx.com,Jefferson County Texas events calendar,tourism_calendar,Pickleball,TX,WebFetch of the events page,active,2026-11-13,2026-11-13,Blue Santa Charity Pickleball Tournament Nov 13-15 2026 at Beaumont Municipal Tennis Center (no times)
-bushtenniscenter.org,Bush Tennis Center (Midland),club_site,Padel;Pickleball;Tennis,TX,WebFetch of the padel and pickleball pages,active,2026-11-13,2026-11-13,Open play times and guest fees read; tournament pages (/tournaments-1 pickleball and /tournaments-2 padel) are calendar images and were not readable
-bryantx.gov,City of Bryan pickleball page,venue_page,Pickleball,TX,WebFetch,active,2026-11-13,2026-11-13,Open play at Neal Recreation Center (Mon and Wed 6-9 pm); no tournaments listed
-fredericksburgpickleball.org,Fredericksburg Pickleball,club_site,Pickleball,TX,WebFetch of the events page,active,2026-11-13,2026-11-13,Weekly social play schedule only; no dated events
-palmaspickleballresort.com,Palmas Pickleball Resort & Academy (Los Barriles),club_site,Pickleball,MX,WebFetch of the home page,active,2026-11-13,2026-11-13,Play It Forward Holiday Classic Dec 5-6 2026 and Jan/Feb 2027 camps; day-pass prices and Monday intro class; recheck for league or tournament pages
-propadelleague.com,Pro Padel League tournaments,organizer,Padel,US,WebFetch,active,2026-11-13,2026-11-13,
-ticketmaster.com,Ticketmaster,ticketing,Padel,unknown,link only,active,,2026-11-13,Ticket link on an event row; the event is found on the organizer page
-sincityclassic.org,Sin City Classic,organizer,Pickleball;Tennis,NV,WebFetch,active,2026-11-13,2026-11-13,Organizer page prints no dates; third-party listing gave Jan 14-17 2027
-usaracquetballevents.com,USA Racquetball tournament site (California events page),governing_body,Racquetball,CA,"WebFetch; featured events list, R2-powered",candidate,2026-12-01,,"Found by search 2026-11-16: lists Friendsgiving Open (Lodi, Nov 21-22 2026) with no R2 TID seen; lead only until the organizer page is read"
-atptour.com,ATP Tour tournament pages,governing_body,Tennis,MX,WebFetch of the tournament page (Los Cabos 7480),active,2026-11-16,2026-11-16,"Mifel Tennis Open 2026 dates and Ticketmaster link; 2027 dates not posted, recheck in spring 2027"
-redbull.com,Red Bull Premier Padel event pages,media,Padel,MX,link only; page read for the Mexico Major week,active,2026-11-20,2026-11-20,Premier Padel Mexico Major 2026 page; premierpadel.com's own tournament pages 404 or do not load as text
-abiertomexicanodetenis.com,Abierto Mexicano de Tenis (Acapulco) official site,tournament_site,Tennis,MX,curl read of the home page,active,2026-11-20,2026-11-20,"AMT 2027 announcement and Ticketmaster link; dates shown in news (Publimetro, Claro Sports), not in the home page text"
-parkpadel.com,Park Padel (club event pages),club,Padel,CA,WebFetch own site,active,2026-11-24,2026-11-24,Hosts USA Padel 500 South San Francisco Dec 11-13 2026
-yucatan.com.mx,Diario de Yucatán (sports news),news,Tennis;Padel;Basque Pelota: Frontenis,MX,curl read of the article,active,2026-11-24,2026-11-24,"Mérida pass: Copa Mundial Yucatán J500 (Club Campestre, 2026-11-05 article) and frontón rehabilitation at Henry Martín (2024); press only, verify on venue or official pages before pinning"
-southbaytt.com,South Bay Table Tennis (club calendar),organizer,Table Tennis,CA,browser pane (embedded Google Calendar in agenda view),active,2026-11-24,2026-11-24,"Club own site; calendar is an embedded Google Calendar, read as agenda mode on 2026-11-24"
-abilenetx.gov,City of Abilene recreation events page,venue_page,Pickleball,TX,WebFetch,active,2026-12-04,2026-12-04,Polar Pickleball Palooza 2027-01-23 (events list and event page); open-play notice archived
-squash.ca,Squash Canada (national championship calendar),governing_body,Squash,BC,WebFetch,active,2026-12-04,2026-12-04,2026-27 championship calendar (posted 2026-09-04) gives Canadian Doubles Championships Apr 2-4 and Apr 8-11 2027 at Evergreen Squash Club; Club Locker links on it are browser-only
+domain,name,kind,sports,region,method,status,last_checked,last_yielded,notes,watch_url
+playtennis.usta.com,USTA Play Tennis (SoCal; Intermountain for NV),governing_body,Tennis,CA+NV,browser pane search (docs/tournament_refresh.md),active,2026-10-24,2026-10-24,Level 1-5 and prize-money Level 6 only; 403 to scripts 2026-11-15 so cloud runs skip it (ustasocal.com/adult/tournaments only links the search),
+docs.google.com,USTA NorCal tournament calendar (public Google Sheet),governing_body,Tennis,CA,curl the sheet CSV export,active,2026-10-24,2026-10-12,Sheet link changes each January,
+usapickleball.org,USA Pickleball tournaments + Golden Tickets,governing_body,Pickleball,CA+NV,WebFetch or browser pane,active,2026-10-24,2026-10-24,Script-formatted list can show dates a day early,https://usapickleball.org/tournaments/?filter=true&tournament_state=California
+ppatour.com,PPA Tour schedule,organizer,Pickleball,CA,WebFetch,active,2026-10-24,2026-10-24,,https://www.ppatour.com/schedule/
+bounce.game,Bounce (Las Vegas/Reno amateur pickleball),platform,Pickleball,NV,WebFetch,active,,2026-10-21,Third party: label unconfirmed,
+tixr.com,Tixr ticketing,ticketing,Pickleball,unknown,link only,active,,2026-10-12,Ticket link on an event row; the event is found elsewhere,
+feverup.com,Fever ticketing,ticketing,Pickleball,NV,link only,active,,2026-10-14,Ticket link on an event row; the event is found elsewhere,
+mpv.tickets.com,Tickets.com,ticketing,Squash,CA,link only,active,,2026-10-12,Ticket link for the Silicon Valley Open,
+usabadminton.org,USA Badminton adult + junior schedules,governing_body,Badminton,CA,WebFetch,active,2026-12-01,2026-11-15,Schedule has no states; prospectus pages give the city,https://usabadminton.org/athletes/adults/adult-tournament-schedule/
+omnipong.com,OmniPong USATT tournament list,platform,Table Tennis,CA+NV,browser pane fetch,active,2026-12-01,2026-12-01,Organizer page wins on venue and dates,https://omnipong.com/t-tourney.asp?e=0
+usatt.org,USA Table Tennis,governing_body,Table Tennis,CA+NV,WebFetch,active,,2026-10-15,,
+888ttc.com,888 TTC (NorCal Challenge Series),organizer,Table Tennis,CA,WebFetch,active,2026-11-15,2026-10-19,,
+icctt.org,ICC Table Tennis,organizer,Table Tennis,CA,WebFetch,active,2026-11-15,2026-10-19,,
+fremonttabletennis.com,Fremont Table Tennis,organizer,Table Tennis,CA,browser pane (bot check to scripts),active,2026-11-15,2026-11-01,Cloud substitute: Omnipong entry-form PDF or butterflyonline.com tournament posts,
+octabletennisacademy.com,OC Table Tennis Academy,organizer,Table Tennis,CA,browser pane at https://octabletennisacademy.com/tournament-schedule (no trailing slash; old /tournament-schedule/ is 404),active,2026-11-15,2026-10-19,Cloud fetch 404/parked 2026-11-15; Omnipong entry-form PDFs are the non-browser substitute; see docs/tournament_run_parts.md Browser-only sources,
+r2sports.com,R2 Sports,platform,Racquetball;Squash;Table Tennis;Padel;Badminton;Paddle Tennis;Paddleball;Pickleball,CA+NV,curl method (docs/tournament_refresh.md R2 row),active,2026-12-01,2026-12-01,Do not loop searches: IP-blocks on reCAPTCHA,
+3wallball.com,3WallBall / World Outdoor Racquetball,organizer,Outdoor Racquetball,CA,WebFetch,active,,2026-10-19,,
+padelusa.org,Padel USA calendar,platform,Padel,CA+NV,browser pane (4 pages of 20),active,,2026-10-19,Calendar-only rows are dates_not_confirmed,
+uspa-tournaments.worldpadelrating.com,USPA / World Padel Rating tournaments,platform,Padel,CA,browser pane,active,,2026-10-19,Lists only ~2 weeks ahead,
+padelup.club,Padel Up (public pages only),platform,Padel,CA,public pages only (never the owner's login),active,,2026-10-19,ADR 0007,
+baypadel.us,Bay Padel,organizer,Padel,CA,WebFetch,active,,2026-10-19,,
+beachtennissantamonica.com,Beach Tennis Santa Monica,organizer,Beach Tennis,CA,WebFetch,active,,2026-10-19,docs/beach_tennis_watch.md,https://www.beachtennissantamonica.com/
+olabeachtennis.com,OLA Beach Tennis,organizer,Beach Tennis,CA,WebFetch,active,,2026-10-19,docs/beach_tennis_watch.md,https://olabeachtennis.com/
+btcaliclub.com,BT Cali Club,organizer,Beach Tennis,CA,WebFetch,active,,2026-10-19,docs/beach_tennis_watch.md,https://www.btcaliclub.com/
+bracketsync.com,BracketSync,platform,Pop Tennis,CA,WebFetch,active,,2026-10-20,,
+instagram.com,Instagram (public pages only),social,Padel;Pickleball,CA+NV,Instagram sweep snippet; never sign in,active,,2026-10-19,ADR 0009; organizer page beats a post,
+itftennis.com,ITF tournament fact-sheets,governing_body,Tennis,CA+NV,browser pane one page at a time; scripts hit a bot check,blocked,2026-10-24,2026-10-17,Do not curl or work around the bot check; facts only; cloud substitute: host club event page or tennistourtalk.com / sportsdestinations.com news,
+bnpparibasopen.com,BNP Paribas Open,organizer,Tennis,CA,WebFetch,active,,2026-10-09,,
+lavercup.com,Laver Cup,organizer,Tennis,CA,WebFetch,active,,2026-10-15,,
+siliconvalleyopen.com,Silicon Valley Open (squash),organizer,Squash,CA,WebFetch,active,2026-12-01,2026-10-12,,
+brctennisclub.com,BRC Tennis Club,organizer,Tennis,CA,WebFetch,active,,2026-10-17,,
+dragonridgeopen.com,Dragon Ridge Open,organizer,Tennis,NV,WebFetch,active,,2026-10-17,,
+clublocker.com,Club Locker (squash),platform,Squash,CA+NV,browser pane; script-loaded list,blocked,2026-11-16,,2026-11-01: /tournaments shows only a cookie-consent banner (no decline option) and the home page redirects to login; list not readable without consent/login; cloud runs skip it; no public non-browser substitute found (use host club pages and thesquashsite.com),
+ussquash.org,US Squash calendar,governing_body,Squash,CA+NV,WebFetch,active,2026-11-16,,Junior calendar,
+skyball.us,Skyball,organizer,Skyball,CA,browser pane (click Show past),active,2026-11-24,,"2026-11-01: ""No tournaments currently scheduled""; NYC-only events",
+cosm.com,Cosm Los Angeles,venue,Tennis;Pickleball;Padel;Badminton;Squash,CA,browser pane regex,active,,,Dome screenings only,
+thesphere.com,Sphere Las Vegas,venue,Tennis;Pickleball;Padel;Badminton;Squash,NV,WebFetch,active,,,Flag racket sports or screenings,
+ustanorcal.com,USTA NorCal,governing_body,Tennis,CA,WebFetch to find the sheet link,active,2026-10-24,,,
+usracquetball.org,USA Racquetball event calendar,governing_body,Racquetball,CA+NV,not read yet,candidate,2026-11-01,,"Organizes Nightmare Before Christmas and Players Championship; found via R2; www host did not resolve 2026-11-01, no event list read [cloud 2026-11-01: host does not resolve in sandbox, not read]",
+tournamentsoftware.com,Tournament Software,platform,Badminton;Table Tennis;Squash;Tennis,CA+NV,not read yet,candidate,2026-11-01,,Common for badminton and table tennis; check public tournament lists [cloud 2026-11-01: host does not resolve in sandbox; not read],
+pickleballbrackets.com,Pickleball Brackets,platform,Pickleball,CA+NV,not read yet,candidate,2026-11-01,,Many local pickleball tournaments register here [cloud 2026-11-01: host does not resolve in sandbox; not read],
+eventbrite.com,Eventbrite,platform,All,CA+NV,not read yet,candidate,2026-11-01,,Club events and clinics; verify the organizer page before adding [cloud 2026-11-01: host does not resolve in sandbox; not read],
+over---under.com,Over Under events,organizer,Padel,CA,browser pane (events list),active,2026-10-24,2026-10-24,Lifestyle events company; hosts the OU Padel Open at The Padel Courts,
+pickleballtournaments.com,PickleballTournaments.com (registration pages for PPA and USA Pickleball events),platform,Pickleball,CA+NV,"browser pane, event page only (venue and dates)",active,2026-10-24,2026-10-24,Used for the venue of the Sacramento PPA Challenger; the PPA schedule is the primary source,
+csasquash.com,College Squash Association schedule,governing_body,Squash,none,WebFetch,rejected,2026-11-01,,No CA/NV events on the 2026-27 championship schedule (2026-11-01),
+pushitreplays.com,PUSHIT racket sports events hub,aggregator,All,unknown,not read,candidate,2026-11-01,,Aggregator found by search; read the organizer page before adding any event [cloud 2026-11-01: host does not resolve in sandbox; not read],
+mypickleballconnect.com,My Pickleball Connect,aggregator,Pickleball,CA+NV+OR,not read,candidate,,,Aggregator in search results; read the organizer page before adding any event,
+active.com,Active Network (City of Reno PRCS listings),platform,Table Tennis;Tennis,NV,not read,candidate,,,Reno rec table tennis sessions look like classes not tournaments; read before adding,
+foundrypadel.com,Foundry Padel,organizer,Padel,OR,WebFetch,active,2026-11-02,2026-11-02,Portland indoor padel club; Foundry Open Dec 5-6 2026 and Foundry League on the home page,
+seattlebadminton.com,Seattle Badminton Club,organizer,Badminton,WA,WebFetch,active,2026-11-02,2026-11-02,Kirkland club; calendar page lists SBC Open Nov 6-8 2026; drop-in hours are an image,
+spttc.net,Seattle Pacific Table Tennis Club,organizer,Table Tennis,WA,WebFetch,active,2026-11-02,2026-11-02,Bellevue club; open-play hours and drop-in price; no tournament dates posted 2026-11-02,
+jampadelclub.com,Jam Padel,organizer,Padel,WA,WebFetch,active,2026-11-02,2026-11-02,"Bellevue padel club (formerly Pacific Padel Project); open play, no league dates yet",
+sjcc.org,Stroum Jewish Community Center,organizer,Pickleball,WA,WebFetch,active,2026-11-02,2026-11-02,Mercer Island; open court play and four Dec 2026 tournaments on the series page,
+meetup.com,Meetup,platform,Tennis;Pickleball,WA+MX,WebFetch,active,2026-11-02,2026-11-02,Group pages are public; read members and upcoming events,
+cob.org,City of Bellingham Parks and Recreation,organizer,Badminton,WA,WebFetch,active,2026-11-02,2026-11-02,Adult badminton league at Bloedel Donovan Park; no season dates on the page,
+washingtonracquetball.org,Washington Racquetball Association,governing_body,Racquetball,WA,WebFetch,active,2026-11-02,,Home page's newest post is Feb 2025; the tournaments and events pages were not read,
+ustahawaii.com,USTA Hawaii Pacific,governing_body,Tennis,HI,WebFetch of the league championships page,active,2026-11-02,2026-11-02,Sectional championships list with dates; four resort-hosted events added 2026-11-02; national championships on the same page are on the mainland and not added,
+usta.com,USTA Southwest section championship dates (Arizona),governing_body,Tennis,AZ,WebFetch of the section championship dates page,active,2026-11-04,2026-11-04,Arizona sectionals with dates and venues; junior tournaments and Slam Series 2027 dates not posted yet; recheck each cycle,
+phoenixtabletennisclub.org,Phoenix Table Tennis Club,club,Table Tennis,AZ,WebFetch of the tournaments page; PDFs read with pdftotext,active,2026-11-04,2026-11-04,2026 schedule PDF and Valley of the Sun Open entry form; 2027 schedule not posted yet,
+wtatennis.com,WTA Tour tournament pages,governing_body,Tennis,MX,WebFetch of the tournament page (Monterrey 2027),active,2026-11-06,2026-11-06,"Abierto GNP Seguros 2027 and Mérida Open 2027 dates, venue and level; recheck for ticket prices and 2028",
+boletomovil.com,Boletomóvil (Abierto GNP Seguros tickets),ticketing,Tennis,MX,"Link only, from the WTA tournament page",active,2026-11-05,2026-11-05,Ticket purchase link for Abierto GNP Seguros; prices not read,
+queretaro.travel,Querétaro state tourism board,governing_body,Tennis,MX,WebFetch of the WTA 125 event page,active,2026-11-10,2026-11-10,Querétaro Open (WTA 125) venue; recheck for 2027 dates,
+ymcapkc.org,YMCA of Pierce and Kitsap Counties pickleball page,venue_page,Pickleball,WA,browser pane,active,2026-11-10,2026-11-10,Lists branch tournaments and workshops (Tacoma Center Nov 29 2026); open to non-members,
+abqpickleball.org,ABQ Pickleball Club upcoming tournaments,club,Pickleball,NM,browser pane page read,active,2026-11-12,2026-11-12,Ventana Ranch and Picklr tournaments; Albuquerque,
+signupgenius.com,SignUpGenius (organizer sign-up pages),registration,Pickleball,NM,link from organizer page only,active,2026-11-12,2026-11-12,Registration link for the Toys for Tots tournament; not searched on its own,
+nmstatesports.com,NM State Aggies athletics (men's tennis schedule),organizer,Tennis,NM,WebFetch of the sport schedule page,active,2026-11-12,2026-11-12,2026-27 home matches at the NMSU Tennis Center and the C-USA championship; admission not stated; women's schedule not read; recheck each season,
+playtomic.com,Playtomic,platform,Padel,TX,WebFetch,active,2026-11-12,2026-11-12,Club and tournament pages are public; read dates and prices (P39 Challenge Day Cup),
+thewoodlandsparks.com,The Woodlands Township pickleball page,venue_page,Pickleball,TX,WebFetch of the pickleball page,active,2026-11-12,2026-11-12,Fall tournaments at Falconwing with dates only (Nov 14 and 17, Dec 12); open play schedule on the same page,
+hittacademy.com,Houston International Table Tennis Academy,club_page,Table Tennis,TX,WebFetch of the home page,active,2026-11-12,2026-11-12,Upcoming tournaments listed on the home page (Youth Nov 28 2026, Final Smash Dec 5 2026, Junior Ranking I Jan 2027),
+mensclaycourt.com,U.S. Men's Clay Court Championship,event_site,Tennis,TX,WebFetch of the home page,active,2026-11-12,2026-11-12,Dates Mar 27 to Apr 4 2027 at River Oaks Country Club; ticket page not read,
+houstontennis.org,Houston Tennis Association,governing_body,Tennis,TX,WebFetch of the home page,active,2026-11-12,2026-11-12,USTA Texas affiliate; adult leagues and tournaments listed; site for some events to be announced,
+dallasopen.com,Nexo Dallas Open (ATP 500),event_site,Tennis,TX,WebFetch of the home page + search listings,active,2026-11-12,2026-11-12,Feb 6-14 2027 at Ford Center at The Star (Frisco); single-session tickets on sale,
+grovepickleball.com,The Grove Pickleball (Dallas),club_site,Pickleball,TX,WebFetch of the open play page,active,2026-11-12,2026-11-12,The Grove Finals Nov 20-22 2026; host club not named; programs on grove.podplay.app,
+purpledoortx.org,The Purple Door (Corpus Christi charity events),organizer,Pickleball,TX,WebFetch,active,2026-11-12,2026-11-12,Annual Purple Pickleball Tournament page (year not printed; recheck),
+explorejeffersoncountytx.com,Jefferson County Texas events calendar,tourism_calendar,Pickleball,TX,WebFetch of the events page,active,2026-11-13,2026-11-13,Blue Santa Charity Pickleball Tournament Nov 13-15 2026 at Beaumont Municipal Tennis Center (no times),
+bushtenniscenter.org,Bush Tennis Center (Midland),club_site,Padel;Pickleball;Tennis,TX,WebFetch of the padel and pickleball pages,active,2026-11-13,2026-11-13,Open play times and guest fees read; tournament pages (/tournaments-1 pickleball and /tournaments-2 padel) are calendar images and were not readable,
+bryantx.gov,City of Bryan pickleball page,venue_page,Pickleball,TX,WebFetch,active,2026-11-13,2026-11-13,Open play at Neal Recreation Center (Mon and Wed 6-9 pm); no tournaments listed,
+fredericksburgpickleball.org,Fredericksburg Pickleball,club_site,Pickleball,TX,WebFetch of the events page,active,2026-11-13,2026-11-13,Weekly social play schedule only; no dated events,
+palmaspickleballresort.com,Palmas Pickleball Resort & Academy (Los Barriles),club_site,Pickleball,MX,WebFetch of the home page,active,2026-11-13,2026-11-13,Play It Forward Holiday Classic Dec 5-6 2026 and Jan/Feb 2027 camps; day-pass prices and Monday intro class; recheck for league or tournament pages,
+propadelleague.com,Pro Padel League tournaments,organizer,Padel,US,WebFetch,active,2026-11-13,2026-11-13,,
+ticketmaster.com,Ticketmaster,ticketing,Padel,unknown,link only,active,,2026-11-13,Ticket link on an event row; the event is found on the organizer page,
+sincityclassic.org,Sin City Classic,organizer,Pickleball;Tennis,NV,WebFetch,active,2026-11-13,2026-11-13,Organizer page prints no dates; third-party listing gave Jan 14-17 2027,
+usaracquetballevents.com,USA Racquetball tournament site (California events page),governing_body,Racquetball,CA,"WebFetch; featured events list, R2-powered",candidate,2026-12-01,,"Found by search 2026-11-16: lists Friendsgiving Open (Lodi, Nov 21-22 2026) with no R2 TID seen; lead only until the organizer page is read",
+atptour.com,ATP Tour tournament pages,governing_body,Tennis,MX,WebFetch of the tournament page (Los Cabos 7480),active,2026-11-16,2026-11-16,"Mifel Tennis Open 2026 dates and Ticketmaster link; 2027 dates not posted, recheck in spring 2027",
+redbull.com,Red Bull Premier Padel event pages,media,Padel,MX,link only; page read for the Mexico Major week,active,2026-11-20,2026-11-20,Premier Padel Mexico Major 2026 page; premierpadel.com's own tournament pages 404 or do not load as text,
+abiertomexicanodetenis.com,Abierto Mexicano de Tenis (Acapulco) official site,tournament_site,Tennis,MX,curl read of the home page,active,2026-11-20,2026-11-20,"AMT 2027 announcement and Ticketmaster link; dates shown in news (Publimetro, Claro Sports), not in the home page text",
+parkpadel.com,Park Padel (club event pages),club,Padel,CA,WebFetch own site,active,2026-11-24,2026-11-24,Hosts USA Padel 500 South San Francisco Dec 11-13 2026,
+yucatan.com.mx,Diario de Yucatán (sports news),news,Tennis;Padel;Basque Pelota: Frontenis,MX,curl read of the article,active,2026-11-24,2026-11-24,"Mérida pass: Copa Mundial Yucatán J500 (Club Campestre, 2026-11-05 article) and frontón rehabilitation at Henry Martín (2024); press only, verify on venue or official pages before pinning",
+southbaytt.com,South Bay Table Tennis (club calendar),organizer,Table Tennis,CA,browser pane (embedded Google Calendar in agenda view),active,2026-11-24,2026-11-24,"Club own site; calendar is an embedded Google Calendar, read as agenda mode on 2026-11-24",
+abilenetx.gov,City of Abilene recreation events page,venue_page,Pickleball,TX,WebFetch,active,2026-12-04,2026-12-04,Polar Pickleball Palooza 2027-01-23 (events list and event page); open-play notice archived,
+squash.ca,Squash Canada (national championship calendar),governing_body,Squash,BC,WebFetch,active,2026-12-04,2026-12-04,2026-27 championship calendar (posted 2026-09-04) gives Canadian Doubles Championships Apr 2-4 and Apr 8-11 2027 at Evergreen Squash Club; Club Locker links on it are browser-only,
+beachtennislove.com,Beach Tennis Love (aggregator for the LA organizers),aggregator,Beach Tennis,CA,WebFetch,active,2026-12-04,2026-10-19,Lags the organizers; docs/beach_tennis_watch.md,https://beachtennislove.com/tournaments
+sfbeachtennis.com,San Francisco Beach Tennis,organizer,Beach Tennis,CA,WebFetch (404 on 2026-12-04; instagram @sanfranciscobeachtennis read in a local browser),active,2026-12-04,,"Weekly watcher tries it once: docs/beach_tennis_watch.md ""Beyond LA""",https://www.sfbeachtennis.com/
+zeffy.com,Vancouver Beach Tennis Open (Zeffy ticketing page),ticketing,Beach Tennis,BC,browser pane (403 to a fetch tool); weekly watcher tries once,active,2026-12-04,2026-12-04,2026 edition Aug 22-23 is past; look for the 2027 edition from May,https://www.zeffy.com/en-CA/ticketing/vancouver-beach-tennis-open--2026

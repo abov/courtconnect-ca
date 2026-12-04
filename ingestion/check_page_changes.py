@@ -60,10 +60,11 @@ def text_hash(body: bytes) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()[:16]
 
 
-def check(url: str, prev: dict | None) -> dict:
+def check(url: str, prev: dict | None, volatile_after: int = 2) -> dict:
+    """One request, one result row. `detail` (not saved by make check-pages) says why a page was unread: HTTP 403, timeout."""
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     first = prev["first_seen"] if prev else now
-    row = {"url": url, "status": "error", "etag": "", "last_modified": "", "text_hash": prev["text_hash"] if prev else "",
+    row = {"url": url, "status": "error", "detail": "", "etag": "", "last_modified": "", "text_hash": prev["text_hash"] if prev else "",
            "changed_runs": prev["changed_runs"] if prev else "0", "checked_at": now, "first_seen": first}
     headers = dict(UA)
     if prev and prev["status"] != "error":
@@ -75,14 +76,14 @@ def check(url: str, prev: dict | None) -> dict:
         r = requests.get(url, headers=headers, timeout=(8, 20), allow_redirects=True, stream=True)
         body = r.raw.read(MAX_BYTES, decode_content=True) if r.status_code == 200 else b""     # never download more than MAX_BYTES
         r.close()
-    except (requests.RequestException, OSError):
-        return row
+    except (requests.RequestException, OSError) as e:
+        return {**row, "detail": type(e).__name__}
     if r.status_code == 304:
         return {**row, "status": "unchanged", "etag": prev["etag"], "last_modified": prev["last_modified"], "changed_runs": "0"}
     if r.status_code in (404, 410):
-        return {**row, "status": "gone"}
+        return {**row, "status": "gone", "detail": f"HTTP {r.status_code}"}
     if r.status_code != 200:
-        return row                       # 403, 429, 5xx: inconclusive, never read as a change
+        return {**row, "detail": f"HTTP {r.status_code}"}                       # 403, 429, 5xx: inconclusive, never read as a change
     h = text_hash(body)
     row.update(etag=r.headers.get("ETag", ""), last_modified=r.headers.get("Last-Modified", ""), text_hash=h)
     if not prev or not prev["text_hash"]:
@@ -90,7 +91,7 @@ def check(url: str, prev: dict | None) -> dict:
     if h == prev["text_hash"]:
         return {**row, "status": "unchanged", "changed_runs": "0"}
     runs = int(prev["changed_runs"] or 0) + 1
-    return {**row, "status": "volatile" if runs >= 2 else "changed", "changed_runs": str(runs)}
+    return {**row, "status": "volatile" if runs >= volatile_after else "changed", "changed_runs": str(runs)}
 
 
 def main() -> None:
@@ -128,7 +129,7 @@ def main() -> None:
         merged = {u: r for u, r in {**previous, **results}.items() if u in set(urls)}      # drop pages no longer used anywhere
         out.parent.mkdir(parents=True, exist_ok=True)
         with out.open("w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=FIELDS)
+            w = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
             w.writeheader()
             w.writerows(merged[u] for u in sorted(merged))
 

@@ -19,6 +19,9 @@ Part 3 does these too, and reports each as read or failed:
 - ITF World Tennis beach tour calendar (https://www.world.tennis/en/tournament-calendar/beach-tennis-tour-calendar/): loads empty without a browser; in a local run try it in the browser pane (a bot check on 2026-12-04: don't work around it, list it as unread), in the cloud list it as failed.
 - Instagram handles above are often unreadable in the cloud (429). Small tournaments may be posted only there: a cloud run that cannot read them says so, by handle, in the PR body so a local run reads them.
 
+## Weekly page watch (added 2026-12-04)
+`.github/workflows/event-source-watch.yml` hashes the organizer pages above, Beach Tennis Love, sfbeachtennis.com and the Vancouver Zeffy page every Monday (plain GET, one try, no workaround; Instagram and the ITF calendar are never fetched). A change opens or updates the issue "Event source watch: pages changed or unread", which Part 3 reads first. Zeffy (403) and sfbeachtennis.com (404) are expected to show as unread; at 2 runs they appear in `make exception-queue` for a local read.
+
 ## Rules
 - Add an event only with a stated year and date; use the organizer's own page over any post or aggregator and note disagreements in `source_note`.
 - Level: ITF BT10 / BT50 are `pro`; club and community events are `amateur`. A league's finals day is an event (owner decision 2026-10-19); the league season itself is not.
