@@ -15,66 +15,115 @@ jobs:
     # A run was left "in progress" for 3 weeks (2026-10-22); never let one outlive the build.
     timeout-minutes: 45
     steps:
+      # depth 2: on a pull_request the checkout is the merge commit, so HEAD^1 is the base and `git diff HEAD^1 HEAD` is exactly the PR's files.
       - uses: actions/checkout@v7
+        with: {fetch-depth: 2}
       - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip, cache-dependency-path: requirements.txt}
+      # Path-aware (2026-12-04): a PR whose files are all docs/**/*.md or root *.md skips the heavy steps (every step below with an `if:`); the job and its
+      # `dbt-build` check name still report, which the branch rule needs. Pushes to main and manual runs always run everything, and so does any diff we
+      # cannot read. Steps without an `if:` are the cheap docs/seed/site gates. Rule and pre-push twin: ci/docs_only.py, docs/working_practices.md.
+      - id: changes
+        run: |
+          code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && files=$(git diff --name-only HEAD^1 HEAD) && printf '%s\n' "$files" | python ci/docs_only.py; then
+            code=false
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "changed files: $(printf '%s' "$files" | wc -l); heavy steps run: $code"
+      - run: python ci/test_docs_only.py  # the rule above, offline
       # 2026-11-30: a dashboard/package.json change without a matching lockfile passed CI and broke the Pages deploy (npm ci) for 3 runs; same Node as pages.yml.
-      - uses: actions/setup-node@v7
+      - if: steps.changes.outputs.code == 'true'
+        uses: actions/setup-node@v7
         with: {node-version: "22"}
-      - run: npm ci --ignore-scripts --dry-run
+      - if: steps.changes.outputs.code == 'true'
+        run: npm ci --ignore-scripts --dry-run
         working-directory: dashboard
       - run: python ci/check_seed_evidence.py
       - run: python ci/check_sport_names.py
       - run: python ci/check_r2_events.py
       - run: python ci/check_event_sources.py
-      - run: python ci/check_export_fresh.py
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/check_export_fresh.py
       # 2026-11-15: a cloud run exported from incomplete raw data and the map lost 8,300 pins; fail on a >10% drop vs main (total or any region).
-      - run: |
+      - if: steps.changes.outputs.code == 'true'
+        run: |
           git fetch --no-tags --depth=1 origin main
           python ci/check_venue_drop.py --base-ref origin/main
-      - run: python ci/test_check_venue_drop.py
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_check_venue_drop.py
       # ADR 0025/0026: change feed is well formed and venue ids stayed stable against main.
-      - run: |
+      - if: steps.changes.outputs.code == 'true'
+        run: |
           git fetch --no-tags --depth=1 origin main
           python ingestion/build_changes.py --check --base-ref origin/main
       # The numbers on how-its-built.html come from this file: it must be dated like the newest scorecard row.
       - run: python ingestion/build_stats.py --check
       - run: python ci/check_review_priority.py
-      - run: python ci/test_sync_reports.py
-      - run: python ci/test_check_refresh_diff.py  # R0 diff classifier (ADR 0019; used by the refresh agent), synthetic exports, offline
-      - run: python ci/test_build_changes.py  # change feed: --base-file / --base-changes give the same rows as --base-ref, offline
-      - run: python ci/test_fetch_export.py  # fetch_export.py installs the export release pair byte for byte, offline
-      - run: python ci/test_export_summary.py  # per-region added/removed table on the export run page, offline
-      - run: python ci/test_export_coverage_report.py  # snapshot writer keeps the file when only the date would change, offline
-      - run: python ci/test_weekly_audit.py  # weekly audit digest and chain alert (ADR 0019), synthetic PRs, offline
-      - run: python ci/test_feedback_log.py  # feedback ledger sync, offline
-      - run: python ci/test_ask_feedback.py  # ask-box feedback extract: scrubbing and merging, offline
-      - run: python ci/test_aggregate_setting_reports.py  # players' indoor/outdoor reports: agreement threshold, conflicts, no override of tags (ADR 0008), offline
-      - run: python ingestion/split_app_data.py && node ci/test_split_data.js --measure  # the map's two data files rebuild venues.json exactly; prints the phone download size
-      - run: python ci/test_opening_hours.py  # posted-hours parser, time zones and the browser evaluator, offline
-      - run: python ci/test_open_play.py  # open-play schedules: week tables, time zones and the browser logic, offline
-      - run: python ci/test_schedule_days.py  # weekday reader for the Today filter (ADR 0043)
-      - run: node chatbot/test_ask.js  # the Ask box's test questions (follow-ups, typos, dead ends); its pass count is shown on how-its-built.html
-      - run: python ci/test_init_fork.py  # fork script (docs/fork_guide.md), offline
-      - run: python ingestion/eval_match_gold.py --check
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_sync_reports.py
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_check_refresh_diff.py  # R0 diff classifier (ADR 0019; used by the refresh agent), synthetic exports, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_build_changes.py  # change feed: --base-file / --base-changes give the same rows as --base-ref, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_fetch_export.py  # fetch_export.py installs the export release pair byte for byte, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_export_summary.py  # per-region added/removed table on the export run page, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_export_coverage_report.py  # snapshot writer keeps the file when only the date would change, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_weekly_audit.py  # weekly audit digest and chain alert (ADR 0019), synthetic PRs, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_feedback_log.py  # feedback ledger sync, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_ask_feedback.py  # ask-box feedback extract: scrubbing and merging, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_aggregate_setting_reports.py  # players' indoor/outdoor reports: agreement threshold, conflicts, no override of tags (ADR 0008), offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ingestion/split_app_data.py && node ci/test_split_data.js --measure  # the map's two data files rebuild venues.json exactly; prints the phone download size
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_opening_hours.py  # posted-hours parser, time zones and the browser evaluator, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_open_play.py  # open-play schedules: week tables, time zones and the browser logic, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_schedule_days.py  # weekday reader for the Today filter (ADR 0043)
+      - if: steps.changes.outputs.code == 'true'
+        run: node chatbot/test_ask.js  # the Ask box's test questions (follow-ups, typos, dead ends); its pass count is shown on how-its-built.html
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_init_fork.py  # fork script (docs/fork_guide.md), offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ingestion/eval_match_gold.py --check
       # ADR 0019 gate 4: fires only when this branch appends a scorecard line worse than main's last line.
-      - run: |
+      - if: steps.changes.outputs.code == 'true'
+        run: |
           git fetch --no-tags --depth=1 origin main
           python ci/check_scorecard_regression.py --base-ref origin/main
       # requirements.txt is the pip cache key set up by setup-python above, so this install is a cache hit.
-      - run: pip install -r requirements.txt
+      - if: steps.changes.outputs.code == 'true'
+        run: pip install -r requirements.txt
       - run: python ci/check_docs_hub.py  # docs/README.md lists every doc in docs/, links resolve, web copy current
       - run: python ci/check_site_nav.py  # app/how-its-built.html, run-history.html and hub.html share one nav bar
-      - run: python ci/check_regions.py --config-only  # dbt `regions` var equals ingestion/regions.json (ADR 0028)
-      - run: python ci/check_page_reader.py  # ADR 0017 guard rail, offline (needs requests, pulled in by dbt)
-      - run: python ci/test_osm_snapshot_diff.py  # OSM snapshot diff (ADR 0026) on a tiny fixture, offline (imports the extract module, needs requests)
-      - run: python ci/test_reconfirm_manual_venues.py  # stale-venue re-read: re-dates only rows whose page names place + sport, offline
-      - run: python ci/test_reconfirm_setting_rows.py  # monthly re-read of setting/surface/court rows: match rules, re-date vs lead vs queue, guard, offline (needs requests, after the install)
-      - run: python ci/test_setting_buckets_trend.py  # per-region bucket trend: one line per region per day, swing thresholds, offline (needs duckdb, after the install)
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/check_regions.py --config-only  # dbt `regions` var equals ingestion/regions.json (ADR 0028)
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/check_page_reader.py  # ADR 0017 guard rail, offline (needs requests, pulled in by dbt)
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_osm_snapshot_diff.py  # OSM snapshot diff (ADR 0026) on a tiny fixture, offline (imports the extract module, needs requests)
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_reconfirm_manual_venues.py  # stale-venue re-read: re-dates only rows whose page names place + sport, offline
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_reconfirm_setting_rows.py  # monthly re-read of setting/surface/court rows: match rules, re-date vs lead vs queue, guard, offline (needs requests, after the install)
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_setting_buckets_trend.py  # per-region bucket trend: one line per region per day, swing thresholds, offline (needs duckdb, after the install)
       # CI never calls OpenStreetMap: it loads a small committed sample of real OSM data
       # (ci/fixtures, Pasadena area) and builds + tests the entire project on DuckDB.
-      - run: python ingestion/load_raw.py --data-dir ci/fixtures
-      - run: dbt deps --project-dir transform --profiles-dir transform  # Elementary (transform/packages.yml)
-      - run: dbt build --project-dir transform --profiles-dir transform
+      - if: steps.changes.outputs.code == 'true'
+        run: python ingestion/load_raw.py --data-dir ci/fixtures
+      - if: steps.changes.outputs.code == 'true'
+        run: dbt deps --project-dir transform --profiles-dir transform  # Elementary (transform/packages.yml)
+      - if: steps.changes.outputs.code == 'true'
+        run: dbt build --project-dir transform --profiles-dir transform
       # The published dbt docs must describe every model and seed (reads the manifest dbt build just wrote).
-      - run: python ci/check_dbt_descriptions.py
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/check_dbt_descriptions.py

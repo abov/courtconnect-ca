@@ -25,12 +25,12 @@ Decisions are in `docs/decisions/` (numbered ADRs, one file each, status in its 
 - No partnership or data-license emails (Pickleheads, USA Pickleball/Places2Play, other court apps) until the owner is ready to socialize or monetize (2026-10-16); their data is off limits. Sources are public pages and community reports.
 - Operator is not venue (owner 2026-10-17): name a pin after the place where the courts are; put the operator (e.g. Taktika) in `rules` and its booking links in `venue_actions.csv`; never credit an operator at a place that does not list it. Where brand = place (Padel Up, Bay Padel), the brand location is the venue (`docs/padel_scan.md`).
 - Merging (owner 2026-11-16, every PR): the session itself merges once `dbt-build` is green; no "Ship it?" question. Squash, never bypass failing checks; `--admin` only when blocked solely by the review rule (no reviewers yet). Afterwards confirm MERGED, the Pages deploy (if `app/**` or the workflow changed) and the live site. Steps: `ship-pr` skill.
-- Search results skip generated paths (`.rgignore`); don't open `transform/target`, `transform/logs`, `courtconnect.duckdb`, `app/data/venues.json` whole.
 
 ## Working practices (full text and reasons: `docs/working_practices.md`)
 - Build: `.venv/Scripts/dbt build --project-dir transform --profiles-dir transform`. New worktree: `python ingestion/fresh_db.py` (~1 min), never copy a DB. Seed column changes need `--full-refresh`.
 - Before a task: `git fetch`, `git log origin/main --since=1.day --oneline`, `gh pr list` (don't redo landed work).
-- Before EVERY push: fetch, rebase onto `origin/main`, run build + `ci/check_export_fresh.py` + `ci/check_docs_hub.py`, fix, then push. Once per clone: `python ingestion/setup_git.py`. `venues.json` conflict: take main's copy, rebuild, `make app-data`, commit (`docs/merge_conflicts.md`).
+- Before EVERY push: fetch, rebase onto `origin/main`, run build + `check_export_fresh` + `check_docs_hub` (docs-only diff, `*.md` in `docs/` or root: just the hub check; CI and pre-push skip the rest), fix, then push. Once per clone: `python ingestion/setup_git.py`. `venues.json` conflict: take main's copy, rebuild, `make app-data`, commit (`docs/merge_conflicts.md`).
+- One PR per theme, not per region or follow-up (#1232/#1235/#1239; #1244/#1246).
 - After extract / OSM refresh: reverse-geocode and parents scripts, `make eval-match` (`docs/working_practices.md`). Home-like pins never get an inferred street.
 - New region = full CA parity: `docs/new_region_checklist.md`, done only when `python ci/region_parity.py --region XX --strict` passes. No new-state sessions now (owner 2026-11-13); existing-state passes are fine.
 - Priorities, dated detail, parked items: `docs/status.md` (edit only when priorities change). Hand-off is the PR description and `git log`; only automated routines write `docs/sessions/` notes. Never add lines to a shared log.
