@@ -87,10 +87,10 @@ def main() -> None:
     shutil.copyfile(ROOT / "docs" / "data_quality_trend.csv", OUT / "trend.csv")
     print("wrote dashboard/sources/courtconnect/trend.csv: copy of docs/data_quality_trend.csv")
 
-    hist = ROOT / "docs" / "setting_coverage_history.csv"   # indoor/outdoor venue buckets per region per run; `make quality` writes it
-    if hist.exists():
+    hist = ROOT / "docs" / "setting_buckets_trend.csv"   # indoor/outdoor venue buckets per region per day; `make quality` and `make setting-trend` write it
+    if hist.exists() and len(hist.read_text(encoding="utf-8").splitlines()) > 1:
         shutil.copyfile(hist, OUT / "setting_coverage.csv")
-    else:   # before the first scorecard run that writes it: one zero-venue row (a header-only CSV makes an empty Parquet file Evidence cannot read); the page filters venues = 0 out
+    else:   # before the first run that writes it: one zero-venue row (a header-only CSV makes an empty Parquet file Evidence cannot read); the page filters venues = 0 out
         write("setting_coverage.csv", ["date", "region", "venues", "indoor_confirmed", "indoor_inferred", "outdoor_confirmed", "outdoor_likely", "unknown", "confirmed_pct", "unknown_pct"],
               [[date.today().isoformat(), "none", 0, 0, 0, 0, 0, 0, 0.0, 0.0]])
 
