@@ -1,5 +1,7 @@
 # Self-service plan: which refresh steps a machine can own
 
+> **Status 2026-12-04:** dated design. The R0 auto-merge gate was retired 2026-12-01 (ADR 0019 amendment); a session merges every PR once `dbt-build` is green (CLAUDE.md), and CLAUDE.md has no "Current status" section any more. Read "auto-merge" below as history.
+
 Goal (ADR 0015, long-term): the project runs itself with as little human review as possible. Rules for when an agent may merge on its own are in ADR 0019. This page is step 1 of that plan: classify every step of `docs/monthly_refresh.md` and say what blocks automating it. Written 2026-10-18; the section "Update 2026-11-17" at the end says what changed since and what is left.
 
 ## Classes
