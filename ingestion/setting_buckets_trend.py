@@ -28,6 +28,16 @@ def merged(existing: list[dict], new: list[dict]) -> list[dict]:
     return sorted(kept + new, key=lambda r: (r["region"], r["date"]))
 
 
+def write(new: list[dict], path: Path = TREND) -> list[dict]:
+    existing = list(csv.DictReader(path.open(encoding="utf-8", newline=""))) if path.exists() else []
+    rows = merged(existing, new)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=COLS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    return rows
+
+
 def main() -> None:
     con = duckdb.connect(DB, read_only=True)
     db_rows = con.execute(
@@ -36,12 +46,7 @@ def main() -> None:
     ).fetchall()
     con.close()
     new = snapshot(date.today().isoformat(), db_rows)
-    existing = list(csv.DictReader(TREND.open(encoding="utf-8", newline=""))) if TREND.exists() else []
-    rows = merged(existing, new)
-    with TREND.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLS, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+    rows = write(new)
     print(f"{len(new)} region lines for {new[0]['date'] if new else '-'} written to {TREND.name} ({len(rows)} lines in all)")
 
 

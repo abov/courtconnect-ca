@@ -15,9 +15,9 @@ from pathlib import Path
 
 import duckdb
 
+import setting_buckets_trend
+
 TREND = Path("docs/data_quality_trend.csv")
-SETTING_HISTORY = Path("docs/setting_coverage_history.csv")   # one row per region per run: venues by indoor/outdoor bucket (marts.mart_venue_setting_coverage)
-SETTING_BUCKETS = ("indoor_confirmed", "indoor_inferred", "outdoor_confirmed", "outdoor_likely", "unknown")
 OUT = Path("docs/data_quality.md")
 RUN_RESULTS = Path("transform/target/run_results.json")
 
@@ -151,7 +151,7 @@ def main() -> None:
           "Likely-outdoor (untagged pitch) and inferred-indoor venues count as neither: they are guesses, labelled inferred on the map.", "",
           "| Region | Venues | Confirmed % | Unknown % | Indoor confirmed | Indoor inferred | Outdoor confirmed | Outdoor likely | Unknown |", "|---|---|---|---|---|---|---|---|---|"]
     L += [f"| {r[0]} | {r[1]:,} | {r[7]} | {r[8]} | {r[2]:,} | {r[3]:,} | {r[4]:,} | {r[5]:,} | {r[6]:,} |" for r in setting_rows]
-    L += ["", "Falling unknown % is the goal of each indoor/outdoor pass. History: [setting_coverage_history.csv](setting_coverage_history.csv).", "",
+    L += ["", "Falling unknown % is the goal of each indoor/outdoor pass. History: [setting_buckets_trend.csv](setting_buckets_trend.csv).", "",
           "## Trust labels (hand-curated venues)", "",
           "| Confirmation | Venues |", "|---|---|"]
     L += [f"| {k} | {v} |" for k, v in sorted(conf.items(), key=lambda kv: -kv[1])]
@@ -201,12 +201,7 @@ def main() -> None:
         w = csv.DictWriter(f, fieldnames=list(row), lineterminator="\n")
         w.writeheader()
         w.writerows(old + [row])
-    hist = [r for r in csv.DictReader(SETTING_HISTORY.open(encoding="utf-8")) if r["date"] != today] if SETTING_HISTORY.exists() else []
-    with SETTING_HISTORY.open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, lineterminator="\n")
-        w.writerow(["date", "region", "venues", *SETTING_BUCKETS, "confirmed_pct", "unknown_pct"])
-        w.writerows([[r["date"], r["region"], r["venues"], *(r[b] for b in SETTING_BUCKETS), r["confirmed_pct"], r["unknown_pct"]] for r in hist])
-        w.writerows([[today, r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8]] for r in setting_rows])
+    setting_buckets_trend.write(setting_buckets_trend.snapshot(today, setting_rows))
     print(f"Wrote {OUT}: {len(slas) - len(breaches)}/{len(slas)} service levels met" + (f"; breaches: {', '.join(s[0] for s in breaches)}" if breaches else ""))
     if strict and breaches:
         sys.exit(1)
