@@ -1,6 +1,8 @@
 # Threat model: the agent merge gate (ADR 0019; gate retired 2026-12-01)
 
 > **Retired 2026-12-01 (owner):** `.github/workflows/agent-merge-gate.yml` is deleted. Agents open PRs; a session or person merges once `dbt-build` is green. This page is kept as the record of why the gate was built and what its gaps were; "How the gate works" and the gate-specific gaps are history. The weekly audit (gap 4) and the kill switch still apply.
+>
+> **Added 2026-12-04:** CI now runs `ci/check_new_links.py` (risky-shaped or bulk new links fail). It narrows gap 1 for links only; export content is still not rebuilt in CI, admins can still bypass the required check, and routine token scope is still unchecked.
 
 Written 2026-10-29 from reading `.github/workflows/agent-merge-gate.yml`, `ci/check_refresh_diff.py`, `.github/workflows/issue-to-pr.yml`, ADR 0019, the repo variables and branch protection (read-only `gh` calls). It is a design review, not a penetration test. Where a gap is listed, the code was checked; nothing was exploited.
 

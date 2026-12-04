@@ -22,7 +22,7 @@ You need Python 3.12. No database or account.
 ```bash
 pip install -r requirements.txt          # the only install most people need
 python ingestion/split_app_data.py       # prepare the map's data files
-python -m http.server 8765 --directory app   # then open http://localhost:8765
+python -m http.server 8765 --bind 127.0.0.1 --directory app   # this computer only; open http://localhost:8765
 ```
 To change the data, see the [data guide](docs/data_guide.md). Every command: [docs/commands.md](docs/commands.md).
 
