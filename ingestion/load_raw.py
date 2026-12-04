@@ -54,10 +54,10 @@ def load_duckdb(con, table: str, files: list[Path], numeric: list[str], force: b
     """
     if files:
         cols = [r[0] for r in con.execute(f"select column_name from (describe select * from read_csv({_sql_list(files)}, "
-                                          f"all_varchar=true, union_by_name=true, nullstr={NULLS}))").fetchall()]
+                                          f"all_varchar=true, union_by_name=true, quote='\"', escape='\"', nullstr={NULLS}))").fetchall()]
         casts = ", ".join(f'cast("{c}" as {"BIGINT" if c == "osm_id" else "DOUBLE"}) as "{c}"' for c in cols if c in numeric)
         sel = f"select * replace ({casts})" if casts else "select *"
-        con.execute(f"create or replace temp table _load as {sel} from read_csv({_sql_list(files)}, all_varchar=true, union_by_name=true, nullstr={NULLS})")
+        con.execute(f"create or replace temp table _load as {sel} from read_csv({_sql_list(files)}, all_varchar=true, union_by_name=true, quote='\"', escape='\"', nullstr={NULLS})")
     else:
         cols = OPTIONAL[table]
         defs = ", ".join(f'"{c}" {"DOUBLE" if c in numeric else "VARCHAR"}' for c in cols)
