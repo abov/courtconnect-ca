@@ -162,6 +162,13 @@
   @media (pointer: coarse) { #whenBox select, #whenBox input[type=time] { min-height: 44px; } }
   #filtersBox #filtersDone { min-height: 30px; padding: 3px 20px; border: 1px solid var(--accent); border-radius: var(--r-pill); background: var(--chip-on); font-weight: 600; } #filtersBox #filtersDone::before { display: none; }
   @media (pointer: coarse) { #filtersBox .chip, #filtersBox .frow > .k { min-height: 34px; } }
+  /* Phone width: Offers is one line you swipe sideways (six chips do not fit); a fade on the right edge says more is off-screen. Ticked offers also show in the active-filters row. */
+  @media (max-width: 800px) {
+    #filtersBox #chipsOffer { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+    #filtersBox #chipsOffer::-webkit-scrollbar { display: none; }
+    #filtersBox #chipsOffer .chip { flex: none; white-space: nowrap; margin-right: 6px; }
+    #filtersBox #chipsOffer .chip:last-child { margin-right: 28px; }   /* room to scroll the last chip clear of the fade */
+  }
   .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; white-space: nowrap; }
   .badge.c { color: var(--ok); border-color: var(--ok); } .badge.p { color: var(--accent); border-color: var(--accent); }
   .badge.i { color: var(--warn); border-color: var(--warn); }
