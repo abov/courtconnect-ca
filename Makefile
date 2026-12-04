@@ -163,6 +163,7 @@ quality:          ## regenerate docs/data_quality.md and append to the trend CSV
 
 dashboard-data:   ## aggregate CSVs for the Evidence.dev dashboard (dashboard/README.md); run after make quality, stats, app-data
 	$(PY) ingestion/export_dashboard_data.py
+	$(PY) ingestion/export_ops_data.py   # operations page: needs gh logged in; writes sentinel rows if not
 
 stats:            ## regenerate app/data/build_stats.json (numbers on app/how-its-built.html); run after make quality
 	$(PY) ingestion/build_stats.py

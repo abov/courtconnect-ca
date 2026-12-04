@@ -132,7 +132,7 @@ This is a **local** build from your working copy. Production is at <https://abov
 
 {/if}
 
-[Map](https://abov.github.io/courtconnect-ca/) · [Data quality](https://abov.github.io/courtconnect-ca/dashboard/) · **Usage** · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Source](https://github.com/abov/courtconnect-ca)
+[Map](https://abov.github.io/courtconnect-ca/) · [Data quality](https://abov.github.io/courtconnect-ca/dashboard/) · **Usage** · [Operations](https://abov.github.io/courtconnect-ca/dashboard/ops) · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Source](https://github.com/abov/courtconnect-ca)
 
 What visitors do on the map, from anonymous GoatCounter counts (ADR 0013). No cookies, no visitor ids, no search text; every detail is a fixed list (sport, provider, city). Traffic is small and ad blockers hide some visits, so read the shapes and the order, not the exact numbers. Your own visits count unless you excluded your browser.
 
