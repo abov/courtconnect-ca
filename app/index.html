@@ -28,10 +28,10 @@
 <meta name="twitter:image" content="https://abov.github.io/courtconnect-ca/share-card.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css" integrity="sha384-S+OnE5M4U3Qc2nR0RgljGrVs06xqfRg8L7uFk/pOF5+sRuSDG4oKkqKZmFrx7w09" crossorigin="anonymous">
 <style>
-  /* Headings, sport names and buttons use Plus Jakarta Sans (SIL OFL 1.1, fonts/OFL.txt), hosted here so no visitor data goes to a font service. Body text stays on the system font. */
-  @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin.woff2) format("woff2"); }
+  /* Plus Jakarta Sans (SIL OFL 1.1, fonts/OFL.txt) is the font for headings and body text alike, hosted here so no visitor data goes to a font service. The system font is the fallback while it loads and for characters it lacks. */
+  @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin.woff2) format("woff2"); }
   :root {
-    --font-body: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-head: "Plus Jakarta Sans", var(--font-body);
     /* Brand: logo blue #1F5FA8 + gold #F2B134 (favicon.svg). Pin colours carry meaning: keep them distinct. */
     --bg: #fbfaf7; --panel: #ffffff; --text: #1f2328; --muted: #59636e; --line: #d6d1c4; --accent: #1F5FA8; --on-accent: #ffffff;
@@ -144,15 +144,22 @@
   .frow .chips, .frow .seg { gap: 5px; } .frow .seg .chip { padding-left: 6px; padding-right: 6px; } .frow .chip { min-height: 30px; padding: 4px 8px; font-size: 12.5px; }
   .frow > p { grid-column: 1 / -1; margin: 0; }
   /* In the Filters popover the options read as a form, not tiles: a tick box (round where only one can be picked) and plain text. Same buttons and state underneath. */
-  #filtersBox { gap: 2px; } #filtersBox .frow { grid-template-columns: 58px minmax(0, 1fr); } #filtersBox .frow > .k { min-height: 26px; } #filtersBox .chips, #filtersBox .seg { gap: 0 8px; }
-  #filtersBox .chip { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 1px 2px; border: 0; border-radius: var(--r-sm); background: none; font-size: 12.5px; font-weight: 400; color: var(--text); }
-  #filtersBox .chip::before { content: ""; flex: none; box-sizing: border-box; width: 15px; height: 15px; border: 1.5px solid var(--muted); border-radius: 4px; background: var(--bg); }
+  #filtersBox { gap: 0; padding: 4px 14px 0; } #filtersBox .frow { grid-template-columns: 68px minmax(0, 1fr); padding: 8px 0; } #filtersBox .frow + .frow { border-top: 1px solid var(--line); } #filtersBox .frow > .k { min-height: 34px; font-size: 13px; color: var(--text); } #filtersBox .chips, #filtersBox .seg { gap: 2px 16px; }   /* a thin rule between groups, label in full text colour */
+  #filtersBox .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 1px 2px; border: 0; border-radius: var(--r-sm); background: none; font-size: 14px; font-weight: 400; color: var(--text); }
+  #filtersBox .chip::before { content: ""; flex: none; box-sizing: border-box; width: 18px; height: 18px; border: 1.5px solid var(--muted); border-radius: 5px; background: var(--bg); transition: border-color var(--ease), background-color var(--ease); }
   #filtersBox .seg .chip::before { border-radius: 50%; }
   #filtersBox .chip[aria-pressed=true] { background: none; font-weight: 600; color: var(--text); }
-  #filtersBox .chip[aria-pressed=true]::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 2.5px var(--bg); }
+  #filtersBox .chip[aria-pressed=true]::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }
   #filtersBox .chip:hover::before { border-color: var(--accent); }
   #filtersBox .chip[hidden] { display: none; }
-  #whenBox { margin-top: 4px; align-items: center; } #whenBox select, #whenBox input { width: auto; flex: none; min-height: 30px; padding: 3px 8px; font-size: 13px; }
+  /* "Open at a time" pickers: one tidy row under the tick boxes, in the value column (not the label column), all three controls the same height, font and shape. */
+  #whenBox { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 6px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md); }
+  #whenBox[hidden] { display: none; }
+  #whenBox select, #whenBox input[type=time] { width: auto; min-height: 36px; padding: 6px 10px; font: inherit; font-size: 14px; color: var(--text); background-color: var(--panel); color-scheme: light dark; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; }
+  #whenBox select { appearance: none; padding-right: 28px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+  #whenBox select:hover, #whenBox input[type=time]:hover { border-color: var(--accent); }
+  #whenBox #whenZone { flex: 1 1 100%; }   /* "My time / Each place's time" gets its own line so no label is cut off */
+  @media (pointer: coarse) { #whenBox select, #whenBox input[type=time] { min-height: 44px; } }
   #filtersBox #filtersDone { min-height: 34px; padding: 4px 20px; border: 1px solid var(--accent); border-radius: var(--r-pill); background: var(--chip-on); font-weight: 600; } #filtersBox #filtersDone::before { display: none; }
   @media (pointer: coarse) { #filtersBox .chip, #filtersBox .frow > .k { min-height: 34px; } }
   .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; white-space: nowrap; }
