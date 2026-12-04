@@ -52,6 +52,7 @@ jobs:
           python ci/check_venue_drop.py --base-ref origin/main
       - if: steps.changes.outputs.code == 'true'
         run: python ci/test_check_venue_drop.py
+      - run: python ci/test_check_live_events.py  # the live-events watch rule (live-events-watch.yml), offline
       # ADR 0025/0026: change feed is well formed and venue ids stayed stable against main.
       - if: steps.changes.outputs.code == 'true'
         run: |
