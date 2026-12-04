@@ -19,6 +19,12 @@ python ingestion/ops_metrics.py --days 7 --only runs    # sections: prs, runs, b
 - **Local dbt:** a full build is about 2 min; `stg_osm_courts`, `int_venue_pairs_15mi` and Elementary's on-run-end hook are the slowest nodes.
 - **Tokens:** cache re-reads dominate (hundreds of millions per day); the heaviest sessions peaked at 200-330k context, past the fresh-session point in `CLAUDE.md`.
 
+## Baseline 2026-12-04, before the export-release and path-aware-CI changes
+Computed with `gh api` REST (the script's `gh pr list` / `gh run list` are GraphQL, blocked in cloud sessions). PRs: merged 2026-11-20 to 2026-12-04; ci runs: the latest 500 (2026-11-26 to 2026-12-04, the API cap).
+- **Throughput:** 206 merged PRs, 14.7 per day; median 2.6 min open (bot 3.3, other 2.5).
+- **Collisions:** 63 of 206 (31%) touched `venues.json`; 16 (8%) were bot "Export venues.json" PRs, so 47 of the 190 other PRs (25%) carried the generated file.
+- **ci:** 475 finished runs, 35 failed, 24 cancelled; median 1.5 min, p90 2.1 min (PR runs median 1.5, p90 1.8; main pushes median 1.6, p90 2.4). A typical PR run is 78 s: dbt build 33 s, `pip install` 16 s, setup/checkout 14 s, the 40 Python/node checks and tests about 15 s together.
+
 ## Limits
 - GitHub does not record conflicts. The signal is inferred from commit messages (`CONFLICT_RE` in the script) and can over- or under-count.
 - Token counts come from local session logs on the machine that ran the sessions; cloud routines and other machines are not included. Cost in dollars is not computed.
