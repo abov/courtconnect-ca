@@ -5,7 +5,7 @@ STATES = $(shell $(PY) -c "import sys; sys.path.insert(0, 'ingestion'); import o
 RAW = $(shell $(PY) ingestion/rawdir.py)   # shared raw-CSV folder: the main checkout's data/raw, even from a worktree
 
 # Without this, `make app` and `make docs` see the app/ and docs/ directories and report "up to date".
-.PHONY: setting-recheck setting-trend extract-court-buildings rank-rechecks check-pages reconfirm find-websites setup extract fetch-data push-data fresh-db extract-boundaries extract-boundaries-mx extract-boundaries-ca city-boundaries extract-addresses reverse-geocode extract-places search-terms extract-osm extract-walls extract-la sport-map sync-sports check-websites load deps build build-changed observability ops-metrics agent-activity demo refresh docs app-data changes app report check-links rank-review eval-match quality dashboard-data stats hub usage interest market-snapshot sync-reports setting-reports issues feedback ask-feedback exception-queue
+.PHONY: setting-recheck setting-trend extract-court-buildings rank-rechecks check-pages reconfirm find-websites setup extract fetch-data fetch-export push-data fresh-db extract-boundaries extract-boundaries-mx extract-boundaries-ca city-boundaries extract-addresses reverse-geocode extract-places search-terms extract-osm extract-walls extract-la sport-map sync-sports check-websites load deps build build-changed observability ops-metrics agent-activity demo refresh docs app-data changes app report check-links rank-review eval-match quality dashboard-data stats hub usage interest market-snapshot sync-reports setting-reports issues feedback ask-feedback exception-queue
 
 setup:            ## one-time: create venv and install deps
 	$(PY) -m venv .venv && .venv/bin/pip install -r requirements.txt || .venv/Scripts/pip install -r requirements.txt
@@ -120,7 +120,11 @@ app-data:        ## export the venue finder to app/data/venues.json for the map 
 changes:         ## diff venues.json with origin/main into app/data/changes.json (public change feed, ADR 0025)
 	$(PY) ingestion/build_changes.py
 
-app:             ## serve the map at http://localhost:8765
+fetch-export:    ## download the published export (the `export` release) into app/data/; TAG=export-YYYY-MM-DD-<sha7> pins a dated copy (ingestion/fetch_export.py)
+	$(PY) ingestion/fetch_export.py $(if $(TAG),--tag $(TAG))
+
+app:             ## serve the map at http://localhost:8765 (fetches the published export first when app/data/venues.json is missing)
+	test -f app/data/venues.json || $(PY) ingestion/fetch_export.py
 	$(PY) -m http.server 8765 --directory app
 
 report:           ## regenerate docs/coverage_snapshot.md and docs/sport_name_review.md

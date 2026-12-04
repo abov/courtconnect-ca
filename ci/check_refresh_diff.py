@@ -2,7 +2,9 @@
 
 Run from the repo root after `make app-data`, before opening the PR:
 
-    python ci/check_refresh_diff.py --base-ref origin/main
+    python ci/check_refresh_diff.py --base-ref origin/main [--base-file PREV_VENUES_JSON[.gz]]
+
+--base-file replaces only the export baseline (the venues.json at --base-ref); the changed-file allowlist still diffs against --base-ref.
 
 Prints `R0` (exit 0) or `R3 escalate` with the reasons (exit 1). The agent still opens the PR in the second case
 (stage 0), but labels it R3 and lists the reasons under "needs owner decision".
@@ -13,7 +15,7 @@ that appears in the new export but not the old one is counted: a link swap is th
 (docs/merge_gate_threat_model.md, gaps 2 and 3). The caps below were set from past refresh commits (the 2026-10
 monthly refresh changed 12 of 90 events and put a new URL on 38 of 10,266 surviving venues).
 """
-import argparse, fnmatch, json, subprocess, sys
+import argparse, fnmatch, gzip, json, subprocess, sys
 from collections import Counter
 from pathlib import Path
 
@@ -46,8 +48,11 @@ def git(*args):
     return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", check=True).stdout
 
 
-def export_at(ref):
-    if ref is None:
+def export_at(ref, base_file=None):
+    if base_file:
+        raw = Path(base_file).read_bytes()
+        text = (gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).decode("utf-8")
+    elif ref is None:
         text = Path("app/data/venues.json").read_text(encoding="utf-8")
     else:
         text = git("show", f"{ref}:app/data/venues.json")
@@ -114,6 +119,7 @@ def classify_exports(old, new):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base-ref", default="origin/main")
+    ap.add_argument("--base-file", help="previous venues.json (plain or .gz) as the export baseline instead of the one at --base-ref")
     args = ap.parse_args()
 
     reasons = []
@@ -122,7 +128,7 @@ def main():
         if not any(fnmatch.fnmatch(path, pat) for pat in ALLOW):
             reasons.append(f"file outside the R0 allowlist: {path}")
 
-    lines, export_reasons = classify_exports(export_at(args.base_ref), export_at(None))
+    lines, export_reasons = classify_exports(export_at(args.base_ref, args.base_file), export_at(None))
     print("\n".join(lines))
     reasons += export_reasons
 

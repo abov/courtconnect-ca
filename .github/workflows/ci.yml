@@ -42,6 +42,9 @@ jobs:
       - run: python ci/check_review_priority.py
       - run: python ci/test_sync_reports.py
       - run: python ci/test_check_refresh_diff.py  # R0 diff classifier (ADR 0019; used by the refresh agent), synthetic exports, offline
+      - run: python ci/test_build_changes.py  # change feed: --base-file / --base-changes give the same rows as --base-ref, offline
+      - run: python ci/test_fetch_export.py  # fetch_export.py installs the export release pair byte for byte, offline
+      - run: python ci/test_export_summary.py  # per-region added/removed table on the export run page, offline
       - run: python ci/test_export_coverage_report.py  # snapshot writer keeps the file when only the date would change, offline
       - run: python ci/test_weekly_audit.py  # weekly audit digest and chain alert (ADR 0019), synthetic PRs, offline
       - run: python ci/test_feedback_log.py  # feedback ledger sync, offline

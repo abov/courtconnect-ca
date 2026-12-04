@@ -48,6 +48,34 @@ jobs:
           python ci/check_venue_drop.py --base-ref origin/main
           python ci/check_export_fresh.py
           python ingestion/build_changes.py --check --base-ref origin/main
+      # P0 dual-write (docs/export_workflow.md, "Export release"): also publish the pair to the `export` release (+ an immutable dated copy), so
+      # consumers can stop reading the committed files later. Runs only after every guard passed, so a failed run leaves the last good release.
+      # continue-on-error: while this is dual-write, a release hiccup must never stop the export PR below.
+      - name: Summarise the export per region
+        continue-on-error: true
+        run: python ingestion/export_summary.py --base-ref origin/main >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the export release
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/export"; mkdir -p "$out"
+          gzip -9 -n -c app/data/venues.json > "$out/venues.json.gz"   # -n: no name/mtime, so the same export gives the same bytes
+          cp app/data/changes.json "$out/changes.json"
+          sha=$(git rev-parse --short=7 HEAD)
+          dated="export-$(date -u +%Y-%m-%d)-$sha"
+          notes="Built by export-venues run $GITHUB_RUN_ID from main $sha. Assets are a pair: venues.json.gz (gzip of app/data/venues.json) and changes.json. python ingestion/fetch_export.py downloads them."
+          # The dated copy first (immutable, for rollback), then the moving `export` tag that consumers read.
+          for tag in "$dated" export; do
+            if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > /dev/null 2>&1; then
+              gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "$tag" --notes "$notes"
+            fi
+            gh release upload "$tag" "$out/venues.json.gz" "$out/changes.json" --repo "$GITHUB_REPOSITORY" --clobber
+          done
+          gh release edit export --repo "$GITHUB_REPOSITORY" --title "export (latest: $dated)" --notes "$notes"
+          echo "Published \`export\` and \`$dated\` (venues.json.gz $(stat -c %s "$out/venues.json.gz") bytes, changes.json $(stat -c %s "$out/changes.json") bytes)." >> "$GITHUB_STEP_SUMMARY"
+          # Keep the newest 10 dated exports (tag names sort by date); the `export` tag and raw-data are never touched.
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[].tag_name | select(test("^export-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{7}$"))] | sort | reverse | .[10:] | .[]' \
+            | while read -r old; do gh release delete "$old" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || echo "::warning::could not prune $old"; done
       - name: Open the export pull request
         run: |
           # The meta line (date, counts) changes every run; only a change to a venue, event or sport line is worth a PR.
