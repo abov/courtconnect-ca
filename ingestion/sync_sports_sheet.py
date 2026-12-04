@@ -48,6 +48,9 @@ OUT = Path("transform/seeds/all_racquet.csv")
 def main() -> None:
     if not SHEET_ID:
         sys.exit("SPORTS_SHEET_ID is not set. Add it to .env (see .env.example). It is the long id in the sheet's URL.")
+    if not SHEET_GID.isdigit():
+        sys.exit(f"SPORTS_SHEET_GID in .env must be just the tab number (usually 0), got {SHEET_GID!r}. "
+                 "It is the number after 'gid=' in the sheet's URL, not the whole URL.")
     r = requests.get(EXPORT_URL, timeout=60, headers=HEADERS)
     r.raise_for_status()
     if "text/csv" not in r.headers.get("content-type", ""):
