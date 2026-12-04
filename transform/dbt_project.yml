@@ -393,6 +393,19 @@ seeds:
         courts: integer
         evidence: varchar
         verified_on: varchar
+    open_play_schedule:   # starts empty in a fork: columns pinned
+      +column_types:
+        venue_key: varchar
+        sport: varchar
+        weekdays: varchar
+        start: varchar
+        end: varchar
+        access: varchar
+        note: varchar
+        source_name: varchar
+        source_url: varchar
+        evidence: varchar
+        verified_on: varchar
     venue_opening_status:   # starts empty in a fork: columns are pinned so an empty file is not guessed as INTEGER (numbers stay numbers)
       +column_types:
         venue_key: varchar
