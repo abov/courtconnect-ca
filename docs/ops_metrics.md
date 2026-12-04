@@ -2,6 +2,8 @@
 
 Answers "what is slowing the project down?" with data the other monitors do not hold. Read-only: it prints a report and writes nothing, so there is no generated file to go stale. Needs `gh` logged in for the first two sections. Elementary ([`data_observability.md`](data_observability.md)) covers data health; this covers delivery and cost.
 
+**On the web:** the same questions, read from GitHub on every Pages build, are on the [operations dashboard](https://abov.github.io/courtconnect-ca/dashboard/ops) (`dashboard/pages/ops.md`, `ingestion/export_ops_data.py`): blocked PRs and failing or stale workflows first, then flow and backlog. This script stays the deeper local report (dbt node timings, Claude token use).
+
 ```bash
 python ingestion/ops_metrics.py                         # last 14 days, all sections (about 5 min: one gh call per merged PR, plus session logs)
 python ingestion/ops_metrics.py --days 7 --only runs    # sections: prs, runs, build, tokens
