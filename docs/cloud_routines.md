@@ -1,6 +1,6 @@
 # Scheduled runs in the cloud (owner 2026-11-01; live 2026-11-02)
 
-The twice-monthly chain and the quarterly search-interest refresh run as cloud routines at https://claude.ai/code/routines. They are **enabled** and the local scheduled tasks were deleted by the owner on 2026-11-02, so these are the only copies (a local and a cloud run on the same day would open two tournament PRs). A cloud run starts from a clean clone, so it has no raw data, no built-in browser, no `.env` and no local `gh` login.
+The twice-monthly chain runs as cloud routines (the quarterly search-interest routine is retired: run `make interest-refresh` at home) at https://claude.ai/code/routines. They are **enabled** and the local scheduled tasks were deleted by the owner on 2026-11-02, so these are the only copies (a local and a cloud run on the same day would open two tournament PRs). A cloud run starts from a clean clone, so it has no raw data, no built-in browser, no `.env` and no local `gh` login.
 
 | Routine | id | Cron (America/Los_Angeles) |
 |---|---|---|
@@ -12,7 +12,7 @@ The twice-monthly chain and the quarterly search-interest refresh run as cloud r
 | RacketConnect tournaments part 4c: Mexico and British Columbia | `trig_01F9JkJXpxbvNsr3WGgKW9dW` | 16:30 on the 1st only (cost ceiling, owner 2026-12-03) |
 | RacketConnect tournaments part 4d: new courts, hitting walls | `trig_01C613A49RRepkMEKG8LkA5b` | 18:00 on the 1st only (cost ceiling, owner 2026-12-03) |
 | RacketConnect data refresh: part 5 | `trig_01KuB6EyDPfNHrEyV8FRKLB3` | 19:30 on the 1st and 15th, gates on 4d (1st) or 4b (15th) (replaces `trig_019asuxbJ84AxduTtuecxe45`, 15:00: the owner disables that one) |
-| RacketConnect search interest refresh (quarterly) | `trig_017bYuYYqZ62ysVfTjs68FXN` | 10:00 on the 3rd of Jan/Apr/Jul/Oct |
+| RacketConnect search interest refresh (quarterly) | `trig_017bYuYYqZ62ysVfTjs68FXN` | **disable at claude.ai/code/routines** (2026-12-04: Trends 429s cloud IPs; replaced by `make interest-refresh` at home) |
 
 Each part is gated on the one before it (`docs/tournament_run_parts.md`).
 
