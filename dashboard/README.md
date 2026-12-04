@@ -4,6 +4,16 @@ Optional: you do not need this to use the map or edit its data. It is the live d
 
 A one-page BI-as-code scorecard: service-level numbers, venue and name-quality trends, ask-box use, accuracy against popularity, search interest against coverage, ML scores and sport coverage. Markdown plus SQL, built to a static site. **Published at <https://abov.github.io/courtconnect-ca/dashboard/> by `pages.yml` (added 2026-11-04): the Pages deploy exports the CSVs from committed files, runs `npm ci --ignore-scripts`, `npm run sources` and `npm run build`, and copies `build/` to `app/dashboard/`. It is not part of the CI check workflow.**
 
+## Pages and where to find them
+| Page | Production (GitHub Pages, from main) | Local |
+|---|---|---|
+| Data quality scorecard | <https://abov.github.io/courtconnect-ca/dashboard/> | <http://localhost:3000/courtconnect-ca/dashboard/> |
+| Usage (GoatCounter counts) | <https://abov.github.io/courtconnect-ca/dashboard/usage> | <http://localhost:3000/courtconnect-ca/dashboard/usage> |
+
+The local address is `npm run dev`'s (port 3000 unless the terminal says otherwise; `npm run build` + a static server uses whatever port you pick). The source is the same files in all three places; only the numbers' freshness differs. Each page shows a stamp under its title: **production** (built by `pages.yml` on main: every relevant push and daily at 11:17 UTC), **testing** (the same workflow run by hand from another branch) or **local** (your machine), with build time, commit and the last day of usage counts. `ingestion/export_dashboard_data.py` writes the stamp (`build_info.csv`); set `DASHBOARD_ENV=testing` to force a label. Pull requests are not built to a preview address: check a branch locally.
+
+The usage page (`pages/usage.md`) reads the same `events.csv` and `views.csv` as the scorecard's views and ask-box sections, from `docs/usage_events.csv` and `docs/usage_daily.csv`; see `docs/goat_analysis.md` for the events. It never shows the sent ask-box question text (that stays in the local warehouse).
+
 ## Run it
 ```bash
 make quality && make stats && make app-data    # the numbers it reads (the Pages deploy re-runs build_stats.py --keep-gold itself, so counts follow the repo)

@@ -5,7 +5,8 @@
 Only counts and dates that are already public leave the warehouse: the scorecard history, the numbers on the How it's built page
 (app/data/build_stats.json), the feedback issue counts (docs/feedback_log.csv), daily site views (docs/usage_daily.csv), event counts by name (docs/usage_events.csv),
 the ML scores (docs/ml_metrics.csv, docs/review_priority.csv, docs/reader_pilot_results.csv), Google Trends search interest per metro and sport next to venue counts (docs/search_interest_vs_coverage.csv) and, from the map export, per-sport and per-city venue counts with how complete they are.
-No venue rows, names, addresses or contacts. The CSVs are
+Also writes build_info.csv, the stamp the dashboard pages show: environment (production = CI on main, testing = CI on any other ref,
+local = your machine; DASHBOARD_ENV overrides), build time, commit and the last day of usage counts. No venue rows, names, addresses or contacts. The CSVs are
 generated and git-ignored; run `make quality`, `make stats` and `make app-data` first so they are current.
 """
 from __future__ import annotations
@@ -16,7 +17,7 @@ import os
 import shutil
 import subprocess
 from collections import Counter, defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,8 +66,24 @@ def live_issues() -> list[tuple[str, str]] | None:
         return None
 
 
+def build_info() -> None:
+    """One-row stamp so the same page reads differently in production, testing and local builds."""
+    env = os.environ.get("DASHBOARD_ENV")
+    if not env:
+        env = "local" if not os.environ.get("GITHUB_ACTIONS") else ("production" if os.environ.get("GITHUB_REF_NAME") == "main" else "testing")
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        commit = ""
+    with (ROOT / "docs" / "usage_daily.csv").open(encoding="utf-8") as f:
+        usage_through = max((r["day"] for r in csv.DictReader(f)), default="")
+    built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    write("build_info.csv", ["env", "built_at", "commit", "usage_through"], [[env, built, commit, usage_through]])
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    build_info()
     shutil.copyfile(ROOT / "docs" / "data_quality_trend.csv", OUT / "trend.csv")
     print("wrote dashboard/sources/courtconnect/trend.csv: copy of docs/data_quality_trend.csv")
 
