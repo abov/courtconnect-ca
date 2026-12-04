@@ -1,13 +1,14 @@
 # Dashboard prototype (Evidence.dev)
 
-Optional: you do not need this to use the map or edit its data. It is the live data scorecard, published at <https://abov.github.io/courtconnect-ca/dashboard/>.
+Optional: you do not need this to use the map or edit its data. It is the live data scorecard, published at <https://abov.github.io/courtconnect-ca/dashboard/quality> (landing page for all dashboards at `/dashboard/`).
 
-A one-page BI-as-code scorecard: service-level numbers, venue and name-quality trends, ask-box use, accuracy against popularity, search interest against coverage, ML scores and sport coverage. Markdown plus SQL, built to a static site. **Published at <https://abov.github.io/courtconnect-ca/dashboard/> by `pages.yml` (added 2026-11-04): the Pages deploy exports the CSVs from committed files, runs `npm ci --ignore-scripts`, `npm run sources` and `npm run build`, and copies `build/` to `app/dashboard/`. It is not part of the CI check workflow.**
+A one-page BI-as-code scorecard: service-level numbers, venue and name-quality trends, ask-box use, accuracy against popularity, search interest against coverage, ML scores and sport coverage. Markdown plus SQL, built to a static site. **Published at <https://abov.github.io/courtconnect-ca/dashboard/quality> by `pages.yml` (added 2026-11-04): the Pages deploy exports the CSVs from committed files, runs `npm ci --ignore-scripts`, `npm run sources` and `npm run build`, and copies `build/` to `app/dashboard/`. It is not part of the CI check workflow.**
 
 ## Pages and where to find them
 | Page | Production (GitHub Pages, from main) | Local |
 |---|---|---|
-| Data quality scorecard | <https://abov.github.io/courtconnect-ca/dashboard/> | <http://localhost:3000/courtconnect-ca/dashboard/> |
+| Landing page (links to the three below) | <https://abov.github.io/courtconnect-ca/dashboard/> | <http://localhost:3000/courtconnect-ca/dashboard/> |
+| Data quality scorecard | <https://abov.github.io/courtconnect-ca/dashboard/quality> | <http://localhost:3000/courtconnect-ca/dashboard/quality> |
 | Operations (PRs, workflows, backlog, flow) | <https://abov.github.io/courtconnect-ca/dashboard/ops> | <http://localhost:3000/courtconnect-ca/dashboard/ops> |
 | Usage (GoatCounter counts) | <https://abov.github.io/courtconnect-ca/dashboard/usage> | <http://localhost:3000/courtconnect-ca/dashboard/usage> |
 

@@ -8,7 +8,8 @@ description: Open, run or refresh the RacketConnect Evidence dashboards (data qu
 Production (GitHub Pages, rebuilt on every relevant push to main and daily 11:17 UTC; each page shows a "production build" stamp):
 - Operations (blocked PRs, failing workflows, backlog, flow; GitHub data): https://abov.github.io/courtconnect-ca/dashboard/ops
 - Usage (GoatCounter counts): https://abov.github.io/courtconnect-ca/dashboard/usage
-- Data quality scorecard: https://abov.github.io/courtconnect-ca/dashboard/
+- Data quality scorecard: https://abov.github.io/courtconnect-ca/dashboard/quality
+- All dashboards (landing page): https://abov.github.io/courtconnect-ca/dashboard/
 
 ## Run it locally (stamp reads "local build")
 ```bash
@@ -16,7 +17,7 @@ python ingestion/export_dashboard_data.py   # writes the git-ignored CSVs the pa
 cd dashboard && npm install                 # once
 npm run sources && npm run dev
 ```
-Open http://localhost:3000/courtconnect-ca/dashboard/usage (scorecard: `.../dashboard/`). Port 3000 unless the terminal says otherwise. Keep the dev server on localhost only (`dashboard/README.md`, "Known risks").
+Open http://localhost:3000/courtconnect-ca/dashboard/usage (scorecard: `.../dashboard/quality`; landing page: `.../dashboard/`). Port 3000 unless the terminal says otherwise. Keep the dev server on localhost only (`dashboard/README.md`, "Known risks").
 
 ## Operations page
 `python ingestion/export_ops_data.py` (also in `make dashboard-data`) reads GitHub through `gh api`; needs `gh` logged in. Its "now" is the build time. Titles, bodies and people never go on the page.

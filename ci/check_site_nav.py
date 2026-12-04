@@ -26,7 +26,7 @@ for page, own in PAGES.items():
 if len(set(shapes.values())) > 1:
     errors.append("the nav differs between pages (beyond aria-current): " + ", ".join(shapes))
 for href in re.findall(r'<a href="([^"#]+)', next(iter(shapes.values()), "")):
-    if not href.startswith("http") and not (APP / href.split("?")[0]).exists() and href != "./" and href != "dashboard/":
+    if not href.startswith("http") and not (APP / href.split("?")[0]).exists() and href != "./" and href not in ("dashboard/", "dashboard/quality"):
         errors.append(f"nav link target missing in app/: {href}")
 if not (APP / "site-nav.css").exists():
     errors.append("app/site-nav.css is missing")

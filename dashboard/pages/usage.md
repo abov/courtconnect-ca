@@ -132,7 +132,7 @@ This is a **local** build from your working copy. Production is at <https://abov
 
 {/if}
 
-[Map](https://abov.github.io/courtconnect-ca/) · [Data quality](https://abov.github.io/courtconnect-ca/dashboard/) · **Usage** · [Operations](https://abov.github.io/courtconnect-ca/dashboard/ops) · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Source](https://github.com/abov/courtconnect-ca)
+[Map](https://abov.github.io/courtconnect-ca/) · [Data quality](https://abov.github.io/courtconnect-ca/dashboard/quality) · [All dashboards](https://abov.github.io/courtconnect-ca/dashboard/) · **Usage** · [Operations](https://abov.github.io/courtconnect-ca/dashboard/ops) · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Source](https://github.com/abov/courtconnect-ca)
 
 What visitors do on the map, from anonymous GoatCounter counts (ADR 0013). No cookies, no visitor ids, no search text; every detail is a fixed list (sport, provider, city). Traffic is small and ad blockers hide some visits, so read the shapes and the order, not the exact numbers. Your own visits count unless you excluded your browser.
 
@@ -192,7 +192,7 @@ No provider-level link-outs counted yet.
 
 ## Where people find nothing
 
-Sports and searches that left the map empty are the next facility scans and data fixes. Cross-check a sport that shows up here against its status in the [data quality coverage table](https://abov.github.io/courtconnect-ca/dashboard/#where-the-data-is-thin).
+Sports and searches that left the map empty are the next facility scans and data fixes. Cross-check a sport that shows up here against its status in the [data quality coverage table](https://abov.github.io/courtconnect-ca/dashboard/quality#where-the-data-is-thin).
 
 {#if wanted_not_found.length > 0}
 
@@ -255,5 +255,5 @@ A feature at zero after a few weeks of traffic is a candidate to simplify or mov
 ## About these numbers
 
 - Source: GoatCounter site `courts`, rolled up by `ingestion/usage_daily.py` into `docs/usage_daily.csv` and `docs/usage_events.csv` (counts and dates only). The weekly `usage-refresh` workflow opens a PR with the new counts; the daily Pages build also pulls live views when the token is set.
-- Definitions of every event: [`docs/goat_analysis.md`](https://github.com/abov/courtconnect-ca/blob/main/docs/goat_analysis.md). Ask-box questions are on the [data quality page](https://abov.github.io/courtconnect-ca/dashboard/#are-people-finding-what-they-ask-for).
+- Definitions of every event: [`docs/goat_analysis.md`](https://github.com/abov/courtconnect-ca/blob/main/docs/goat_analysis.md). Ask-box questions are on the [data quality page](https://abov.github.io/courtconnect-ca/dashboard/quality#are-people-finding-what-they-ask-for).
 - Raw counts, referrers and browsers live in [GoatCounter](https://courts.goatcounter.com/) (owner login).
