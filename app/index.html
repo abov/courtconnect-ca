@@ -52,7 +52,7 @@
   #panel { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
   #sheetHandle { display: none; }   /* phones only, see the max-width: 800px block */
   #map { min-height: 0; }
-  /* Panel, top to bottom: header (logo + About), search row, tabs, sport + Filters (Play only), "or find by court size", find-people line, count + list. Phones: .top floats over the map (max-width: 800px block). */
+  /* Panel, top to bottom: header (logo + About), search row, tabs, sport + Filters (Play only; the Filters popover starts with "Find by court size"), find-people line, count + list. Phones: .top floats over the map (max-width: 800px block). */
   header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 16px; border-bottom: 2px solid var(--hi); }
   h1 { font: 800 19px/1.2 var(--font-head); letter-spacing: -.02em; margin: 0; color: var(--accent); display: flex; align-items: center; gap: 8px; }
   .infobtn { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: var(--accent); cursor: pointer; }
@@ -128,12 +128,8 @@
   .drop .mlist { border: 0; padding: 0; }
   .drop .allrow { font-weight: 600; }
   .dropfoot { display: none; justify-content: flex-end; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); }   /* phones only: holds Done */
-  /* The second way in, level with the sport picker: pick a sport above, or a court size here. */
-  .courtrow { display: flex; align-items: center; gap: 8px; }
-  .courtrow .or { flex: none; font-size: 13px; color: var(--muted); }
-  #modeCourt { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 39px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-  #modeCourt:hover { border-color: var(--accent); }
-  #modeCourt::after { content: ""; flex: none; width: 6px; height: 6px; margin-right: 2px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
+  /* "Find by court size" is the first row of the Filters popover: a second way in beside picking a sport. */
+  #modeCourt { font-size: 13px; text-align: left; }
   #filtersBtn { flex: none; min-height: 39px; border-radius: var(--r-sm); font-weight: 600; }
   #filtersBtn.on, #filtersBtn[aria-expanded=true] { background: var(--chip-on); border-color: var(--accent); }
   #clearFilters { flex: none; font-size: 13px; } #clearFilters[hidden] { display: none; }
@@ -156,6 +152,7 @@
   #filtersBox .chip[aria-pressed=true]::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 2.5px var(--bg); }
   #filtersBox .chip:hover::before { border-color: var(--accent); }
   #filtersBox .chip[hidden] { display: none; }
+  #filtersBox #filtersDone { min-height: 34px; padding: 4px 20px; border: 1px solid var(--accent); border-radius: var(--r-pill); background: var(--chip-on); font-weight: 600; } #filtersBox #filtersDone::before { display: none; }
   @media (pointer: coarse) { #filtersBox .chip, #filtersBox .frow > .k { min-height: 34px; } }
   .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; white-space: nowrap; }
   .badge.c { color: var(--ok); border-color: var(--ok); } .badge.p { color: var(--accent); border-color: var(--accent); }
@@ -284,7 +281,7 @@
   /* Touch: every standalone control gets a 44 px target (the `.searchrow` chip rule above is more specific than the generic coarse rule, so it is repeated here). Text links inside popup lines keep their look and grow only their hit area. */
   @media (pointer: coarse) {
     button.link, #listbar .link { min-height: 44px; padding-left: 8px; padding-right: 8px; }
-    #modeCourt, .frow > .k, .frow .chip, #activeRow .chip, .watchrow select { min-height: 44px; }
+    .frow > .k, .frow .chip, #activeRow .chip, .watchrow select { min-height: 44px; }
     .maplibregl-popup-content button.share, .maplibregl-popup-content a.btn { min-height: 44px; }
     .maplibregl-popup-content a.btn { display: inline-flex; align-items: center; }
     .maplibregl-popup-content p a:not(.btn):not(.act) { display: inline-block; padding: 13px 4px; margin: -13px -4px; }
@@ -324,7 +321,7 @@
     .dropfoot { display: flex; }
     #filtersBox { position: fixed; top: auto; bottom: 0; left: 0; right: 0; max-height: 72vh; max-height: 72dvh; padding: 12px 12px 0; border-radius: var(--r-md) var(--r-md) 0 0; }
     .filtfoot { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
-    .msel > summary, #modeCourt { font-size: 15px; }
+    .msel > summary { font-size: 15px; } #modeCourt { font-size: 14px; }
     #count { padding-left: 14px; padding-right: 14px; }
     #list button { padding-left: 10px; padding-right: 14px; }
     #mapkey .legend { padding-left: 14px; padding-right: 14px; }
@@ -406,6 +403,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <button class="chip" id="filtersBtn" type="button" aria-expanded="false" aria-controls="filtersBox"><span id="moreLabel">Filters</span></button>
       <button class="link" id="clearFilters" type="button" hidden>Clear</button>
     <div id="filtersBox" role="group" aria-label="Filters" hidden>
+      <div class="frow"><span class="k">Size</span><button class="link" id="modeCourt" type="button" aria-haspopup="dialog">Find by court size</button></div>
       <div class="frow"><span class="k">Who</span>
         <div class="chips" id="chipsInfo" role="group" aria-label="Who can play, and open now">
           <button class="chip" data-k="public" aria-pressed="false">Public</button>
@@ -478,7 +476,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <div class="filtfoot"><button class="chip" id="filtersDone" type="button">Done</button></div>
     </div>
     </div>
-    <div class="courtrow"><span class="or">or</span><button id="modeCourt" type="button" aria-haspopup="dialog">Find by court size</button></div>
     <div class="chips playonly" id="activeRow" role="group" aria-label="Filters on: tap one to turn it off" hidden></div>
     <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
     <div class="watchrow watchonly">
@@ -2400,7 +2397,7 @@ function initControls() {
   $("modePlay").addEventListener("click", () => setMode("play"));
   $("modeTrips").addEventListener("click", () => setMode("trips"));   // stay-and-play trips (ADR 0036)
   $("modeWatch").addEventListener("click", () => setMode("watch"));   // one view: dated events to watch and recurring get-togethers to join
-  $("modeCourt").addEventListener("click", () => openCourt("sport"));
+  $("modeCourt").addEventListener("click", () => { closeFilters(false); openCourt("sport"); });
   // The sport list drops over the panel: a click or tab elsewhere, or Escape, closes it.
   document.addEventListener("pointerdown", e => { if (!$("sportBox").contains(e.target)) $("sportBox").open = false; });
   $("sportBox").addEventListener("focusout", e => { if (e.relatedTarget && !$("sportBox").contains(e.relatedTarget)) $("sportBox").open = false; });
