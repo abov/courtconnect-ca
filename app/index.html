@@ -152,6 +152,14 @@
   #filtersBox .chip[aria-pressed=true]::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 2.5px var(--bg); }
   #filtersBox .chip:hover::before { border-color: var(--accent); }
   #filtersBox .chip[hidden] { display: none; }
+  /* Rarely used rows (Sport type, Listing) fold behind one line; it opens by itself while one of them is on. Offers stays out in the open. */
+  #moreFilters > summary { display: flex; align-items: center; gap: 6px; min-height: 28px; color: var(--accent); font-size: 12.5px; font-weight: 600; cursor: pointer; list-style: none; }
+  #moreFilters > summary::-webkit-details-marker { display: none; }
+  #moreFilters > summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); }
+  #moreFilters[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
+  #whenBox { margin-top: 4px; align-items: center; } #whenBox select, #whenBox input { width: auto; flex: none; min-height: 30px; padding: 3px 8px; font-size: 13px; }
+  .morerows { display: grid; gap: 2px; padding-top: 2px; }
+  @media (pointer: coarse) { #moreFilters > summary { min-height: 38px; } }
   #filtersBox #filtersDone { min-height: 34px; padding: 4px 20px; border: 1px solid var(--accent); border-radius: var(--r-pill); background: var(--chip-on); font-weight: 600; } #filtersBox #filtersDone::before { display: none; }
   @media (pointer: coarse) { #filtersBox .chip, #filtersBox .frow > .k { min-height: 34px; } }
   .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; white-space: nowrap; }
@@ -413,6 +421,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
         <p class="meta" id="openNote" hidden>Open now uses hours posted on OpenStreetMap, which RacketConnect has not checked, and ignores holidays. Places with no posted hours (most courts) are left out, not closed.</p>
       </div>
       <div class="frow"><span class="k">When</span>
+        <div>
         <div class="chips" id="chipsWhen" role="group" aria-label="Open play today or tonight, or open at a chosen time">
           <button class="chip" data-k="opentoday" aria-pressed="false" title="Places with an open play or drop-in session still to come today, per a schedule posted on an official page, on the place's own clock">Open play today</button>
           <button class="chip" data-k="opentonight" aria-pressed="false" title="Open play still on at or after 5 pm today, on the place's own clock">Open play tonight</button>
@@ -422,6 +431,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
           <select id="whenDay" aria-label="Day"><option value="0">Mon</option><option value="1">Tue</option><option value="2">Wed</option><option value="3">Thu</option><option value="4">Fri</option><option value="5">Sat</option><option value="6">Sun</option></select>
           <input type="time" id="whenTime" value="15:30" aria-label="Time">
           <select id="whenZone" aria-label="Whose clock"><option value="me">My time</option><option value="court">Each place's time</option></select>
+        </div>
         </div>
         <p class="meta" id="whenNote" hidden></p>
       </div>
@@ -472,6 +482,8 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
         </div>
         <p class="meta" id="noprog" hidden></p>
       </div>
+      <details id="moreFilters"><summary>More filters</summary>
+      <div class="morerows">
       <div class="frow" id="tierBox"><span class="k">Sport type</span>
         <div class="chips" id="tiers" role="group" aria-label="How organized the sport is (inferred from the sport sheet)">
           <button class="chip" type="button" data-t="1" aria-pressed="false" title="Sports with a world federation and organized competition (inferred)">Established</button>
@@ -486,6 +498,8 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
           <button class="chip" data-k="named" aria-pressed="false">Named only</button>
         </div>
       </div>
+      </div>
+      </details>
       <div class="filtfoot"><button class="chip" id="filtersDone" type="button">Done</button></div>
     </div>
     </div>
@@ -1925,6 +1939,7 @@ function renderActive() {
   syncSurface(); renderActiveRow();
   const any = state.mode === "play" && (state.sport >= 0 || multiOn() || state.solo || state.tier || state.text || state.on.size || state.offers.size);
   $("clearFilters").hidden = !any;
+  if (state.tier || state.on.has("web") || state.on.has("named")) $("moreFilters").open = true;   // an active filter opens the fold (it also shows as a chip above)
   const nOn = state.mode === "play" ? filtersOn() : 0;   // filters are play-only; Events and Vacations have no Filters button
   $("moreLabel").textContent = nOn ? "Filters (" + nOn + " on)" : "Filters";
   $("filtersBtn").classList.toggle("on", nOn > 0);
