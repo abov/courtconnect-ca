@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ingestion"))
 from rawdir import raw_dir  # noqa: E402  shared data/raw of the main checkout
 STALE_OPENING_DAYS = 90    # same window as assert_opening_status_fresh
+STALE_SEARCH_DAYS = 120   # same window as assert_search_interest_fresh
 EXTRACT_MAX_DAYS = 30      # 35-day freshness SLA: warn before it breaches
 EVENT_CHECK_MAX_DAYS = 14  # "oldest upcoming-event check" SLA
 PR_WAIT_HOURS = 24
@@ -137,6 +138,10 @@ def seed_items(today):
         d = days_since(r.get("verified_on", ""), today)
         if d is not None and d > STALE_OPENING_DAYS:
             items.append(f"opening status '{r['venue_key']}' last verified {d} days ago: open, still coming, or delete the row")
+    si = [days_since(r.get("exported_on", ""), today) for r in read_csv("transform/seeds/search_interest.csv")]
+    si = [d for d in si if d is not None]
+    if si and min(si) > STALE_SEARCH_DAYS:
+        items.append(f"search interest seed is {min(si)} days old: run `make interest-refresh` at home (Trends blocks cloud IPs; docs/search_interest_plan.md)")
     for r in read_csv("transform/seeds/venue_leads.csv"):
         if r.get("status") in ("resolved", "rejected"):
             continue
