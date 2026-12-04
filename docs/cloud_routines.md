@@ -1,6 +1,6 @@
 # Scheduled runs in the cloud (owner 2026-11-01; live 2026-11-02)
 
-The twice-monthly chain and the quarterly search-interest refresh run as cloud routines at https://claude.ai/code/routines. They are **enabled** and the local scheduled tasks were deleted by the owner on 2026-11-02, so these are the only copies (a local and a cloud run on the same day would open two tournament PRs). A cloud run starts from a clean clone, so it has no raw data, no built-in browser, no `.env` and no local `gh` login.
+The twice-monthly chain runs as cloud routines (the quarterly search-interest routine is retired: run `make interest-refresh` at home) at https://claude.ai/code/routines. They are **enabled** and the local scheduled tasks were deleted by the owner on 2026-11-02, so these are the only copies (a local and a cloud run on the same day would open two tournament PRs). A cloud run starts from a clean clone, so it has no raw data, no built-in browser, no `.env` and no local `gh` login.
 
 | Routine | id | Cron (America/Los_Angeles) |
 |---|---|---|
