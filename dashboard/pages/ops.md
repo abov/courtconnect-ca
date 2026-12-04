@@ -137,7 +137,7 @@ select cast(date as date) as date, open_now from courtconnect.issues order by 1
 
 > **{build[0].env} build** · built {build[0].built_at} · commit {build[0].commit} · GitHub data read {meta[0].generated_at}
 
-[Map](https://abov.github.io/courtconnect-ca/) · [Data quality](https://abov.github.io/courtconnect-ca/dashboard/) · [Usage](https://abov.github.io/courtconnect-ca/dashboard/usage) · **Operations** · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Source](https://github.com/abov/courtconnect-ca)
+[Map](https://abov.github.io/courtconnect-ca/) · [Data quality](https://abov.github.io/courtconnect-ca/dashboard/quality) · [All dashboards](https://abov.github.io/courtconnect-ca/dashboard/) · [Usage](https://abov.github.io/courtconnect-ca/dashboard/usage) · **Operations** · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Source](https://github.com/abov/courtconnect-ca)
 
 How the project is run, not what it holds: open pull requests and issues, workflow health, and how fast work flows through. It is read from GitHub when the page is built (every push to main that touches the dashboard, and daily), so "now" means "at the build time above". Only numbers, ages, labels and check names appear; no titles, bodies or people.
 
@@ -292,4 +292,4 @@ No open issues.
 ## About these numbers
 
 - Source: GitHub REST API via `ingestion/export_ops_data.py`; definitions and limits in `docs/ops_metrics.md` and `dashboard/README.md`.
-- Not covered: Claude token cost and session activity (local logs only, `make agent-activity`), build-step timings inside dbt (`make ops-metrics`), and data health ([data quality page](https://abov.github.io/courtconnect-ca/dashboard/), Elementary).
+- Not covered: Claude token cost and session activity (local logs only, `make agent-activity`), build-step timings inside dbt (`make ops-metrics`), and data health ([data quality page](https://abov.github.io/courtconnect-ca/dashboard/quality), Elementary).

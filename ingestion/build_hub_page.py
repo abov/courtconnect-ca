@@ -127,7 +127,7 @@ def convert(md, doors=False):
 NAV = """<nav class="site-nav" aria-label="RacketConnect pages">
       <a href="./">Map</a>
       <a href="how-its-built.html">How it&rsquo;s built</a>
-      <a href="dashboard/">Data quality</a>
+      <a href="dashboard/quality">Data quality</a>
       <a href="hub.html" aria-current="page">Hub</a>
       <a href="run-history.html">Run history</a>
       <a href="https://github.com/abov/courtconnect-ca">Source</a>
