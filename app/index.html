@@ -422,9 +422,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       </div>
       <div class="frow"><span class="k">When</span>
         <div>
-        <div class="chips" id="chipsWhen" role="group" aria-label="Open play today or tonight, or open at a chosen time">
-          <button class="chip" data-k="opentoday" aria-pressed="false" title="Places with an open play or drop-in session still to come today, per a schedule posted on an official page, on the place's own clock">Open play today</button>
-          <button class="chip" data-k="opentonight" aria-pressed="false" title="Open play still on at or after 5 pm today, on the place's own clock">Open play tonight</button>
+        <div class="chips" id="chipsWhen" role="group" aria-label="Open at a chosen time">
           <button class="chip" data-k="atwhen" aria-pressed="false" title="Places with open play, or posted hours, that cover the day and time you pick">Open at a time</button>
         </div>
         <div class="chips" id="whenBox" hidden>
@@ -865,8 +863,6 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   if (state.on.has("web") && !v.w) return false;
   if (state.on.has("named") && v.q === "u") return false;
   if (state.on.has("opennow") && !(hoursNow(v) || {}).open) return false;
-  if (state.on.has("opentoday") && !opEntries(v, sport).some(e => ((OpenPlay.today(DATA.hours[e[1]], new Date()) || {}).ranges || []).length)) return false;
-  if (state.on.has("opentonight") && !opEntries(v, sport).some(e => ((OpenPlay.tonight(DATA.hours[e[1]], new Date()) || {}).ranges || []).length)) return false;
   if (state.on.has("atwhen") && !whenAt(v, sport)) return false;
   if (state.offers.size && (noPrograms(sport) || ![...state.offers].some(c => v.o.includes(c)))) return false;
   if (state.text && !textOff && !textMatch(v.t)) return false;
@@ -1910,7 +1906,7 @@ function readHash() {
   // old #mode=walls links land on the wall sport
   const s = p.get("sport") || (p.get("mode") === "walls" ? "1-wall Paddleball" : ""); if (s) setPicked(s.split("|").map(n => sports.findIndex(x => x.n === n)));   // "Tennis|Padel" = several sports
   if (["1", "all", "one", "three"].includes(p.get("solo"))) { state.solo = true; state.soloPub = p.get("pub") === "1"; setPicked([]); }   // old links split the wall types (one / three): hitting alone shows them all now
-  for (const k of (p.get("on") || "").split(",")) if (k) state.on.add(k);
+  for (const k of (p.get("on") || "").split(",")) if (k && k !== "opentoday" && k !== "opentonight") state.on.add(k);   // retired keys in old links are ignored
   state.today = p.get("today") === "1";
   state.age = [...$("ageSel").options].some(o => o.value === p.get("age")) ? +p.get("age") : 0;
   for (const c of (p.get("offer") || "")) if (OFFER[c]) state.offers.add(c);
@@ -1944,7 +1940,7 @@ const closeFilters = refocus => { if ($("filtersBox").hidden) return; setFilters
 const filtersOn = () => state.on.size + state.offers.size + (state.tier ? 1 : 0);
 // Segmented controls (Lights, Cost): one pick per group, "Any" clears it. They still write the same state.on keys, so links, presets and counts are unchanged.
 const SEGS = {lights: ["lit", "litinf", "unlit", "litunk"], fee: ["free", "paid", "feeunk"]};
-const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members: "Private / members", opennow: "Open now", opentoday: "Open play today", opentonight: "Open play tonight", atwhen: "Open at a time", sand: "Sand / beach", clay: "Clay", grass: "Grass", hard: "Hard", lit: "Lit (tagged)", litinf: "Lit (inferred, indoor)", unlit: "Unlit (tagged)", litunk: "Lights not stated", free: "Free", paid: "Paid", feeunk: "Cost not stated", web: "Has website", named: "Named only", setunk: "Indoor/outdoor not stated"};
+const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members: "Private / members", opennow: "Open now", atwhen: "Open at a time", sand: "Sand / beach", clay: "Clay", grass: "Grass", hard: "Hard", lit: "Lit (tagged)", litinf: "Lit (inferred, indoor)", unlit: "Unlit (tagged)", litunk: "Lights not stated", free: "Free", paid: "Paid", feeunk: "Cost not stated", web: "Has website", named: "Named only", setunk: "Indoor/outdoor not stated"};
 // The filters that are on, as one removable chip each, shown even while the Filters box is folded. Sport and search text already show in their own boxes.
 function renderActiveRow() {
   const row = $("activeRow"); if (!row) return;
@@ -1978,8 +1974,8 @@ function syncControls() {
   $("litInfRow").hidden = !(state.on.has("lit") || state.on.has("litinf"));
   $("openNote").hidden = !state.on.has("opennow");
   $("whenBox").hidden = !state.on.has("atwhen");
-  const wn = $("whenNote"); wn.hidden = !(state.on.has("atwhen") || state.on.has("opentoday") || state.on.has("opentonight"));
-  wn.textContent = (state.on.has("atwhen") ? "Open at a time: open play per a schedule posted on an official page, or hours posted on OpenStreetMap (unchecked), at the day and time you pick" + ($("whenZone").value === "me" && USER_ZONE ? " on your clock (" + USER_ZONE.replace(/_/g, " ") + ")" : ", read on each place's own clock") + ". Open is not bookable: check the place's page for court booking. " : "") + "Open play today/tonight use each place's own clock. Places without a posted schedule are left out, not closed. Holidays are not applied.";
+  const wn = $("whenNote"); wn.hidden = !state.on.has("atwhen");
+  wn.textContent = (state.on.has("atwhen") ? "Open at a time: open play per a schedule posted on an official page, or hours posted on OpenStreetMap (unchecked), at the day and time you pick" + ($("whenZone").value === "me" && USER_ZONE ? " on your clock (" + USER_ZONE.replace(/_/g, " ") + ")" : ", read on each place's own clock") + ". Open is not bookable: check the place's page for court booking. " : "") + "Places without a posted schedule are left out, not closed. Holidays are not applied.";
   $("todayChip").setAttribute("aria-pressed", state.today); $("todayNote").hidden = !state.today;
   $("ageSel").value = String(state.age); $("ageSel").classList.toggle("on", !!state.age); $("ageNote").hidden = !state.age;
   for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", state.offers.has(b.dataset.o));
