@@ -15,6 +15,7 @@ Moved out of `CLAUDE.md` on 2026-11-17 so every session does not load it (token 
 - `make push-data`   after extract + load: dry-run list of what differs from the `raw-data` release of this repo; `ARGS=--push` uploads the changes (`ingestion/push_data_bundle.py`; refuses files that shrank >10% unless `--force`)
 - `make check-links` / `make check-websites`   verify link-outs / flag dead venue sites
 - `make check-pages`   list verified pages that changed or vanished since the last look (conditional requests + text hash, no model); recheck only those
+- `python ingestion/watch_event_pages.py --list`   the tournament source pages the weekly Action watches (`--snapshot FILE` runs it once; `docs/tools_and_strategies.md`)
 - `make reconfirm`   re-read the own pages of hand-added venues confirmed 28+ days ago; re-dates only rows whose page still names the place and its sport, queues the rest in `data/raw/reconfirm_queue.csv` (`ARGS="--dry-run"`; run from a home connection, then build + `make app-data`). GitHub runs it monthly (`venue-recheck.yml`) and opens a PR
 - `make setting-recheck`   re-read the own pages behind setting, surface and court rows (oldest 28+ days first, cap 50): re-dates a row only when its page still states the value; leads for pages that no longer say it (`ARGS="--dry-run"`; home connection, then build + `make app-data`)
 - `make setting-trend`   append each region's indoor / outdoor / unknown buckets to `docs/setting_buckets_trend.csv` and print swing warnings (after `make build`; warnings only)
