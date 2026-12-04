@@ -1,6 +1,6 @@
 # Working practices
 
-Moved out of `CLAUDE.md` on 2026-11-17 (token efficiency: `CLAUDE.md` is re-read every turn; this file is read when needed). `CLAUDE.md` keeps a short version of each rule; this is the full text. Priorities and dated detail are in [`status.md`](status.md).
+`CLAUDE.md` is re-read every turn, so it keeps a short version of each rule; this file is the full text, read when needed. Priorities and dated detail are in [`status.md`](status.md).
 
 ## Build and databases
 - Build: `.venv/Scripts/dbt build --project-dir transform --profiles-dir transform` (no `make` in Git Bash; run `dbt deps` with the same flags once per checkout first, it installs Elementary, `docs/data_observability.md`). A new worktree has no `courtconnect.duckdb`: run `python ingestion/fresh_db.py` (`make fresh-db`; ~1 min, loads the shared raw CSVs and runs the full dbt build) instead of copying one. Raw CSVs live in ONE shared folder, the main checkout's `data/raw` (`ingestion/rawdir.py`; override with `COURTCONNECT_DATA_DIR`): extract/load scripts from any worktree read and write it, and `load_raw.py` refuses to shrink a table by more than 10% unless `--force`.
@@ -8,10 +8,17 @@ Moved out of `CLAUDE.md` on 2026-11-17 (token efficiency: `CLAUDE.md` is re-read
 - Dirty main checkout: `git worktree add ../x -b branch origin/main`, use the main `.venv`.
 
 ## Shipping
-- Commit `app/data/venues.json` after `make app-data`. `pages.yml` deploys by itself when a merge to main touches `app/**` (or the workflow); check the latest run after merging (a newer run cancels an older one). `gh workflow run pages.yml` still runs it by hand. Confirm a PR is MERGED before calling it shipped.
-- Before starting a task: `git fetch`, check `git log origin/main --since=1.day --oneline` and `gh pr list`, so you don't redo work another session already landed (2026-10-17: city fill and the Padel guard-rail test were each built twice).
+- Exports (today's flow; the P0 export-release work may change it, see `docs/export_workflow.md`): a seed or model PR does not need `app/data/venues.json`: after the merge `export-venues.yml` re-exports and opens a PR, which merges once `dbt-build` is green. Commit `venues.json` yourself (`make app-data`, then `ci/check_export_fresh.py`) for a new region or sport, a monthly refresh, a new watch event, social series, racket vacation or `sport_also_played` row (that CI check fails without it), or when it must be live today. `pages.yml` deploys by itself when a merge to main touches `app/**` (or the workflow); check the latest run after merging (a newer run cancels an older one); `gh workflow run pages.yml` runs it by hand. Confirm a PR is MERGED before calling it shipped.
+- Before starting a task: `git fetch`, check `git log origin/main --since=1.day --oneline` and `gh pr list`, so you don't redo work another session already landed.
 - Before EVERY push (owner 2026-11-12): `git fetch`, rebase onto `origin/main`, run the local CI checks (build, `ci/check_export_fresh.py`, `ci/check_docs_hub.py`), fix what fails, then push. `.githooks/pre-push` enforces the cheap part (enable: `git config core.hooksPath .githooks`).
-- Avoid merge conflicts (`docs/merge_conflicts.md`): run `python ingestion/setup_git.py` once per clone (rerere + venues.json merge driver). Sync with main (rebase or merge) right before opening and again before merging a PR. `app/data/venues.json` is generated, one venue per line: the driver merges it and rebuilds its meta line; after any merge still rebuild (`dbt build`), re-run `make app-data` and `ci/check_export_fresh.py`. On a real conflict take main's copy, rebuild, re-export, commit; never hand-resolve it. Append-only logs and seeds merge with `union` (`.gitattributes`): a duplicate row after a merge shows up as a unique-test failure; delete the stale one.
+- Avoid merge conflicts (`docs/merge_conflicts.md`): run `python ingestion/setup_git.py` once per clone (rerere + venues.json merge driver). Sync with main (rebase or merge) right before opening and again before merging a PR. `app/data/venues.json` is generated, one venue per line: the driver merges it and rebuilds its meta line. If your PR commits it, rebuild and re-run `make app-data` and `ci/check_export_fresh.py` after any merge. On a real conflict take main's copy, rebuild, re-export, commit; never hand-resolve it. Append-only logs and seeds merge with `union` (`.gitattributes`): a duplicate row after a merge shows up as a unique-test failure; delete the stale one.
+
+## Data seeds (all edits go in `transform/seeds/`, then `make build`)
+Rows that assert a fact keep `evidence` (quoted from the page) and `verified_on`.
+- `manual_venues.csv`: venues no dataset knows. `venue_actions.csv`: link-outs. `watch_events.csv`: https links only. `place_sport_overrides.csv`: confirm or reject uncertain sport matches. `sport_aliases.csv`.
+- `closed_places.csv`: Overture places that no longer exist but are still listed open (`place_id` + `evidence` + `verified_on`).
+- `venue_court_counts.csv`: a person's court count for one sport at a venue where OSM's is wrong (`venue_id` + pin `lat`/`lon`).
+- `venue_setting.csv`: indoor/outdoor/covered/both as stated on the venue's own page, for OSM/Overture pins (app id or `venue_id` + pin `lat`/`lon`, optional `sport`). `venue_surface.csv`: hard/clay/grass/turf/sand, same keys.
 
 ## Standing rules after data work
 - Street addresses: after every extract run `ingestion/reverse_geocode_blanks.py` (+ build, `make app-data`); run `extract_osm_parents.py` after each OSM refresh. Home-like pins never get an inferred street.

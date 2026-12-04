@@ -25,7 +25,7 @@ Goal: add courts that gyms and athletic clubs host (racquetball first; also squa
 2. Skip clubs already on the map for that sport (match by address/name in `marts.mart_venue_finder`).
 3. Geocode, write rows to `manual_venues.csv` (CRLF endings!) and a `venue_actions.csv` link-out to the club page (keep `verified_on` + `evidence`).
 4. `dbt build --select` narrow check, then full build once; `make app-data`; commit `app/data/venues.json`; `pages.yml` deploys by itself after merge; check the run.
-5. Record closed/unclear clubs in `venue_leads.csv`, update the table above and "Current status".
+5. Record closed/unclear clubs in `venue_leads.csv`, update the table above.
 
 ## Open questions
 - Should gym courts be on the map by default or behind a "gyms/clubs" filter? Decide with the owner after chain 1 (could be hundreds of pins).
