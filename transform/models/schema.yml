@@ -586,6 +586,10 @@ seeds:
       - name: verified_on
         tests: [not_null]
 
+  - name: stg_open_play_schedule
+    description: Open play / drop-in windows from open_play_schedule.csv, trimmed and typed (times are venue-local HH:MM, weekdays a semicolon list).
+  - name: mart_open_play_schedule
+    description: Open play windows keyed by the map's venue id (hand-added venues merged into an OSM/Overture venue resolve to it), with an is_stale flag at 90 days; read by the app export.
   - name: venue_opening_status
     description: >
       Hand-added venues (manual_venues, by venue_key) that are confirmed but NOT OPEN YET. The map still shows them, with a hollow pin and an
