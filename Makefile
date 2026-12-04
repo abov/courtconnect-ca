@@ -5,7 +5,7 @@ STATES = $(shell $(PY) -c "import sys; sys.path.insert(0, 'ingestion'); import o
 RAW = $(shell $(PY) ingestion/rawdir.py)   # shared raw-CSV folder: the main checkout's data/raw, even from a worktree
 
 # Without this, `make app` and `make docs` see the app/ and docs/ directories and report "up to date".
-.PHONY: setting-recheck setting-trend extract-court-buildings rank-rechecks check-pages reconfirm find-websites setup extract fetch-data fetch-export push-data fresh-db extract-boundaries extract-boundaries-mx extract-boundaries-ca city-boundaries extract-addresses reverse-geocode extract-places search-terms extract-osm extract-walls extract-la sport-map sync-sports check-websites load deps build build-changed observability ops-metrics agent-activity demo refresh docs app-data changes app report check-links rank-review eval-match quality dashboard-data stats hub usage interest market-snapshot sync-reports setting-reports issues feedback ask-feedback exception-queue
+.PHONY: setting-recheck setting-trend extract-court-buildings rank-rechecks check-pages reconfirm find-websites setup extract fetch-data fetch-export push-data fresh-db extract-boundaries extract-boundaries-mx extract-boundaries-ca city-boundaries extract-addresses reverse-geocode extract-places search-terms extract-osm extract-walls extract-la sport-map sync-sports check-websites load deps build build-changed observability ops-metrics agent-activity demo refresh docs app-data changes app report check-links rank-review eval-match quality dashboard-data stats hub usage interest interest-refresh market-snapshot sync-reports setting-reports issues feedback ask-feedback exception-queue
 
 setup:            ## one-time: create venv and install deps
 	$(PY) -m venv .venv && .venv/bin/pip install -r requirements.txt || .venv/Scripts/pip install -r requirements.txt
@@ -180,6 +180,9 @@ ask-feedback:     ## load the questions visitors sent from the ask box into raw.
 	$(DBT) build --select stg_ask_feedback mart_ask_feedback
 interest:         ## print Google Trends search interest vs venues per metro and write docs/search_interest_vs_coverage.csv for the dashboard (docs/search_interest_plan.md; re-export the seed about quarterly)
 	$(PY) ingestion/search_interest_report.py
+
+interest-refresh: ## re-read Google Trends in a local browser window and rewrite the search_interest seed (home connection; docs/search_interest_plan.md)
+	$(PY) ingestion/search_interest_refresh.py
 
 market-snapshot:  ## append today's venue counts (city x sport) to docs/market_snapshots.csv; run once per refresh after dbt build
 	$(PY) ingestion/snapshot_market.py
