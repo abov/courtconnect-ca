@@ -25,7 +25,7 @@ Rules (CLAUDE.md "Merging", owner 2026-11-16): merge once `dbt-build` is green; 
 
 ## 3. Merge (as soon as dbt-build is green)
 1. Sync with main again right before merging (rebase/merge; on a `venues.json` conflict take main's copy and re-export).
-2. `gh pr merge <n> --squash --admin`, only when the sole blocker is the review rule (no reviewers yet). Cloud session: `gh api -X PUT repos/abov/courtconnect-ca/pulls/<n>/merge -f merge_method=squash` (no `--admin`; a refusal because only the review rule blocks is the owner's call, say so).
+2. `gh pr merge <n> --squash`. No `--admin`: `enforce_admins` is on for `main` (owner 2026-12-04); never switch branch protection off unless the owner asks. Cloud session: `gh api -X PUT repos/abov/courtconnect-ca/pulls/<n>/merge -f merge_method=squash`. If GitHub refuses the merge, leave the PR open and say why.
 3. Confirm the PR state is MERGED (`gh pr view <n> --json state`; cloud: `gh api repos/abov/courtconnect-ca/pulls/<n> --jq .merged`). Do not call it shipped before that.
 4. If the merge touched `app/**` or `pages.yml`: `gh run list --workflow pages.yml --limit 3` (cloud: `gh api repos/abov/courtconnect-ca/actions/workflows/pages.yml/runs?per_page=3`); a newer run cancels an older one, so check the latest. Run `gh workflow run pages.yml` only if no run started.
 5. Check the live site as text (no screenshots): <https://abov.github.io/courtconnect-ca/>, with `get_page_text`/WebFetch for the changed thing.

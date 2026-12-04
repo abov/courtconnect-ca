@@ -2,7 +2,7 @@
 
 > **Retired 2026-12-01 (owner):** `.github/workflows/agent-merge-gate.yml` is deleted. Agents open PRs; a session or person merges once `dbt-build` is green. This page is kept as the record of why the gate was built and what its gaps were; "How the gate works" and the gate-specific gaps are history. The weekly audit (gap 4) and the kill switch still apply.
 >
-> **Added 2026-12-04:** CI now runs `ci/check_new_links.py` (risky-shaped or bulk new links fail). It narrows gap 1 for links only; export content is still not rebuilt in CI, admins can still bypass the required check, and routine token scope is still unchecked.
+> **Added 2026-12-04:** CI now runs `ci/check_new_links.py` (risky-shaped or bulk new links fail). It narrows gap 1 for links only; export content is still not rebuilt in CI, and routine token scope is still unchecked. `enforce_admins` was turned on the same day, with limits (gap 7).
 
 Written 2026-10-29 from reading `.github/workflows/agent-merge-gate.yml`, `ci/check_refresh_diff.py`, `.github/workflows/issue-to-pr.yml`, ADR 0019, the repo variables and branch protection (read-only `gh` calls). It is a design review, not a penetration test. Where a gap is listed, the code was checked; nothing was exploited.
 
@@ -35,7 +35,7 @@ An agent opens a PR from a `claude/refresh-*` branch. When `ci` passes, a workfl
 4. **Partly closed 2026-11-22: weekly audit digest and stalled-chain alert.** `.github/workflows/weekly-audit.yml` (Mondays, `ci/weekly_audit.py`, offline test `ci/test_weekly_audit.py`) opens one issue: merged PRs that touched guarded paths (the ADR 0019 R3 list), PRs merged without a green `dbt-build`, and a reproducible 10% sample (minimum 5) to spot-check; it fails the run, so GitHub emails the owner, when no `claude/tournaments-*` or `claude/refresh-*` PR exists in 20 days. Still open: the second-model re-check of sampled facts (needs the ADR 0017 page reader), and the digest runs on GitHub's schedule, which pauses after 60 days without repo activity (not an issue while PRs merge daily). First dry run (week 48, 120 merged PRs) listed 32 guarded-path PRs and 2 PRs merged without a green `dbt-build` (#782, #878); nobody has looked into why yet.
 5. **Low: the branch name is coupled to a prefix.** The gate matches `claude/refresh-*`, the refresh agent uses it, but the monthly runbook uses `claude/monthly-YYYY-MM`. That PR is outside the gate, which is safe, but the two will drift unless one name is chosen.
 6. **Low: token and machine blast radius is unverified.** The agent runs on the owner's machine. ADR 0019 wants a fine-grained bot token (contents and pull requests only); I did not check which token is in use. A stolen token could push an allowlisted branch.
-7. **Low: no concurrency control and admin bypass.** Two refresh PRs could race (the runbook limits it to one), and `enforce_admins` is off, which the owner relies on for `--admin` merges.
+7. **Low: no concurrency control; admin bypass partly closed 2026-12-04.** Two refresh PRs could race (the runbook limits it to one). The owner turned on `enforce_admins` for `main` (required check `dbt-build`, 0 approvals, no rulesets), so `gh pr merge --admin` no longer skips the check. Limits: an admin token can still switch the protection off, and a PR can edit `.github/workflows/ci.yml`, so a green `dbt-build` only proves what that PR's own workflow ran.
 
 ## Suggested order
 1. ~~Extend `check_refresh_diff.py` to diff every top-level array and cap new URLs.~~ Done 2026-10-29 (gaps 2 and 3).
