@@ -154,8 +154,9 @@ def main() -> None:
     unpack(src, dest)
     missing = missing_region_files(dest)
     if missing:   # 2026-12-01: no osm_courts_bc.csv, so BC exported 334 venues instead of 1,272
-        print("WARNING: raw region files missing (push them to courtconnect-data raw/; venues.json export will refuse "
-              "the drop): " + ", ".join(missing))
+        print("WARNING: raw region files missing (refresh the raw-data release from the checkout that holds data/raw: "
+              "make push-data ARGS=--push, i.e. python ingestion/push_data_bundle.py --push; venues.json export will "
+              "refuse the drop): " + ", ".join(missing))
 
     if importlib.util.find_spec("dbt") is None:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")], check=True)
