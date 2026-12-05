@@ -22,6 +22,7 @@ Each part is gated on the one before it (`docs/tournament_run_parts.md`).
 - Parts 1-4: `abov/courtconnect-data` removed from sources, outcomes and prompt; the prompt's Repos and Setup lines now describe `abov/courtconnect-ca` and the `raw-data` release.
 - Parts 4b, 4c, 4d, 5: `abov/courtconnect-ca` attached as a source (no outcomes/branch entry); tools set to Bash, Read, Write, Edit, Glob, Grep, WebFetch, WebSearch. Prompts, schedules and who merges unchanged. No model is set on these four (pinning to Sonnet 5.5 is an optional owner step).
 - The disabled search-interest routine was not part of this edit and still lists `abov/courtconnect-data`.
+- Second edit the same day, with its own one-time approval: the GitHub line in the prompts of Parts 1-4 now tests access with `gh api repos/abov/courtconnect-ca --jq .name` instead of `gh auth status` (Part 4b's wording). Nothing else changed; checked by `get`; none was run.
 - The owner reports that the Claude GitHub App is now limited to `courtconnect-ca` (not checked).
 - **Not yet proven:** that a run with this setup can clone, download the release and push. The first scheduled test is 2026-12-15 (4c and 4d next run on 2027-01-01).
 
