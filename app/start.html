@@ -129,6 +129,11 @@
       </div>
       <p class="q" id="sportQ">Which sport? <span>Pick any, or none for all</span></p>
       <div class="chips" id="sports" role="group" aria-labelledby="sportQ"></div>
+      <label class="q" for="sq" style="margin-top:14px">Or type your sport</label>
+      <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
+        <input id="sq" type="search" autocomplete="off" enterkeyhint="done" aria-describedby="sqNote" aria-controls="sportSugg" placeholder="e.g. Squash, Racquetball, Pickleball"></div>
+      <ul class="sugg" id="sportSugg" hidden></ul>
+      <p class="note" id="sqNote" aria-live="polite"></p>
       <div class="legend"><span><span class="td t1"></span>Established</span><span><span class="td t2"></span>Organized</span><span><span class="td t3"></span>Casual</span><span>(inferred from how widely each sport is organized)</span></div>
       <p class="note" id="newNote" hidden>With no sport picked, Try something new shows the organized and casual sports.</p>
     </section>
@@ -277,13 +282,15 @@ const noun = n => mode() === "watch" ? (n === 1 ? "event or group" : "events and
 const where = () => A.loc ? "near you" : A.q ? (centre && centre.label) || A.q : "";
 
 // ---------- step 1 ----------
-const TIERS = [[1, 4], [2, 3], [3, 2]];   // 9 sports a visit: 4 established, 3 organized, 2 casual
+const TOP = ["Tennis", "Padel"];   // always the first two chips (owner 2026-12-08)
+const TIERS = [[1, 2], [2, 3], [3, 2]];   // then 7 at random: 2 established, 3 organized, 2 casual
 let shown = [];
 function draw() {
-  const pool = sports.filter(s => !(s.b || []).length && s.v > 0 && [1, 2, 3].includes(s.t) && !A.s.includes(s.n));   // sports with venues of their own
+  const pool = sports.filter(s => !(s.b || []).length && s.v > 0 && [1, 2, 3].includes(s.t) && !A.s.includes(s.n) && !TOP.includes(s.n));   // sports with venues of their own
   const take = (xs, n) => { xs = xs.slice(); for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; } return xs.slice(0, n); };
-  const kept = A.s.map(n => sports.find(s => s.n === n)).filter(Boolean);   // picks stay on screen
-  shown = [...kept, ...take(TIERS.flatMap(([t, n]) => take(pool.filter(s => s.t === t), n)), 9)];
+  const byName = n => sports.find(s => s.n === n);
+  const kept = A.s.filter(n => !TOP.includes(n)).map(byName).filter(Boolean);   // picks stay on screen
+  shown = [...TOP.map(byName).filter(Boolean), ...kept, ...take(TIERS.flatMap(([t, n]) => take(pool.filter(s => s.t === t), n)), 7)];
   renderSports();
 }
 function renderSports() {
@@ -300,6 +307,44 @@ function renderSports() {
   more.addEventListener("click", () => { draw(); $("sports").querySelector(".more").focus(); });
   box.append(more);
 }
+// Typed sport: any sport in the data by part of its name, or one of the other names below (from seeds/sport_aliases.csv).
+const ALIASES = {"ping pong": "Table Tennis", "tenis de mesa": "Table Tennis", "tenis": "Tennis", "speedminton": "Crossminton", "frescobol": "Frescoball", "matkot": "Smashball", "kadima": "Smashball", "raketa": "Smashball"};
+function sportMatches(raw) {
+  const q = fold(raw.trim());
+  if (!q) return [];
+  const alias = new Set(Object.keys(ALIASES).filter(k => q.length > 2 && k.startsWith(q)).map(k => ALIASES[k]));
+  const rank = s => fold(s.n) === q ? 0 : fold(s.n).startsWith(q) ? 1 : 2;
+  return sports.filter(s => fold(s.n).includes(q) || alias.has(s.n)).sort((a, b) => rank(a) - rank(b) || b.v - a.v).slice(0, 6);
+}
+function hideSportSugg() { $("sportSugg").hidden = true; $("sportSugg").replaceChildren(); }
+function pickSport(name) {
+  if (!A.s.includes(name)) A.s = [...A.s, name];
+  if (!shown.some(s => s.n === name)) shown.splice(TOP.length, 0, sports.find(s => s.n === name));   // its chip lands right after Tennis and Padel
+  $("sq").value = ""; $("sqNote").textContent = name + " added."; hideSportSugg(); renderSports(); update(); $("sq").focus();
+}
+function suggestSport() {
+  const raw = $("sq").value.trim(), out = sportMatches(raw), ul = $("sportSugg");
+  $("sqNote").textContent = raw && D && !out.length ? "No sport by that name yet." : "";
+  ul.replaceChildren(...out.map(s => {
+    const li = document.createElement("li"), b = document.createElement("button"), k = document.createElement("small");
+    b.type = "button"; b.append(s.n); k.textContent = A.s.includes(s.n) ? "picked" : s.v ? s.v.toLocaleString("en-US") + (s.v === 1 ? " place" : " places") : "no places yet"; b.append(k);
+    b.addEventListener("click", () => pickSport(s.n));
+    li.append(b); return li;
+  }));
+  ul.hidden = !out.length;
+}
+$("sq").addEventListener("input", suggestSport);
+$("sq").addEventListener("keydown", e => {
+  if (e.key === "Escape") hideSportSugg();
+  if (e.key === "Enter") { e.preventDefault(); const m = sportMatches($("sq").value)[0]; if (m) pickSport(m.n); }
+  if (e.key === "ArrowDown" && !$("sportSugg").hidden) { e.preventDefault(); $("sportSugg").querySelector("button").focus(); }
+});
+$("sportSugg").addEventListener("keydown", e => {
+  const bs = [...$("sportSugg").querySelectorAll("button")], i = bs.indexOf(document.activeElement);
+  if (e.key === "ArrowDown" && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); }
+  if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? bs[i - 1] : $("sq")).focus(); }
+  if (e.key === "Escape") { hideSportSugg(); $("sq").focus(); }
+});
 for (const b of document.querySelectorAll(".act")) b.addEventListener("click", () => {
   const was = A.a; A.a = A.a === b.dataset.a ? "" : b.dataset.a;
   if (A.a === "people" && was !== "people") { A.of.add("O"); A.of.add("D"); A.of.add("E"); }   // Find people = open play, drop-in and leagues; shown on step 3, can be turned off
@@ -422,7 +467,7 @@ function update() {
   $("now").hidden = step < 2; $("now").href = link();   // the gold "See results now" on steps 2 and 3
   $("nowTxt").textContent = n === null ? "See results now" : step === 3 ? "See " + n.toLocaleString("en-US") + " " + noun(n) + " now" : "See results now: " + n.toLocaleString("en-US") + " " + noun(n) + (A.mi && playOnly() && radius() ? " within " + A.mi + " mi" : w ? " · " + w : ", anywhere");
 }
-function go(n) { step = n; trackStep(n); hideSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
+function go(n) { step = n; trackStep(n); hideSugg(); hideSportSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
 $("next").addEventListener("click", e => { if (step < lastStep()) { e.preventDefault(); go(step + 1); } else trackEnd("show-my-map"); });
 $("now").addEventListener("click", () => trackEnd("see-results-now"));
 $("skip").addEventListener("click", () => trackEnd("skip"));
