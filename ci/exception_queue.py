@@ -187,7 +187,9 @@ def gh_items(today):
         d = days_since(i["createdAt"], today)
         if "needs-owner" in labels or (d is not None and d > ISSUE_WAIT_DAYS and "approved" not in labels):
             items.append(f"issue #{i['number']} {i['title'][:60]}: waiting {d} days (`make issues` says what is missing)")
-    chain = gh_json(["pr", "list", "--state", "all", "--limit", "150", "--json", "title,createdAt,headRefName"]) or []
+    chain = gh_json(["pr", "list", "--state", "all", "--limit", "50", "--search",
+                     "head:claude/tournaments- OR head:claude/refresh- sort:created-desc",
+                     "--json", "title,createdAt,headRefName"]) or []  # by branch: newest N PRs may hold none
     chain = [p for p in chain if p["headRefName"].startswith(("claude/tournaments-", "claude/refresh-"))]
     last = min((days_since(p["createdAt"], today) for p in chain if days_since(p["createdAt"], today) is not None), default=None)
     if last is None or last > CHAIN_MAX_DAYS:
