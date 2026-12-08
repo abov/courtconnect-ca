@@ -1,6 +1,6 @@
 # 0045. "Find my court": a short question flow before the map
 
-Date: 2026-12-08. Status: accepted (owner 2026-12-08); phases 1-2 built, phases 3-4 to do.
+Date: 2026-12-08. Status: accepted (owner 2026-12-08); phases 1-3 built, phase 4 to do.
 
 ## Context
 The map shows every filter at once (sport type, Play/Events/Vacations, sports, filters for setting, surface, lights, cost, open now, offerings). New visitors find it a lot to take in. The owner asked for a friendlier first view, modelled on a step-by-step sign-up flow (one question per screen, big tappable cards, a stepper, Previous/Next): answer a few questions, then see a map of only what they asked for, with the full map always one tap away.
@@ -29,7 +29,7 @@ The flow ends by opening the existing map with a link (`index.html#...`), so the
    - `mi=5|10|25|50`: only places within that many miles of the searched ZIP or city (Census place point, `data/places.json`) or of the Near me position. Shown as a removable "Within N mi" chip, counted in "Filters (N on)", cleared by Clear. With no centre yet the chip says so and filters nothing.
    - `near=1`: runs Near me when the page opens from a link (never from a restored last visit, so a return visit does not ask for the location by itself). Written back only while a distance limit uses the Near me position; the position itself is never in the link.
 2. **The question screens (built)**: `app/start.html`, mobile-first. Its answers become an `index.html#...` link (sport, `tier=2,3` for "Try something new" with no sport, `q`, `mi`, `near=1`, `on=opennow,lit,free`, `offer=` C/L/G, O/D, E; "Find people" turns on open play, drop-in and leagues). Live counts are a preview from the same data and match the map. Watch and vacations skip step 3 and the distance (not limited there). Answers stay in `localStorage` (`cc.start`); the position never does. `index.html` sends a visitor there only when it opens with no `#` link, no `?` query, nothing saved (`cc.hash`) and not a crawler; every way out of the questions carries a `#` link (`#all` = everything), so they never loop. Also fixed: a city with a distance limit now centres even when no venue name matches the filters, and the tier filter keeps sports with no surface data.
-3. **Simpler results view**: the summary bar, "Change my answers", "Show everything", and hiding the controls the visitor did not pick.
+3. **Simpler results view (built)**: start.html links add `from=start`; only then does the map show "Your picks": the answers as chips (read from the map's own state), "N places match your picks", "Change my answers" (back to start.html, answers restored) and a "Show everything" switch (runs the map's Clear; off again restores the picks). The tabs, sport type, sport picker, Filters and filter chips are folded until "More options" (or Show everything). A note says hours, lights, cost and offerings show only what is listed. The map never writes `from=start` back, so a reload, a copied link or a shared link opens the usual map.
 4. **Measure**: GoatCounter events for flow started, finished and skipped; add them to the usage dashboard.
 
 ## Consequences
