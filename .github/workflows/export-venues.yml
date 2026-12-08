@@ -132,8 +132,8 @@ jobs:
           gh pr create --title "Export venues.json ($day, main $sha)" --head "$branch" --base main --body-file body.md
           # Pushes made with GITHUB_TOKEN do not start ci, so start it by hand so the required dbt-build check reports.
           gh workflow run ci.yml --ref "$branch"
-          # main has no required-check protection (docs/cloudflare_move.md step 5), so `gh pr merge --auto` merged within seconds, before ci
-          # started (2026-12-08: the PR's own ci run then failed with no jobs). Wait for the dispatched run, merge only if dbt-build is green.
+          # While main had no branch protection (lost while private on Free, restored 2026-12-08), `gh pr merge --auto` merged within seconds,
+          # before ci started (the PR's own ci run then failed with no jobs). Kept as a second guard: wait for the dispatched run, merge only if dbt-build is green.
           run_id=""
           for _ in $(seq 1 12); do
             run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch "$branch" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
