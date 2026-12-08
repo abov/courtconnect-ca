@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     # Only what changes the map itself (2026-12-08, Actions minutes): dbt docs and dashboard data from transform/, ci/ and docs/ catch up at the daily rebuild.
-    paths: ['app/**', 'dashboard/**', 'ingestion/split_app_data.py', 'ingestion/export_dashboard_data.py', '.github/workflows/pages.yml']
+    paths: ['app/**', 'dashboard/**', 'docs/architecture.svg', 'ingestion/split_app_data.py', 'ingestion/export_dashboard_data.py', '.github/workflows/pages.yml']
   workflow_dispatch:
   schedule:
     - cron: '17 11 * * *'   # daily rebuild so the dashboard's live issue counts never go stale
@@ -37,6 +37,7 @@ jobs:
       - run: dbt build --project-dir transform --profiles-dir transform
       - run: dbt docs generate --project-dir transform --profiles-dir transform
       - run: mkdir -p app/dbt-docs && cp transform/target/index.html transform/target/manifest.json transform/target/catalog.json app/dbt-docs/
+      - run: cp docs/architecture.svg app/architecture.svg  # one source (docs/), served beside how-its-built.html
       # Scorecard dashboard (Evidence.dev, dashboard/README.md): reads only aggregate counts and trends from committed files, no venue rows.
       - uses: actions/setup-node@v7
         with: {node-version: "22", cache: npm, cache-dependency-path: dashboard/package-lock.json}
