@@ -2,12 +2,12 @@ name: PR unstick
 
 # A PR that conflicts with main gets no pull_request run at all (2026-11-11). This flags
 # conflicting PRs (label + one comment) and clears the label once they merge cleanly. Runs when
-# main moves (conflicts appear then); every 4 hours since 2026-12-08 instead of on each push to main, which cost a billed minute per
+# main moves (conflicts appear then); every 12 hours since 2026-12-08 instead of on each push to main, which cost a billed minute per
 # merge (Actions minutes, docs/cloudflare_move.md step 4). The old hourly re-run of stuck queued ci runs was removed
 # 2026-12-03: it never fired in 40+ sampled runs.
 on:
   schedule:
-    - cron: '11 */4 * * *'
+    - cron: '11 3,15 * * *'
   workflow_dispatch:
 
 permissions:
