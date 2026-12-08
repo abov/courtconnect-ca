@@ -1,0 +1,3 @@
+# Cloudflare Pages only (GitHub Pages ignores this file). The dashboard and dbt docs are built by pages.yml, so send those links there.
+/dashboard/* https://abov.github.io/courtconnect-ca/dashboard/:splat 302
+/dbt-docs/* https://abov.github.io/courtconnect-ca/dbt-docs/:splat 302
