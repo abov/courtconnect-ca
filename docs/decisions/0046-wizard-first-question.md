@@ -7,6 +7,7 @@ Step 1 of the question flow (0045) asks "what" on one screen with five cards: Pl
 - "Play" covers two needs: joining a game or event that is already on, and finding a court to play on with a group the visitor already has. The flow treats both the same, so a visitor with a group gets open-play results they did not ask for.
 - "Find people" is the other side of the first need: someone who has a game and needs players. Today it only switches on open play, drop-in and leagues.
 - Practice (hitting against a wall, lessons) has no card, although walls are venues (ADR 0032) and lessons are offered at some venues (ADR 0044).
+- Travelling visitors want to know what is open to them at a place on specific dates. Today "where" is asked on step 2 after the sport, and "when" is only the "Open now" and "Open at a time" filters (ADR 0043), so a visitor planning a trip has to rebuild the question on the map.
 
 The owner's proposed first question is "What are you here for?", with the answers below.
 
@@ -18,6 +19,14 @@ Step 1 opens with one single-choice question, "What are you here for?", one card
 3. **Practice**: somewhere to hit a wall or take lessons or clinics. Walls (ADR 0032) and venues with lessons (ADR 0044; "only what's listed").
 4. **Watch a match or event**: the existing Watch & Social results.
 5. **Find a court for my group**: courts to book or play on with a group the visitor already has. Court venues sorted by distance; bookings link out (`venue_actions.csv`). We have no live availability.
+
+The first page also asks **where** and **when**, so the answers are known before any results show:
+- **Where**: "Use my location", or a city, ZIP or venue name. A place name sets the map's centre, so a visitor travelling can ask about their destination. Nothing is preselected; no place means everywhere. The location stays on the device as today (never stored or sent).
+- **When**: "Today", "This weekend", a date, or a date range (a trip), with an optional time window (for example 6-9 pm). Optional; no date means any time.
+
+What "when" can honestly promise: results match the venue's posted weekly hours (ADR 0043, `venue_hours`) and the weekday or time of recurring series (Watch & Social). They do not check bookings or live availability, so a result for a date says "Posted hours: Sat 8am-9pm" and the booking link goes to the venue. A date with no posted hours says "Hours not listed" and is not dropped silently. Specific-date events (tournaments) show on their dates where the data lists them.
+
+Step 2 keeps the distance and the sport. The where and when answers shown on the first page carry through to the summary bar and the link (`near`, `mi`, plus new date and time params). The first page's answers are the only place these are asked; step 2 does not ask them again.
 
 Under the five cards, the first page also has a **text field**, "Or ask in your own words", for a question that isn't on the list. Typed text is routed like a card:
 - **Clearly one of the five** (for example "where can I hit against a wall", "I have 4 friends and need a court"): the page shows "Sounds like: Practice. Change?" and goes down that path. The visitor can change it to another card.
@@ -39,6 +48,8 @@ Proposed for the owner to rule on (open questions):
 - **Try something new** is not a first-screen card in this proposal. It moves to step 2 as "Not sure which sport? Show sports I haven't played". Recommended, because it is a sport choice, not an intent.
 - **Racket vacation** stays a card on the first screen, because it skips steps 2 and 3 and has its own map mode.
 - **Join** and **I need players** stay two answers, because they are opposite sides of a game (joining one that exists vs. finding players for one the visitor runs).
+- **Travel:** a dated trip to a place. Does it go to places near the destination with those dates (proposed), or to Racket vacation? Proposed: places, because vacations stay their own card for resorts and trips.
+- **Date reach:** how far ahead may a date be picked? Proposed: any date, with the note that results use the posted weekly schedule, not a calendar of bookings.
 - **Text field routing:** keyword match in the first build, or a call to the chatbot for every typed question? Recommended: keyword match first, chatbot only for racket questions that fit no card.
 
 Rules:
@@ -56,5 +67,5 @@ Measurement: `start-intent/<answer>` on the first question, plus the step events
 
 ## Phases (for the later rebuild, not now)
 1. Owner rules on the five answers, the text field and the open questions above.
-2. Rebuild step 1 in `app/start.html` and its link mapping, then add a line to the 0045 header that points here.
+2. Rebuild the first page in `app/start.html` (intent, where, when, text field) and its link mapping, including the new date and time params (`date`, `from`, `to`, `time`, to be named when built), then add a line to the 0045 header that points here.
 3. Add the `start-intent` events to the usage dashboard (`dashboard` skill).
