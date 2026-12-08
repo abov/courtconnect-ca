@@ -70,20 +70,21 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "no Cloudflare secrets; skipping Cloudflare deploy"; exit 0; fi
           npx --yes wrangler@4 pages project create racketconnect --production-branch main 2>/dev/null || echo "project racketconnect already exists"
-          # Cloudflare Pages caps files at 25 MiB; the dashboard's DuckDB wasm is ~33 MiB. Upload a copy without it and
-          # redirect to the byte-identical npm file on jsDelivr (CORS open, application/wasm). GitHub Pages keeps its own copy.
-          rm -rf _cf && cp -r app _cf
+          # Cloudflare Pages rejects any file over 25 MiB (first deploy 2026-12-08); the dashboard's DuckDB wasm is ~33 MiB. Leave such files off
+          # the Cloudflare copy and redirect each to the byte-identical npm file on jsDelivr (CORS open, application/wasm). GitHub Pages keeps its own copy.
+          cf="$RUNNER_TEMP/cf"; rm -rf "$cf" && mkdir -p "$cf" && cp -r app/. "$cf/"
           ver=$(node -p "require('./dashboard/node_modules/@duckdb/duckdb-wasm/package.json').version")
-          : > _cf/_big
-          find _cf -type f -size +24M | while read -r f; do
+          : > "$RUNNER_TEMP/big"
+          find "$cf" -type f -size +24M | while read -r f; do
             src="dashboard/node_modules/@duckdb/duckdb-wasm/dist/$(basename "$f" | cut -d. -f1).wasm"
-            cmp -s "$f" "$src" || { echo "::error::$f is over 25 MiB and not a stock duckdb-wasm file"; exit 1; }
-            rel=${f#_cf}
-            printf '%s %s 302\n/courtconnect-ca%s %s 302\n' "$rel" "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@$ver/dist/$(basename "$src")" "$rel" "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@$ver/dist/$(basename "$src")" >> _cf/_big
+            cmp -s "$f" "$src" || { echo "::error::${f#$cf/} is over 25 MiB and not a stock duckdb-wasm file"; exit 1; }
+            rel=${f#$cf}; url="https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@$ver/dist/$(basename "$src")"
+            echo "::warning::left off Cloudflare (over 25 MiB), redirected to jsDelivr: ${rel#/}"
+            printf '%s %s 302\n/courtconnect-ca%s %s 302\n' "$rel" "$url" "$rel" "$url" >> "$RUNNER_TEMP/big"
             rm "$f"
           done
-          cat _cf/_big _cf/_redirects > _cf/_r && mv _cf/_r _cf/_redirects && rm _cf/_big && cat _cf/_redirects
-          npx --yes wrangler@4 pages deploy _cf --project-name racketconnect --branch main --commit-dirty=true
+          cat "$RUNNER_TEMP/big" "$cf/_redirects" > "$RUNNER_TEMP/r" && mv "$RUNNER_TEMP/r" "$cf/_redirects"
+          npx --yes wrangler@4 pages deploy "$cf" --project-name racketconnect --branch main --commit-dirty=true
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: {path: app}
