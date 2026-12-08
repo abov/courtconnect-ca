@@ -354,6 +354,15 @@ seeds:
         setting: varchar
         evidence: varchar
         verified_on: varchar
+    venue_hours:   # hours a venue's own page states (ADR 0043); columns pinned like venue_setting
+      +column_types:
+        venue_id: varchar
+        lat: double
+        lon: double
+        hours: varchar
+        source: varchar
+        evidence: varchar
+        verified_on: varchar
     venue_fee:   # fees a public page states; columns pinned like venue_setting
       +column_types:
         venue_id: varchar

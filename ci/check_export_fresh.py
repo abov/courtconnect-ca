@@ -38,6 +38,15 @@ exported_vac = {v["n"] for v in data.get("vacations", [])}
 for name in sorted(expected_vac - exported_vac):
     problems.append(f"verified racket vacation missing from venues.json: {name}")
 
+# venue_hours rows (the venue's own page, ADR 0043) must show on the pin: oh text, hs schedule and hv label. Skipped for a row whose pin is not in the export (fixture data).
+with open(seeds / "venue_hours.csv", encoding="utf-8", newline="") as f:
+    hour_rows = list(csv.DictReader(f))
+by_id = {v["i"]: v for v in data["venues"]}
+for r in hour_rows:
+    v = by_id.get(r["venue_id"][:10])
+    if v is not None and (v.get("oh") != " ".join(r["hours"].split()) or "hs" not in v or not v.get("hv")):
+        problems.append(f"venue_hours row not exported on its pin: {r['venue_id']} ({v.get('n')})")
+
 if problems:
     print("app/data/venues.json is stale (generated " + generated + "):\n  " + "\n  ".join(problems))
     sys.exit(1)

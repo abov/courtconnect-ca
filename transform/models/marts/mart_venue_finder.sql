@@ -119,6 +119,21 @@ seed_fee as (
       on starts_with(dv.venue_id, trim(o.venue_id))
      and abs(dv.lat - o.lat) < 0.0007 and abs(dv.lon - o.lon) < 0.0007
     group by 1
+),
+
+-- Hours a venue's own or an official public page states (seeds/venue_hours.csv, ADR 0043): venue level, same keying as venue_setting. They WIN over OSM opening_hours
+-- for that venue (a person read the page and dated it; OSM is third-party and often stale); the export labels which one it shows. Never parsed from manual_venues.rules.
+seed_hours as (
+    select
+        dv.venue_id,
+        arg_max(trim(o.hours), o.verified_on)                 as hours_text,
+        arg_max(trim(o.source), o.verified_on)                as hours_source,
+        max(try_cast(o.verified_on as date))                  as hours_verified_on
+    from {{ ref('venue_hours') }} o
+    join {{ ref('dim_venue') }} dv
+      on starts_with(dv.venue_id, trim(o.venue_id))
+     and abs(dv.lat - o.lat) < 0.0007 and abs(dv.lon - o.lon) < 0.0007
+    group by 1
 )
 
 {% set surface_stated -%}
@@ -167,7 +182,10 @@ select
     v.website_status,
     case when v.website_status = 'dead' then null else v.website end   as website_usable,   -- hides links to domains that no longer exist
     v.phone,
-    v.opening_hours,
+    coalesce(sh.hours_text, v.opening_hours)                  as opening_hours,   -- a venue_hours row (the venue's page) wins over OSM opening_hours
+    case when sh.venue_id is not null then 'venue_page' when v.opening_hours is not null then 'osm' end as hours_basis,
+    sh.hours_source,                                          -- the page a venue_hours row quotes (null unless hours_basis = venue_page)
+    sh.hours_verified_on,
     v.google_place_id,
     -- court-level facts come from OSM; hand-curated venues carry their own surface and setting
     -- a venue_setting row (the venue's own page) wins over both
@@ -262,6 +280,7 @@ left join osm_facts f on f.venue_id = bvs.venue_id and f.sport_id = bvs.sport_id
 left join seed_setting ss on ss.venue_id = bvs.venue_id and ss.sport_id = bvs.sport_id
 left join report_setting rs on rs.venue_id = bvs.venue_id and rs.sport_id = bvs.sport_id
 left join seed_fee sfee on sfee.venue_id = bvs.venue_id
+left join seed_hours sh on sh.venue_id = bvs.venue_id
 left join manual_surface ms on ms.venue_id = bvs.venue_id and ms.sport_id = bvs.sport_id
 left join seed_surface sf on sf.venue_id = bvs.venue_id and sf.sport_id = bvs.sport_id
 -- exclude_private_members = yes (Pitton on badminton courts): a members-only venue does not get the sport by inference, even when its

@@ -226,6 +226,28 @@ seeds:
       - name: verified_on
         tests: [not_null]
 
+  - name: venue_hours
+    description: >
+      Opening hours a venue's own or an official public page states (ADR 0043), for any pin, in the simple OSM opening_hours subset that
+      ingestion/opening_hours.py parses (`Mo-Fr 06:00-22:00; Sa,Su 08:00-20:00`). mart_venue_finder lets a row win over OSM opening_hours (hours_basis venue_page);
+      the map labels it "from the venue's page, verified <date>". `source` is the https page read, `evidence` quotes it. Same keying as venue_setting:
+      venue_id or the 10-character app id plus the pin's lat/lon (ignored once the pin moves ~70 m). Venue level (no sport). Never Google hours or a logged-in page.
+    columns:
+      - name: venue_id
+        tests: [not_null, unique]
+      - name: lat
+        tests: [not_null]
+      - name: lon
+        tests: [not_null]
+      - name: hours
+        tests: [not_null]
+      - name: source
+        tests: [not_null]
+      - name: evidence
+        tests: [not_null]
+      - name: verified_on
+        tests: [not_null]
+
   - name: venue_fee
     description: >
       Whether playing costs money, as a public page states it (quoted in evidence with the page), for any pin: free, paid or both (some courts or
@@ -1585,6 +1607,13 @@ models:
         data_type: varchar
       - name: opening_hours
         data_type: varchar
+      - name: hours_basis
+        data_type: varchar
+        description: "venue_page = a venue_hours row (the venue's own page, wins over OSM); osm = OSM opening_hours; null = no hours."
+      - name: hours_source
+        data_type: varchar
+      - name: hours_verified_on
+        data_type: date
       - name: google_place_id
         data_type: varchar
       - name: has_indoor

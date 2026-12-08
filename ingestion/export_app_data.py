@@ -19,6 +19,7 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
         tagged/inferred/reported/official, d reported on, ev evidence, pr location precision, wn walls at this pin (absent = 1)}   (only with kd)
      a street address; ai 1 + ad metres = nearest address point (inferred); ap 1 = address of the enclosing park/school/club (inferred); ns = nearest road name when no address (shown "Near <street>", inferred)
      r region, a state code from regions.json (CA/NV today; ADR 0014, 0028); ac link-outs [type,title,url,provider,start,end,price]; ru notes (hand-curated); xu 1 = public access not confirmed; cf v/o/r confirmation; cd date; cn number of different people who confirmed it; up 'Opening soon' = confirmed but not open yet, or 'Reported: opening soon' with ul 1 = only a directory said so (ud = date checked)
+     oh posted hours text; hv [source URL, verified on] = the text and the hs table come from a venue's own page (seeds/venue_hours.csv, wins over OSM), absent = OSM opening_hours (third party, unchecked)
      op open play / drop-in windows stated on an official page: [[sport index, index into `hours` (venue-local weekly table), access p public / m members / n not stated, note, source name, source URL, verified on]] (seeds/open_play_schedule.csv; app/open-play.js)
      wl hitting walls on site (int_wall_venue_link): [[wall types joined by ';', walls at this venue, confirmation tagged/inferred/reported/official, access label or ''], ...], only on court venues
         with a wall pin at them; the wall sports they suit join p (flag 128), the walls themselves are not courts (tagged = from OpenStreetMap tags, not checked)
@@ -199,7 +200,7 @@ def main() -> None:
         select venue_id, venue_name, name_source, venue_source, venue_kind, in_courts, sport_name, courts_for_sport, lat, lon, city, region, address_line,
                website_usable, offerings, address_source, address_distance_m, has_indoor, has_outdoor, has_outdoor_tagged, has_covered, indoor_inferred, indoor_inferred_reason, has_sand_beach, has_clay, has_grass, has_hard, has_turf,
                surface_inferred_reason, has_lit_courts, has_unlit_courts, is_confirmed_public, has_free_courts, is_members_only, also_listed_as, near_street, is_home_like, setting_report_on, opening_hours,
-               has_paid_courts, fee_basis, fee_source, fee_verified_on
+               has_paid_courts, fee_basis, fee_source, fee_verified_on, hours_basis, hours_source, hours_verified_on
         from marts.mart_venue_finder""").fetchall()
 
     # Hitting-wall venues (ADR 0032): one row per wall pin that stands at no listed court venue. Unknown lit / free flags are left out of hw, never exported as 0.
@@ -262,7 +263,7 @@ def main() -> None:
     venues: dict[str, dict] = {}
     entries: dict[str, list] = defaultdict(list)
     for (vid, name, nsrc, vsrc, kind, in_courts, sport, courts, lat, lon, city, region, addr, web, offers, asrc, adist, indoor, outdoor, outdoor_tagged, covered, indoor_inf, indoor_why, sand, clay, grass, hard, turf,
-         surf_why, lit, unlit, public, free, members, also, near, home, report_on, hours_text, paid, fee_basis, fee_src, fee_on) in rows:
+         surf_why, lit, unlit, public, free, members, also, near, home, report_on, hours_text, paid, fee_basis, fee_src, fee_on, hours_basis, hours_src, hours_on) in rows:
         if lat is None or lon is None:
             continue
         if vid not in venues:
@@ -296,6 +297,8 @@ def main() -> None:
                 venues[vid]["ns"] = near
             if hours_text and hours_text.strip():   # OSM opening_hours as posted (a third party's text, shown labelled); hs below only when it parses
                 venues[vid]["oh"] = " ".join(hours_text.split())
+                if hours_basis == "venue_page" and hours_src:   # a venue_hours row (the venue's own page, seeds/venue_hours.csv) won over OSM: shown "from the venue's page, verified <date>"; absent = from OSM
+                    venues[vid]["hv"] = [hours_src, str(hours_on)]
             if also:
                 venues[vid]["al"] = also   # other listed names at the same address (merged duplicates)
         mask = sum(bit for flag, bit in ((indoor, 1), (outdoor, 2), (sand, 4), (clay, 8), (grass, 16), (hard, 32), (turf, 64), (outdoor and outdoor_tagged, 256), (indoor_inf and not indoor, 512), (covered and outdoor, 2048), (report_on is not None, 8192), (indoor_inf and not indoor and indoor_why == 'in_building', 4096), (surf_why is not None, 16384), (surf_why == 'basketball', 32768)) if flag) if in_courts else 128   # 128: only walls support this sport here

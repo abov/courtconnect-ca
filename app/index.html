@@ -1529,9 +1529,16 @@ function venueNode(v) {
   if (v.oh) {
     const st = hoursNow(v);
     plays.append(el("p", {}, el("b", {text: "Posted hours: "}), document.createTextNode(v.oh)));
-    if (st) plays.append(el("p", {class: "meta"}, el("b", {text: (st.open ? "Open now" : "Closed now") + " (per posted hours)"}), document.createTextNode(st.text ? " \u00b7 " + st.text : "")));
-    more.push("Posted hours come from OpenStreetMap, not checked by RacketConnect." + (st ? " Open or closed is worked out in the place's own time zone (inferred from its location); public holidays and seasonal changes are not applied." : " They are shown as written: we can't read them, so we don't say whether it is open now."));
+    if (st) plays.append(el("p", {class: "meta"}, el("b", {text: (st.open ? "Open now" : "Closed now") + (v.hv ? " (per the venue's page)" : " (per posted hours)")}), document.createTextNode(st.text ? " \u00b7 " + st.text : "")));
+    if (v.hv) {   // seeds/venue_hours.csv: read from the venue's own or an official page and dated; wins over OpenStreetMap
+      const a = el("a", {href: v.hv[0], target: "_blank", rel: "noopener", text: "the venue's page"});
+      plays.append(el("p", {class: "meta"}, document.createTextNode("Hours from "), a, document.createTextNode(", verified " + v.hv[1] + ".")));
+      more.push("Hours were read from the venue's own page by RacketConnect and may have changed since." + (st ? " Open or closed is worked out in the place's own time zone (inferred from its location); public holidays and seasonal changes are not applied." : " They are shown as written: we can't read them, so we don't say whether it is open now."));
+    } else {
+      more.push("Posted hours come from OpenStreetMap, may be out of date and are not checked by RacketConnect." + (st ? " Open or closed is worked out in the place's own time zone (inferred from its location); public holidays and seasonal changes are not applied." : " They are shown as written: we can't read them, so we don't say whether it is open now."));
+    }
   }
+
   const ops = opEntries(v, state.sport);
   for (const e of ops) {
     const tbl = DATA.hours[e[1]], now = new Date(), old = OpenPlay.isStale(e[6], now), nm = (sports[e[0]] || {}).n || "", acc = {p: "open to the public", m: "members only", n: "who can play is not stated"}[e[2]];
