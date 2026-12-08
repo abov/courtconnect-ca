@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ingestion"))
-from schedule_days import weekday_mask  # noqa: E402
+from schedule_days import weekday_mask, weekly_slots  # noqa: E402
 
 M, T, W, Th, F, Sa, Su = (1 << i for i in range(7))
 CASES = {
@@ -33,4 +33,43 @@ for t, got, want in bad:
     print(f"FAIL {t!r}: got {got}, want {want}")
 if bad:
     sys.exit(1)
-print(f"schedule_days: {len(CASES)} cases ok")
+
+# times: only listings where EVERY named day carries a clear start-end range (ADR 0043); weekly table = Mon..Sun of [startMin, endMin]
+def wk(**d):
+    w = [[] for _ in range(7)]
+    for k, v in d.items():
+        w[["M", "T", "W", "Th", "F", "Sa", "Su"].index(k)] = v
+    return w
+TIMES = {
+    "Fridays 6:00-8:00 PM": wk(F=[[1080, 1200]]),
+    "Wed and Fri 9 a.m.-12 p.m.; Mon 6-8:30 p.m.": wk(M=[[1080, 1230]], W=[[540, 720]], F=[[540, 720]]),
+    "Monday to Thursday, 10 AM to 12 PM and 6 PM to 9 PM": wk(M=[[600, 720], [1080, 1260]], T=[[600, 720], [1080, 1260]], W=[[600, 720], [1080, 1260]], Th=[[600, 720], [1080, 1260]]),
+    "Tuesdays 6-8 PM; Tuesdays and Thursdays 8 AM-12 PM": wk(T=[[480, 720], [1080, 1200]], Th=[[480, 720]]),
+    "Sat noon-2 pm": wk(Sa=[[720, 840]]),
+    "Fridays 11-1 PM": wk(F=[[660, 780]]),                                  # "11-1 PM" can only mean 11 am-1 pm
+    "Fridays 9 PM-1 AM": wk(F=[[1260, 1440]], Sa=[[0, 60]]),                # overnight spills into the next day
+    "Every night except Wednesday, 7:30-10 p.m.": wk(M=[[1170, 1320]], T=[[1170, 1320]], Th=[[1170, 1320]], F=[[1170, 1320]], Sa=[[1170, 1320]], Su=[[1170, 1320]]),
+    "Tu/Th 10 a.m.-1 p.m. (18+); family pickleball Mon 6-8 p.m. (10+) (fall 2026 schedule; changes by season)": wk(M=[[1080, 1200]], T=[[600, 780]], Th=[[600, 780]]),
+    # time not listed: never guessed (days may still read)
+    "Tuesdays 4 PM-sunset and Sundays 12-5 PM": None,                        # Tuesday has no clear time
+    "Wednesdays 9 AM-12:30 PM and Saturday mornings": None,                  # Saturday has no time
+    "Mondays 6:30 PM": None,                                                # a start with no end
+    "Saturdays and Sundays from 10:30 AM, all day": None,
+    "Fridays 7-10": None,                                                   # no am/pm
+    "Tuesday, Friday and Sunday nights": None,
+    "Daily, 90-minute sessions (times on the club site)": None,
+    "Wednesdays (time not known)": None,
+    "Mon-Fri 2-9 pm, from Dec 1 2026 Mon-Fri 2-10 pm, Sunday closed": None,  # day unreadable, so no times either
+    "": None,
+}
+for t, want in TIMES.items():
+    if weekly_slots(t) != want:
+        bad.append((t, weekly_slots(t), want)); print(f"FAIL times {t!r}: got {weekly_slots(t)}, want {want}")
+# a time table never exists where the weekday mask does not, and names exactly the mask's days
+for t in CASES:
+    w = weekly_slots(t)
+    if w is not None and sum(1 << d for d in range(7) if w[d]) != weekday_mask(t):
+        bad.append(t); print(f"FAIL mask/times disagree {t!r}")
+if bad:
+    sys.exit(1)
+print(f"schedule_days: {len(CASES)} day cases, {len(TIMES)} time cases ok")

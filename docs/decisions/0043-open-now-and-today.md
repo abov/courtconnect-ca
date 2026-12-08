@@ -2,6 +2,8 @@
 
 Date: 2026-12-01. Status: accepted (owner 2026-12-01). Slice 1 built 2026-12-01 (Today filter in Watch & Social); venue "Open now" from OSM hours was already live (#1134, `app/opening-hours.js`).
 
+Update 2026-12-08: the venue day/time picker was already built (Slice 2 below); series now also get "On now" (Slice 3).
+
 Update 2026-12-04: the "Open play today" and "Open play tonight" venue filter chips were removed from the Filters popover (owner request); "Open at a time" stays. The Watch & Social Today chip is unchanged.
 
 ## Context
@@ -21,5 +23,7 @@ The map answers "where", not "when". A player at 6 pm wants courts open now, a m
 ## Consequences
 - Coverage will be thin at first (OSM hours on a minority of pins); the unknown state is what keeps the filter honest. The share with hours is reported in `make quality`.
 - Event data gets a stricter `schedule` format; existing rows are fixed in a one-time pass.
-- Slice 1 (built): a **Today** chip in Watch & Social. Events match when today is inside `start..end`; series match on a weekday bitmask `dw` read from the organizer's wording by `ingestion/schedule_days.py` (only listings that open with their days and carry no dates, seasons or hedges; ~95 of 164 parse, the rest show "Day not listed"). "Today" is the date and weekday in the item's own zone `z` (inferred from the pin). Days only, no times, so it says "Listed for today", not "on now".
-- Slice 2 (already live as #1134): venue "Open now (posted hours)" from OSM `opening_hours`. Still open: times for series ("on now"), a day/time picker, and a person-reported `venue_hours.csv` seed.
+- Slice 1 (built): a **Today** chip in Watch & Social. Events match when today is inside `start..end`; series match on a weekday bitmask `dw` read from the organizer's wording by `ingestion/schedule_days.py` (only listings that open with their days and carry no dates, seasons or hedges; ~99 of 170 parse, the rest show "Day not listed"). "Today" is the date and weekday in the item's own zone `z` (inferred from the pin). Days only, so it says "Listed for today", not "on now".
+- Slice 2 (already live as #1134): venue "Open now (posted hours)" from OSM `opening_hours`, plus the venue **Open at a time** day/time picker (`#whenDay` / `#whenTime` / `#whenZone`; open-play windows and posted hours, "My time" or "Each place's time").
+- Slice 3 (built 2026-12-08): an **On now** chip in Watch & Social. `weekly_slots` in `ingestion/schedule_days.py` reads per-day start-end ranges, only when EVERY named day carries a clear range (both ends stated, am/pm stated or taken from the other end); one day with no time, "sunset", a lone start ("6:30 PM"), "from 10:30 AM" or a bare "7-10" leaves the series "Time not listed". The export puts them in the same `hours` table venues use (`hs` on the series, ~82 of 170), so `OpeningHours.status` evaluates them on the pin's zone; map.json grows ~16 KB (+2 KB gzipped, ADR 0041). Labelled "On now (organizer's listing)", never "courts free". A series with a known day that is not today is "not on now" even without a time; unknown stays visible. Watch events match by date only. `ci/check_schedule_coverage.py` lists the rows that do not parse and the share (floors in CI).
+- Next slices: (a) the day/time picker applied to series (the picker lives in the venue Filters popover; Watch & Social has no picker yet); (b) `venue_hours.csv`, a person-reported seed (`venue_id` or pin lat/lon, `hours`, quoted `evidence`, `verified_on`, same pattern as `venue_setting.csv`) for venues with no OSM hours; (c) fix the remaining unparseable series wording in the seed (organizer wording is quoted, so add a stated-times column or note rather than rewriting it).
