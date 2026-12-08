@@ -8,8 +8,9 @@ Nothing tells us the live map is down or serving a broken file. GoatCounter coun
 ## Decision
 1. Use UptimeRobot's free plan: HTTP(S) checks every 5 minutes, email alert to the owner. Nothing is installed in the repo or the page; no script is added to the app, no visitor data is involved (the checks come from UptimeRobot to the public URL).
 2. Two monitors:
-   - `https://abov.github.io/courtconnect-ca/` with keyword `RacketConnect` (the page `<title>`): catches a failed Pages deploy or an empty page.
-   - `https://abov.github.io/courtconnect-ca/data/venues.json` with keyword `"meta"` (the first key of the live file, checked 2026-11-11): catches a missing or truncated export, which is the map's only data source.
+   - `https://racketconnect.pages.dev/` with keyword `RacketConnect` (the page `<title>`): catches a failed Pages deploy or an empty page.
+   - `https://racketconnect.pages.dev/data/venues.json` with keyword `"meta"` (the first key of the live file, checked 2026-11-11): catches a missing or truncated export, which is the map's only data source.
+   - Moved to Cloudflare Pages URLs 2026-12-08 (`docs/cloudflare_move.md` step 3); the owner repoints both UptimeRobot monitors.
 3. Alert goes to the owner only. No status page, no Slack/webhook, no paid tier.
 4. Sentry (browser JS errors) is not part of this decision: it adds a third-party script to the page, so it needs its own ADR near the December beta.
 

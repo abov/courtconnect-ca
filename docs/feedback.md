@@ -7,7 +7,7 @@ Merged 2026-11-12 from `feedback_round.md`, `feedback_findings.md`; each is now 
 Goal: learn whether RacketConnect helps people find a place to play, watch or find people to play with, and what is missing, before choosing between staying personal, open source or a paid layer. Output: a ranked backlog (`docs/feedback.md`) and real numbers for the scorecard. Dates are TBD (owner picks the start; the round is 2 weeks).
 
 ### Owner checklist before sending
-- [x] GoatCounter (ADR 0013, site `courts`, https://courts.goatcounter.com): exclude your own visits: open the live site once on each device and browser you use (laptop, phone) with `#toggle-goatcounter` added to the address, e.g. `https://abov.github.io/courtconnect-ca/#toggle-goatcounter`; GoatCounter then says tracking is disabled in that browser (it sets a local flag, so it survives changing IP; visit the same link again to turn counting back on); optionally also add your home IP under Settings > Ignore IPs (it changes, and a phone on mobile data uses another one). Date done: 2026-11-29 (laptop), 2026-11-29 (phone). Do not quote usage numbers from before it.
+- [x] GoatCounter (ADR 0013, site `courts`, https://courts.goatcounter.com): exclude your own visits: open the live site once on each device and browser you use (laptop, phone) with `#toggle-goatcounter` added to the address, e.g. `https://racketconnect.pages.dev/#toggle-goatcounter`; GoatCounter then says tracking is disabled in that browser (it sets a local flag, so it survives changing IP; visit the same link again to turn counting back on); optionally also add your home IP under Settings > Ignore IPs (it changes, and a phone on mobile data uses another one). Date done: 2026-11-29 (laptop), 2026-11-29 (phone). Do not quote usage numbers from before it.
 - [ ] Write the start date at the top of the findings section below. The round is postponed (owner 2026-12-04, no new date); the baseline there is from the 2026-12-03 export, so refresh it from `make quality` when a date is set.
 - [ ] Open the live map on your phone once and check the invite steps still match the screens (tabs "Play" / "Events" above the sport picker, "Find people to play" under the sport picker once a sport is picked, "Find by court size" at the top of the Filters list, the small All / Established / Organized / Casual pills at the top of the panel, "Suggest a change" in the popup).
 - [ ] Hard-refresh after the last deploy (Pages caches up to 10 minutes).
@@ -19,11 +19,11 @@ Mix on purpose: 2 tennis, 2 pickleball, 1 padel, 1 beach tennis or squash, 1 bad
 Day 1 invite (individually, not a group chat) -> day 7 to 10 one check-in -> day 14 replies due -> within 3 days write the findings.
 
 ### Invite message
-Swap in their sport (step 1) and a place they know (step 2). Give each person their own link tag so analytics can tell groups apart without names: `https://abov.github.io/courtconnect-ca/?ref=friend-padel` (the tag is the sport or area, any `friend-<a-z0-9-up to 20>`; never initials).
+Swap in their sport (step 1) and a place they know (step 2). Give each person their own link tag so analytics can tell groups apart without names: `https://racketconnect.pages.dev/?ref=friend-padel` (the tag is the sport or area, any `friend-<a-z0-9-up to 20>`; never initials).
 
 > Hey [name]! I built a free map of racket-sport spots across the western U.S. (tennis, pickleball, padel, squash and more) and I'd love your honest take before I decide what to do with it.
 >
-> Link: https://abov.github.io/courtconnect-ca/?ref=friend-[tag]
+> Link: https://racketconnect.pages.dev/?ref=friend-[tag]
 >
 > About 10 minutes over the next two weeks, phone is fine:
 > 1. Find a place near you to play [their sport] this week. Is there one you didn't know?

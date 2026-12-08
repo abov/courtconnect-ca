@@ -2,7 +2,7 @@
 
 A free map of places to play every racket sport: tennis, pickleball, padel, squash, badminton, table tennis and more. It covers California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico.
 
-**[Open the live map](https://abov.github.io/courtconnect-ca/)**
+**[Open the live map](https://racketconnect.pages.dev/)**
 
 | Play | Watch |
 |---|---|
@@ -27,8 +27,8 @@ python -m http.server 8765 --bind 127.0.0.1 --directory app   # this computer on
 To change the data, see the [data guide](docs/data_guide.md). Every command: [docs/commands.md](docs/commands.md).
 
 ## Learn more
-- [Project hub](https://abov.github.io/courtconnect-ca/hub.html): every doc, page and tool, with a "start here" list.
+- [Project hub](https://racketconnect.pages.dev/hub.html): every doc, page and tool, with a "start here" list.
 - [How it's built](docs/architecture.md): the data pipeline and its checks.
-- Dashboards: [data quality](https://abov.github.io/courtconnect-ca/dashboard/quality) and [usage](https://abov.github.io/courtconnect-ca/dashboard/usage) and [operations](https://abov.github.io/courtconnect-ca/dashboard/ops) (production; local and testing links in [dashboard/README.md](dashboard/README.md)).
+- Dashboards: [data quality](https://racketconnect.pages.dev/dashboard/quality) and [usage](https://racketconnect.pages.dev/dashboard/usage) and [operations](https://racketconnect.pages.dev/dashboard/ops) (production; local and testing links in [dashboard/README.md](dashboard/README.md)).
 - Data for builders and AI tools: [`venues.json`](app/data/venues.json), the [data dictionary](app/data-dictionary.md), [`llms.txt`](app/llms.txt).
 - Map data comes from OpenStreetMap and Overture Maps ([NOTICE.md](NOTICE.md)). License: [MIT](LICENSE).

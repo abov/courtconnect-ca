@@ -3,7 +3,7 @@
 How to turn the anonymous counts (ADR 0013) into decisions. Counts are directional: ad blockers and Do Not Track hide some visits, there are no per-visitor funnels, and your own visits count until you exclude them (per browser and device: add `#toggle-goatcounter` to the live URL once, see `docs/feedback.md`; or GoatCounter -> Settings -> Ignore IPs).
 
 ## Read it without logging in
-The [usage dashboard](https://abov.github.io/courtconnect-ca/dashboard/usage) shows the roll-ups below as charts: link-out rate against the 25% target, funnel, who gets the clicks, sports and searches that found nothing, venue cities and weekdays, referrals and feature use. It reads only `docs/usage_daily.csv` and `docs/usage_events.csv`, so it is aggregate and public; raw paths, referrers and browsers stay in GoatCounter (owner login). Environments and local run: `dashboard/README.md`.
+The [usage dashboard](https://racketconnect.pages.dev/dashboard/usage) shows the roll-ups below as charts: link-out rate against the 25% target, funnel, who gets the clicks, sports and searches that found nothing, venue cities and weekdays, referrals and feature use. It reads only `docs/usage_daily.csv` and `docs/usage_events.csv`, so it is aggregate and public; raw paths, referrers and browsers stay in GoatCounter (owner login). Environments and local run: `dashboard/README.md`.
 
 ## Run it
 1. One-off: GoatCounter -> Settings -> API -> create a token with "View statistics" only, put it in `.env` as `GOATCOUNTER_API_TOKEN`.
