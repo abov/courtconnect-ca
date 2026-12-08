@@ -28,7 +28,7 @@ Venues merge OSM courts, Overture places and manual pins. Names are confirmed or
 ## Export and publish
 
 - `make app-data` runs `export_app_data.py`, which writes `app/data/venues.json` (committed). It then runs `split_app_data.py`, which writes `map.json` (pins, loaded first) and `details.json` (popup fields). Those two split files are not committed.
-- `export-venues.yml` runs after a data change (seeds, models, macros, the export script) merges to main. It opens a PR with the refreshed `venues.json`.
+- `export-venues.yml` runs twice a day when a data change (seeds, models, macros, the export script) has merged to main since the last export. It opens a PR with the refreshed `venues.json`.
 - `pages.yml` deploys `app/` and the dbt docs to GitHub Pages on pushes that touch its listed paths, once a day, and by hand.
 - Phone numbers are never exported. Home-like pins show no street.
 
