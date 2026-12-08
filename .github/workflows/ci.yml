@@ -1,11 +1,13 @@
 name: ci
 # Pushes to a branch with an open PR are covered by the pull_request run; pushing as well ran the whole build twice per commit.
+# Not on push to main (2026-12-08, docs/cloudflare_move.md step 4): a PR is merged only after its own run is green, so the push
+# re-run doubled CI minutes. A daily run on main still catches two green PRs that break each other.
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: '23 9 * * *'
   pull_request:
   workflow_dispatch:
-# A newer push to the same PR cancels the older run; main and manual runs always finish.
+# A newer push to the same PR cancels the older run; scheduled and manual runs always finish.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -21,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip, cache-dependency-path: requirements.txt}
       # Path-aware (2026-12-04): a PR whose files are all docs/**/*.md or root *.md skips the heavy steps (every step below with an `if:`); the job and its
-      # `dbt-build` check name still report, which the branch rule needs. Pushes to main and manual runs always run everything, and so does any diff we
+      # `dbt-build` check name still report, which the branch rule needs. Scheduled and manual runs always run everything, and so does any diff we
       # cannot read. Steps without an `if:` are the cheap docs/seed/site gates. Rule and pre-push twin: ci/docs_only.py, docs/working_practices.md.
       - id: changes
         run: |

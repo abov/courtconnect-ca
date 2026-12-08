@@ -40,7 +40,7 @@ Venues merge OSM courts, Overture places and manual pins. Names are confirmed or
 
 ## CI gates (`ci.yml`)
 
-Every PR and push runs `dbt build` on the fixtures in `ci/fixtures`, never on live sources. Then the gate scripts in `ci/check_*.py` run: export freshness, seed evidence, regions, sport names, docs hub and scorecard no-regression. A PR that changes only Markdown runs just the docs gates (`ci/docs_only.py`).
+Every PR, push and daily run (plus by hand) runs `dbt build` on the fixtures in `ci/fixtures`, never on live sources. Then the gate scripts in `ci/check_*.py` run: export freshness, seed evidence, regions, sport names, docs hub and scorecard no-regression. A PR that changes only Markdown runs just the docs gates (`ci/docs_only.py`).
 
 ## Scheduled watchers and agents
 
