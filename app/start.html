@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find my court · RacketConnect</title>
+<meta name="description" content="Answer a few quick questions (what, which sport, where, what matters) and see a map of just the racket-sport places that fit.">
+<link rel="canonical" href="https://abov.github.io/courtconnect-ca/start.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10151c" media="(prefers-color-scheme: dark)">
+<!-- "Find my court" question screens (ADR 0045 phase 2). They only build a link: the map (index.html) does all the filtering. The counts here are a preview from the same data. -->
+<script>window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);</script>
+<style>
+  @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin.woff2) format("woff2"); }
+  :root {
+    --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --bg: #fbfaf7; --panel: #ffffff; --text: #1f2328; --muted: #59636e; --line: #d6d1c4; --soft: #ece8de; --accent: #1F5FA8; --on-accent: #ffffff;
+    --tint: #e6eefa; --ok: #1a7f37; --warn: #855700; --ev: #8250df; --soc: #0a7d6e; --casual: #b45309; --hi: #F2B134; --on-hi: #3a2a00; --off: #c4bfb2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #10151c; --panel: #171e27; --text: #e6edf3; --muted: #9aa3ad; --line: #3a424d; --soft: #232b35; --accent: #6aa5ee; --on-accent: #0d1117;
+            --tint: #1b3556; --ok: #3fb950; --warn: #d29922; --ev: #a371f7; --soc: #39c5b0; --casual: #e3893a; --off: #4a525d; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font: 15px/1.45 var(--font); color: var(--text); background: var(--bg); }
+  a { color: var(--accent); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 16px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: var(--text); text-decoration: none; }
+  .skip { font-size: 13px; font-weight: 600; text-decoration: none; padding: 12px 0; }
+  .stepper { display: flex; align-items: center; padding: 4px 32px 0; list-style: none; margin: 0; }
+  .stepper li { display: contents; }
+  .dot { width: 32px; height: 32px; border-radius: 16px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--muted); flex: none; }
+  .dot.cur { border-color: var(--accent); background: var(--tint); color: var(--accent); font-weight: 800; }
+  .dot.done { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .bar { flex: 1; height: 2px; background: var(--line); }
+  .bar.done { background: var(--accent); }
+  .dot svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .dot.done svg { stroke-width: 3; }
+  main { flex: 1; padding: 0 16px 16px; }
+  .head { padding: 18px 4px 0; text-align: center; }
+  h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -.3px; }
+  .sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+  .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .act { text-align: left; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; gap: 2px; min-height: 84px; }
+  .act.wide { grid-column: span 2; flex-direction: row; align-items: center; gap: 10px; min-height: 0; }
+  .act[aria-pressed=true] { border: 2px solid var(--accent); background: var(--tint); padding: 11px; }
+  .act svg { width: 22px; height: 22px; fill: none; stroke-width: 2; flex: none; }
+  .act b { font-size: 15px; }
+  .act small, .row small { font-size: 12px; color: var(--muted); }
+  .q { font-size: 14px; font-weight: 700; margin: 18px 0 0; }
+  .q span { font-weight: 400; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { font-size: 14px; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); display: inline-flex; align-items: center; }
+  .chip[aria-pressed=true] { border: 2px solid var(--accent); padding: 0 13px; background: var(--tint); color: var(--accent); font-weight: 600; }
+  .chip.more { border: 1px dashed var(--accent); background: transparent; color: var(--accent); }
+  .td { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 7px; flex: none; }
+  .t1 { background: var(--accent); } .t2 { background: var(--ev); } .t3 { background: var(--casual); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+  .legend .td { margin-right: 4px; }
+  .note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  .locbtn { width: 100%; min-height: 56px; border-radius: 12px; border: none; background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px; }
+  .locbtn[aria-pressed=true] { background: var(--ok); }
+  .locbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .or { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; color: var(--muted); margin: 16px 0 12px; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  label.q { display: block; margin-top: 0; }
+  .field { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); margin-top: 6px; }
+  .field:focus-within { border-color: var(--accent); }
+  .field svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; flex: none; }
+  .field input { font: inherit; font-size: 16px; border: none; outline: none; flex: 1; min-width: 0; background: transparent; color: var(--text); }
+  .sugg { list-style: none; margin: 6px 0 0; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+  .sugg button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: none; border-top: 1px solid var(--soft); background: none; text-align: left; font-size: 15px; }
+  .sugg li:first-child button { border-top: none; }
+  .sugg button:hover, .sugg button:focus-visible { background: var(--tint); }
+  .sugg small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .dist { display: flex; gap: 8px; margin-top: 10px; }
+  .dist .chip { flex: 1; justify-content: center; min-height: 44px; border-radius: 22px; }
+  .switches { border-radius: 12px; border: 1px solid var(--line); overflow: hidden; margin-top: 16px; }
+  .row { width: 100%; min-height: 54px; padding: 6px 14px; border: none; border-top: 1px solid var(--soft); background: var(--panel); display: flex; align-items: center; gap: 12px; text-align: left; }
+  .row:first-child { border-top: none; }
+  .row > span:first-child { flex: 1; display: flex; flex-direction: column; }
+  .row b { font-size: 15px; font-weight: 600; }
+  .tog { width: 48px; height: 28px; border-radius: 14px; background: var(--off); position: relative; flex: none; transition: background .15s; }
+  .tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: #fff; transition: left .15s; }
+  .row[aria-checked=true] .tog { background: var(--accent); }
+  .row[aria-checked=true] .tog::after { left: 23px; }
+  .filling { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 16px; }
+  .filling .k { font-size: 12px; font-weight: 800; letter-spacing: .5px; color: var(--warn); }
+  .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--soft); margin-top: 6px; }
+  .seg button { flex: 1; min-height: 44px; border-radius: 10px; border: none; background: transparent; font-size: 14px; }
+  .seg button[aria-pressed=true] { background: var(--panel); box-shadow: 0 1px 3px rgba(0,0,0,.15); font-weight: 700; color: var(--accent); }
+  footer { position: sticky; bottom: 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; gap: 8px; }
+  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+  .count { font-weight: 700; color: var(--ok); }
+  .btns { display: flex; gap: 10px; }
+  .btn { flex: 2; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; border: none; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 16px; text-decoration: none; }
+  .btn.prev { flex: 1; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+  .btn.gold { width: 100%; background: var(--hi); color: var(--on-hi); font-weight: 800; }
+  .btn.gold svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .hint { margin-top: -4px; text-align: center; font-size: 12px; color: var(--muted); }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html#all"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1F5FA8"/><circle cx="12" cy="12" r="4" fill="#F2B134"/></svg>RacketConnect</a>
+    <a class="skip" id="skip" href="index.html#all">Skip, show me everything</a>
+  </header>
+  <ol class="stepper" id="stepper" aria-label="Steps"></ol>
+  <main>
+    <!-- Step 1: what and which sport -->
+    <section id="s1">
+      <div class="head"><h1 tabindex="-1">What would you like to do?</h1><p class="sub">Pick one, or none to play. You can change it later.</p></div>
+      <div class="acts" role="group" aria-label="Activity">
+        <button type="button" class="act" data-a="play" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--accent)" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 20 20"/><circle cx="18" cy="6" r="2"/></svg><b>Play</b><small>Find a court near me</small></button>
+        <button type="button" class="act" data-a="watch" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--ev)" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>Watch</b><small>Matches and events</small></button>
+        <button type="button" class="act" data-a="new" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--casual)" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><b>Try something new</b><small>Sports I haven't played</small></button>
+        <button type="button" class="act" data-a="people" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--soc)" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 14.3c.6-.2 1.3-.3 2-.3 3.3 0 6 2.7 6 6"/></svg><b>Find people</b><small>Open play and leagues</small></button>
+        <button type="button" class="act wide" data-a="trips" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--ok)" aria-hidden="true"><path d="M3 20h18M6 20V10l6-6 6 6v10"/></svg><span style="display:flex;flex-direction:column"><b>Racket vacation</b><small>Trips and resorts with courts</small></span></button>
+      </div>
+      <p class="q" id="sportQ">Which sport? <span>Pick any, or none for all</span></p>
+      <div class="chips" id="sports" role="group" aria-labelledby="sportQ"></div>
+      <div class="legend"><span><span class="td t1"></span>Established</span><span><span class="td t2"></span>Organized</span><span><span class="td t3"></span>Casual</span><span>(inferred from how widely each sport is organized)</span></div>
+      <p class="note" id="newNote" hidden>With no sport picked, Try something new shows the organized and casual sports.</p>
+    </section>
+
+    <!-- Step 2: where -->
+    <section id="s2" hidden>
+      <div class="head"><h1 tabindex="-1" id="whereH">Where do you want to play?</h1><p class="sub" id="sum2"></p></div>
+      <button type="button" class="locbtn" id="useLoc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span id="locTxt">Use my location</span></button>
+      <p class="note" style="text-align:center" id="locNote">Used only to center the map. Never stored or sent anywhere.</p>
+      <div class="or">OR</div>
+      <label class="q" for="wq">City, ZIP or venue name</label>
+      <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
+        <input id="wq" type="search" autocomplete="off" enterkeyhint="search" aria-describedby="wqNote" aria-controls="sugg" placeholder="e.g. Fresno, 97214, Bay Padel"></div>
+      <ul class="sugg" id="sugg" hidden></ul>
+      <p class="note" id="wqNote"></p>
+      <div id="distBox">
+        <p class="q" id="distQ">How far will you go?</p>
+        <div class="dist" role="group" aria-labelledby="distQ">
+          <button type="button" class="chip" data-mi="5" aria-pressed="false">5 mi</button><button type="button" class="chip" data-mi="10" aria-pressed="false">10 mi</button><button type="button" class="chip" data-mi="25" aria-pressed="false">25 mi</button><button type="button" class="chip" data-mi="0" aria-pressed="true">Any</button>
+        </div>
+      </div>
+      <p class="note" id="distNote" hidden>Events and vacations are sorted by distance, not limited by it.</p>
+    </section>
+
+    <!-- Step 3: what matters -->
+    <section id="s3" hidden>
+      <div class="head"><h1 tabindex="-1">Anything that matters?</h1><p class="sub" id="sum3"></p></div>
+      <div class="switches">
+        <button type="button" class="row" role="switch" aria-checked="false" data-on="opennow"><span><b>Open now</b><small>Only places with posted hours</small></span><span class="tog" aria-hidden="true"></span></button>
+        <button type="button" class="row" role="switch" aria-checked="false" data-on="lit"><span><b>Lights for night play</b><small>Only where it's listed</small></span><span class="tog" aria-hidden="true"></span></button>
+        <button type="button" class="row" role="switch" aria-checked="false" data-of="CLG"><span><b>Lessons or clinics</b><small>From the venue's own page</small></span><span class="tog" aria-hidden="true"></span></button>
+        <button type="button" class="row" role="switch" aria-checked="false" data-of="OD"><span><b>Open play / drop-in</b><small>Show up and get a game</small></span><span class="tog" aria-hidden="true"></span></button>
+        <button type="button" class="row" role="switch" aria-checked="false" data-of="E"><span><b>Leagues</b><small>Regular team or ladder play</small></span><span class="tog" aria-hidden="true"></span></button>
+      </div>
+      <div class="filling"><div class="k">STILL FILLING IN</div><div class="note" style="margin-top:2px">Many places don't list this yet, so this filter can hide places that would fit.</div></div>
+      <p class="q" id="costQ" style="margin-top:10px">Cost to play</p>
+      <div class="seg" role="group" aria-labelledby="costQ"><button type="button" data-fee="" aria-pressed="true">Any</button><button type="button" data-fee="free" aria-pressed="false">Free only</button></div>
+    </section>
+  </main>
+  <footer>
+    <a class="btn gold" id="now" href="index.html#all" hidden><span id="nowTxt">See results now</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <div class="meta"><span id="stepTxt"></span><span class="count" id="count" aria-live="polite">Counting…</span></div>
+    <div class="btns">
+      <button type="button" class="btn prev" id="prev" hidden>Previous</button>
+      <a class="btn" id="next" href="#">Next</a>
+    </div>
+  </footer>
+</div>
+<script src="venue-data.js"></script>
+<script src="opening-hours.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// Answers stay in this browser (localStorage, try/catch: blocked storage just forgets). The location itself is never stored: only "use it" (loc).
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem("cc.start") || "null"); } catch { return null; } },
+  set(v) { try { localStorage.setItem("cc.start", JSON.stringify(v)); } catch { /* storage blocked */ } },
+};
+const saved = store.get() || {};
+const A = {a: saved.a || "", s: Array.isArray(saved.s) ? saved.s : [], loc: false, q: saved.q || "", mi: [5, 10, 25].includes(saved.mi) ? saved.mi : 0,
+           on: new Set(saved.on || []), of: new Set(saved.of || []), fee: saved.fee === "free" ? "free" : ""};
+const save = () => store.set({a: A.a, s: A.s, q: A.q, mi: A.mi, on: [...A.on], of: [...A.of], fee: A.fee});
+const STEPS = ["Activity and sport", "Where", "What matters", "Your map"];
+let step = 1, D = null, sports = [], venues = [], pos = null, centre = null, places = null, zips = null;   // pos: this tab only, never stored or sent
+const mode = () => A.a === "watch" ? "watch" : A.a === "trips" ? "trips" : "play";
+const playOnly = () => mode() === "play";
+const radius = () => A.loc ? pos : centre && centre.kind !== "venue" ? centre : null;   // as on the map: a city or ZIP (or Near me) is a centre; a venue name only zooms there
+
+// ---------- the map link: the same hash keys as writeHash/readHash in index.html ----------
+function link() {
+  const p = new URLSearchParams();
+  if (mode() !== "play") p.set("mode", mode());
+  if (A.s.length) p.set("sport", A.s.join("|"));
+  else if (A.a === "new") p.set("tier", "2,3");
+  if (playOnly()) {
+    const on = [...A.on]; if (A.fee) on.push(A.fee);
+    if (on.length) p.set("on", on.join(","));
+    if (A.of.size) p.set("offer", [...A.of].join(""));
+    if (A.mi && (A.loc || radius())) p.set("mi", A.mi);
+  }
+  if (A.loc) p.set("near", "1"); else if (A.q) p.set("q", A.q);
+  return "index.html#" + (p.toString() || "all");   // always a hash, so index.html never sends the visitor back here
+}
+
+// ---------- live count: a preview from the same data; the map applies the real filters ----------
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const distKm = (p, c) => Math.hypot((p.x - c.lng) * Math.cos(c.lat * Math.PI / 180) * 111.32, (p.y - c.lat) * 110.57);
+function count() {
+  if (!D) return null;
+  const names = A.s.length ? new Set(A.s) : null, tier = !names && A.a === "new" ? new Set([2, 3]) : null;
+  const sOk = n => { if (names) return names.has(n); if (!tier) return true; const s = sports.find(x => x.n === n); return !!s && tier.has(s.t); };
+  if (mode() === "trips") return (D.vacations || []).filter(t => !names || t.sp.some(x => names.has(x))).length;
+  if (mode() === "watch") {
+    const t = today();
+    return (D.events || []).filter(e => (!e.e || e.e >= t) && sOk(e.sp)).length + (D.social || []).filter(s => (!s.ll || s.ll >= t) && sOk(s.sp)).length;
+  }
+  const idx = names ? new Set(sports.map((s, i) => names.has(s.n) ? i : -1)) : null, c = A.mi ? radius() : null;
+  const of = A.of, on = A.on, fee = A.fee, now = new Date();   // every answer the link carries, on every step
+  let n = 0;
+  for (const v of venues) {
+    if (idx && !v.p.some(p => idx.has(p[0]))) continue;
+    if (tier && !v.p.some(p => tier.has(sports[p[0]].t) && !(sports[p[0]].b || []).length)) continue;
+    if (of.size && ![...of].some(k => (v.o || "").includes(k))) continue;
+    if (on.has("lit") && !(v.f & 1)) continue;
+    if (fee && !(v.f & 4)) continue;
+    if (on.has("opennow") && !(v.hs !== undefined && D.hours && (OpeningHours.status(D.hours[v.hs], now) || {}).open)) continue;
+    if (c && distKm(v, c) > A.mi * 1.609344) continue;
+    n++;
+  }
+  return n;
+}
+const noun = n => mode() === "watch" ? (n === 1 ? "event or group" : "events and groups") : mode() === "trips" ? (n === 1 ? "vacation" : "vacations") : (n === 1 ? "place" : "places");
+const where = () => A.loc ? "near you" : A.q ? (centre && centre.label) || A.q : "";
+
+// ---------- step 1 ----------
+const TIERS = [[1, 4], [2, 3], [3, 2]];   // 9 sports a visit: 4 established, 3 organized, 2 casual
+let shown = [];
+function draw() {
+  const pool = sports.filter(s => !(s.b || []).length && s.v > 0 && [1, 2, 3].includes(s.t) && !A.s.includes(s.n));   // sports with venues of their own
+  const take = (xs, n) => { xs = xs.slice(); for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; } return xs.slice(0, n); };
+  const kept = A.s.map(n => sports.find(s => s.n === n)).filter(Boolean);   // picks stay on screen
+  shown = [...kept, ...take(TIERS.flatMap(([t, n]) => take(pool.filter(s => s.t === t), n)), 9)];
+  renderSports();
+}
+function renderSports() {
+  const box = $("sports");
+  box.replaceChildren(...shown.map(s => {
+    const b = document.createElement("button"), on = A.s.includes(s.n);
+    b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", on);
+    b.innerHTML = '<span class="td t' + s.t + '" aria-hidden="true"></span>'; b.append(s.n);
+    b.addEventListener("click", () => { A.s = on ? A.s.filter(x => x !== s.n) : [...A.s, s.n]; renderSports(); update(); });
+    return b;
+  }));
+  const more = document.createElement("button");
+  more.type = "button"; more.className = "chip more"; more.textContent = "Show other sports";
+  more.addEventListener("click", () => { draw(); $("sports").querySelector(".more").focus(); });
+  box.append(more);
+}
+for (const b of document.querySelectorAll(".act")) b.addEventListener("click", () => {
+  const was = A.a; A.a = A.a === b.dataset.a ? "" : b.dataset.a;
+  if (A.a === "people" && was !== "people") { A.of.add("O"); A.of.add("D"); A.of.add("E"); }   // Find people = open play, drop-in and leagues; shown on step 3, can be turned off
+  if (was === "people" && A.a !== "people") { A.of.delete("O"); A.of.delete("D"); A.of.delete("E"); }
+  update();
+});
+
+// ---------- step 2 ----------
+$("useLoc").addEventListener("click", () => {
+  if (A.loc) { A.loc = false; pos = null; update(); return; }
+  if (!navigator.geolocation) { $("locNote").textContent = "This browser cannot share a location. Type a city or ZIP instead."; return; }
+  $("locTxt").textContent = "Finding you…";
+  navigator.geolocation.getCurrentPosition(p => {
+    pos = {lat: p.coords.latitude, lng: p.coords.longitude}; A.loc = true; A.q = ""; centre = null; $("wq").value = ""; hideSugg(); update();
+  }, () => { $("locTxt").textContent = "Use my location"; $("locNote").textContent = "Location is off or blocked. Type a city, ZIP or venue name instead."; }, {timeout: 10000, maximumAge: 300000});
+});
+async function loadPlaces() {
+  if (!places) places = await fetch("data/places.json").then(r => r.ok ? r.json() : []).catch(() => []);
+  return places;
+}
+async function loadZips() {
+  if (!zips) zips = await fetch("data/zips.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  return zips;
+}
+const fold = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+let suggRun = 0;
+async function suggest() {
+  const raw = $("wq").value.trim(), q = fold(raw), my = ++suggRun, out = [];
+  if (q.length < 2) return hideSugg();
+  if (/^\d{3,5}$/.test(q)) {
+    const z = await loadZips(); if (my !== suggRun) return;
+    for (const k of Object.keys(z).filter(k => k.startsWith(q)).slice(0, 5)) out.push({label: k, kind: "ZIP", q: k, c: {lat: z[k][0], lng: z[k][1]}});
+  } else {
+    const pl = await loadPlaces(); if (my !== suggRun) return;
+    for (const p of pl.filter(p => fold(p[0]).startsWith(q)).slice(0, 4)) out.push({label: p[0] + ", " + p[1], kind: "city", q: p[0], c: {lat: p[2], lng: p[3]}});
+    const seen = new Set();
+    for (const v of venues) {
+      if (out.length >= 7) break;
+      if (!v.n || v.q === "u" || seen.has(v.n) || !fold(v.n).includes(q)) continue;
+      seen.add(v.n); out.push({label: v.n + (v.c ? ", " + v.c : ""), kind: "venue", q: v.n, c: {lat: v.y, lng: v.x}});
+    }
+  }
+  const ul = $("sugg");
+  ul.replaceChildren(...out.map(s => {
+    const li = document.createElement("li"), b = document.createElement("button"), k = document.createElement("small");
+    b.type = "button"; b.append(s.label); k.textContent = s.kind; b.append(k);
+    b.addEventListener("click", () => { A.q = s.q; A.loc = false; pos = null; centre = {lat: s.c.lat, lng: s.c.lng, label: s.label, kind: s.kind}; $("wq").value = s.label; hideSugg(); update(); });
+    li.append(b); return li;
+  }));
+  ul.hidden = !out.length;
+}
+function hideSugg() { $("sugg").hidden = true; $("sugg").replaceChildren(); }
+$("wq").addEventListener("input", () => {
+  A.q = $("wq").value.trim(); centre = null; if (A.q) { A.loc = false; pos = null; }
+  if (/^\d{5}$/.test(A.q)) loadZips().then(z => { if (z[A.q] && $("wq").value.trim() === A.q) { centre = {lat: z[A.q][0], lng: z[A.q][1], label: "ZIP " + A.q, kind: "ZIP"}; update(); } });
+  else if (A.q.length >= 2) loadPlaces().then(pl => {   // a typed city name, as the map reads it: the first exact Census place name
+    const t = $("wq").value.trim(), hit = pl.find(p => fold(p[0]) === fold(t));
+    if (hit && t === A.q && !centre) { centre = {lat: hit[2], lng: hit[3], label: hit[0] + ", " + hit[1], kind: "city"}; update(); }
+  });
+  suggest(); update();
+});
+$("wq").addEventListener("keydown", e => { if (e.key === "Escape") hideSugg(); if (e.key === "ArrowDown" && !$("sugg").hidden) { e.preventDefault(); $("sugg").querySelector("button").focus(); } });
+$("sugg").addEventListener("keydown", e => {
+  const bs = [...$("sugg").querySelectorAll("button")], i = bs.indexOf(document.activeElement);
+  if (e.key === "ArrowDown" && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); }
+  if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? bs[i - 1] : $("wq")).focus(); }
+  if (e.key === "Escape") { hideSugg(); $("wq").focus(); }
+});
+for (const b of document.querySelectorAll("[data-mi]")) b.addEventListener("click", () => { A.mi = +b.dataset.mi; update(); });
+
+// ---------- step 3 ----------
+for (const b of document.querySelectorAll("[data-on]")) b.addEventListener("click", () => { const k = b.dataset.on; A.on.has(k) ? A.on.delete(k) : A.on.add(k); update(); });
+for (const b of document.querySelectorAll("[data-of]")) b.addEventListener("click", () => { const ks = [...b.dataset.of], on = ks.every(k => A.of.has(k)); ks.forEach(k => on ? A.of.delete(k) : A.of.add(k)); update(); });
+for (const b of document.querySelectorAll("[data-fee]")) b.addEventListener("click", () => { A.fee = b.dataset.fee; update(); });
+
+// ---------- stepper, buttons, count ----------
+const lastStep = () => playOnly() ? 3 : 2;   // Watch and vacations have no step 3 (its filters are for places to play)
+const ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const ICON_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+function renderStepper() {
+  const ol = $("stepper"); ol.replaceChildren();
+  STEPS.forEach((name, i) => {
+    const n = i + 1, li = document.createElement("li"), d = document.createElement("span");
+    d.className = "dot" + (n === step ? " cur" : n < step ? " done" : "");
+    d.innerHTML = n < step ? ICON_OK : n === 4 ? ICON_PIN : String(n);
+    d.insertAdjacentHTML("beforeend", '<span class="sr">' + name + (n === step ? " (this step)" : n < step ? " (done)" : "") + "</span>");
+    if (n === step) d.setAttribute("aria-current", "step");
+    li.append(d);
+    if (n < 4) { const bar = document.createElement("span"); bar.className = "bar" + (n < step ? " done" : ""); li.append(bar); }
+    ol.append(li);
+  });
+}
+function summary() {
+  const act = {play: "Play", watch: "Watch", new: "Try something new", people: "Find people", trips: "Racket vacation"}[A.a] || "Play";
+  return [A.s.length ? A.s.join(", ") : A.a === "new" ? "Organized and casual sports" : "All sports", act].join(" · ");
+}
+function update() {
+  save();
+  for (const b of document.querySelectorAll(".act")) b.setAttribute("aria-pressed", b.dataset.a === A.a);
+  $("newNote").hidden = !(A.a === "new" && !A.s.length);
+  for (const b of document.querySelectorAll("[data-mi]")) b.setAttribute("aria-pressed", +b.dataset.mi === A.mi);
+  for (const b of document.querySelectorAll("[data-on]")) b.setAttribute("aria-checked", A.on.has(b.dataset.on));
+  for (const b of document.querySelectorAll("[data-of]")) b.setAttribute("aria-checked", [...b.dataset.of].every(k => A.of.has(k)));
+  for (const b of document.querySelectorAll("[data-fee]")) b.setAttribute("aria-pressed", b.dataset.fee === A.fee);
+  $("useLoc").setAttribute("aria-pressed", A.loc); $("locTxt").textContent = A.loc ? "Using your location" : "Use my location";
+  $("whereH").textContent = mode() === "watch" ? "Where are you?" : mode() === "trips" ? "Where from?" : "Where do you want to play?";
+  $("distBox").hidden = !playOnly(); $("distNote").hidden = playOnly();
+  const w = where();
+  $("wqNote").textContent = !A.q || A.loc || !playOnly() || !A.mi || radius() ? "" : centre ? "A venue opens on the map; the distance limit needs a city, ZIP or your location." : "Pick a city or ZIP to use the distance limit; otherwise the map zooms to what you typed.";
+  $("sum2").textContent = summary();
+  $("sum3").textContent = "All optional. " + summary() + (w ? " · " + w : "") + (A.mi && radius() ? " · " + A.mi + " mi" : "");
+  for (let i = 1; i <= 3; i++) $("s" + i).hidden = i !== step;
+  renderStepper();
+  const n = count(), last = step >= lastStep();
+  $("count").textContent = n === null ? "Counting…" : n.toLocaleString("en-US") + " " + noun(n) + " match";
+  $("stepTxt").textContent = "Step " + step + " of 4 · " + STEPS[step - 1];
+  $("prev").hidden = step === 1;
+  $("next").textContent = last ? "Show my map" : "Next";
+  $("next").href = last ? link() : "#";
+  $("now").hidden = step < 2; $("now").href = link();   // the gold "See results now" on steps 2 and 3
+  $("nowTxt").textContent = n === null ? "See results now" : step === 3 ? "See " + n.toLocaleString("en-US") + " " + noun(n) + " now" : "See results now: " + n.toLocaleString("en-US") + " " + noun(n) + (A.mi && playOnly() && radius() ? " within " + A.mi + " mi" : w ? " · " + w : ", anywhere");
+}
+function go(n) { step = n; hideSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
+$("next").addEventListener("click", e => { if (step < lastStep()) { e.preventDefault(); go(step + 1); } });
+$("prev").addEventListener("click", () => go(step - 1));
+
+// Data: map.json on the live site (or locally after make app-data), else the full venues.json, as on the map.
+window.CC_CORE.then(core => core && core.vc ? VenueData.decodeCore(core) : fetch("data/venues.json", {cache: "no-cache"}).then(r => r.json()))
+  .then(d => { D = d; sports = d.sports || []; venues = d.venues || []; draw(); update(); })
+  .catch(() => { $("count").textContent = ""; });
+$("wq").value = A.q;
+update();
+</script>
+</body>
+</html>
