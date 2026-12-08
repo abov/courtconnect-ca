@@ -27,7 +27,8 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
   social  : [{n series name, sp sport, k kind, o organizer, v venue, c city, y, x, pr location precision, sc schedule (organizer's wording), ll last listed date, sl skill level,
               au audience women/men/mixed, ag age focus, ct courts at the venue, pi price info, sk how it was found, u info link, g signup link, vo verified on}]   (recurring social get-togethers;
               every one links out to the organizer; au/ag are only what the organizer states, absent = not stated;
-              dw weekday bitmask read from the schedule wording (bit 0 = Monday), absent = no readable day (ingestion/schedule_days.py, ADR 0043); z IANA zone as for events)
+              dw weekday bitmask read from the schedule wording (bit 0 = Monday), absent = no readable day (ingestion/schedule_days.py, ADR 0043); z IANA zone as for events;
+              hs index into `hours` (the zone and per-day time ranges read from the wording), only when every named day states a clear start-end time; absent = "time not listed")
   platforms : [{n name, sp [sport indexes], d what it does, p price note, u https link, vo verified on}]   (player-matching apps, link-outs only)
   gear      : [{n shop, sp [sport indexes], k buy/rent/both, c city, y, x, u https link, d note, vo verified on}]   (hand-confirmed shops for the "Get started" guide; link-outs only)
      q name quality: c confirmed (court/operator name or hand-curated), p business listing, i inferred from nearby park/school, u unnamed
@@ -52,7 +53,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from opening_hours import parse as parse_hours, zone_for
 from open_play import week_table
 from overpass import region_at
-from schedule_days import weekday_mask
+from schedule_days import weekday_mask, weekly_slots
 
 OUT = Path("app/data/venues.json")
 QUALITY = {"court_name": "c", "operator": "c", "manual": "c", "places_directory": "p", "enclosing_feature": "i", "unnamed": "u"}
@@ -390,6 +391,8 @@ def main() -> None:
                        "pr": prec or "", "s": str(start) if start else "", "e": str(end) if end else "", "d": dstat,
                        "t": tix or "", "u": info or "", "k": tickets or "", "vo": str(verified)})
         if age: events[-1]["ag"] = age      # stated ages only; no key = not stated
+        zn = zone_at(lat, lon)
+        if zn: events[-1]["z"] = zn          # the Today filter reads the date on the pin's own clock
 
     # Racket sport vacations (ADR 0036): verified rows only, link-out only. `sp` is the offer's sports as a list of names.
     vacations = []
@@ -402,7 +405,7 @@ def main() -> None:
         vacations.append(vac)
 
     # Social get-togethers: recurring series (not dates), link-out only. Audience and age focus are organizer-stated; absent keys mean "not stated", never a guess (ADR 0021).
-    social = []
+    social, social_slots = [], 0
     for (name, sport, kind, org, venue, city, lat, lon, prec, sched, last, skill, aud, age, courts, price, skind, info, signup, verified) in con.execute("""
             select series_name, sport_name, kind, organizer, venue_name, city, lat, lon, location_precision, schedule, last_listed_date, skill_level,
                    audience, age_focus, courts, price_info, source_kind, info_url, signup_url, verified_on
@@ -411,6 +414,17 @@ def main() -> None:
              "sc": sched, "sk": skind, "vo": str(verified)}
         for key, val in (("ll", str(last) if last else ""), ("sl", skill), ("au", aud), ("ag", age), ("ct", courts), ("pi", price), ("u", info), ("g", signup)):
             if val: e[key] = val
+        # "Today" / "On now" (ADR 0043): the organizer's wording read in the pin's own zone. dw = weekdays, hs = index into `hours` (same [zone, week] shape as
+        # posted hours) only when every named day states a clear start-end time; absent = not listed, never guessed.
+        zone, mask, slots = zone_at(lat, lon), weekday_mask(sched), weekly_slots(sched)
+        if zone: e["z"] = zone
+        if mask is not None: e["dw"] = mask
+        if zone and slots is not None:
+            key = json.dumps([zone, slots], separators=(",", ":"))
+            e["hs"] = hours_index.setdefault(key, len(hours_table))
+            if e["hs"] == len(hours_table):
+                hours_table.append([zone, slots])
+            social_slots += 1
         social.append(e)
 
     # Walls counted for the headline: every individual wall (side-by-side walls share a pin), and the handball/wall courts of unchecked type that the sports leave out.
@@ -455,6 +469,7 @@ def main() -> None:
     with_hours = sum(1 for v in out_venues if v.get("oh"))
     print(f"Posted hours: {with_hours:,} venues have OSM opening_hours, {sum(1 for v in out_venues if 'hs' in v):,} parse ({len(hours_table)} distinct schedules); by region (with hours / parse): "
           + ", ".join(f"{r} {a}/{b}" for r, (a, b) in sorted(hours_stats.items())))
+    print(f"Social series: {len(social)}; {sum(1 for e in social if 'dw' in e)} name readable days (Today), {social_slots} state clear times (On now); the rest show 'not listed' (python ci/check_schedule_coverage.py)")
     print(f"Wrote {OUT}: {len(out_venues):,} venues ({meta['hitting_walls']:,} hitting-wall venues), {len(sports)} sports, {size:.2f} MB  (named {named:,}; confirmed {meta['confirmed']:,})")
 
 

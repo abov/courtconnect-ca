@@ -99,7 +99,9 @@ jobs:
       - if: steps.changes.outputs.code == 'true'
         run: python ci/test_open_play.py  # open-play schedules: week tables, time zones and the browser logic, offline
       - if: steps.changes.outputs.code == 'true'
-        run: python ci/test_schedule_days.py  # weekday reader for the Today filter (ADR 0043)
+        run: python ci/test_schedule_days.py  # weekday and time readers for the Today / On now filters (ADR 0043)
+      - if: steps.changes.outputs.code == 'true'
+        run: python ci/check_schedule_coverage.py --quiet  # share of series whose days / times parse (ADR 0043); `python ci/check_schedule_coverage.py` lists the rest
       - if: steps.changes.outputs.code == 'true'
         run: node chatbot/test_ask.js  # the Ask box's test questions (follow-ups, typos, dead ends); its pass count is shown on how-its-built.html
       - if: steps.changes.outputs.code == 'true'
