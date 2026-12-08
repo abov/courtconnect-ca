@@ -9,7 +9,7 @@ Mockup the owner approved: https://claude.ai/artifact/Pe922gYWsq5QRGE95ZwHst (pr
 
 ## Decision
 A full-screen question flow shown before the map on a first visit:
-1. **What and which sport**, on one screen. Activity cards (Play, Watch, Try something new, Find people, Racket vacation) and 9 sports drawn at random on each visit: 4 established, 3 organized, 2 casual (the existing inferred tiers), only from sports with venues of their own (not sports played on another sport's courts). Nothing is preselected; picking none means all sports. "Show other sports" draws again.
+1. **What and which sport**, on one screen. Activity cards (Play, Watch, Try something new, Find people, Racket vacation) and 9 sports on each visit: Tennis and Padel always first, then 7 drawn at random (2 established, 3 organized, 2 casual, the existing inferred tiers), plus a field to type any sport (owner 2026-12-08). The random ones come only from sports with venues of their own (not sports played on another sport's courts). Nothing is preselected; picking none means all sports. "Show other sports" draws again.
 2. **Where**: "Use my location" first, or a city, ZIP or venue name, then a distance (5, 10, 25 mi or any).
 3. **What matters**, all optional: open now, lights, lessons or clinics, open play, leagues. Cost goes last under "Still filling in" because most places don't list it. Indoor/outdoor is left out until its accuracy is researched (most outdoor courts are inferred).
 4. **Your map**: only the matching places, the answers as a summary bar, "Change my answers", and "Show everything".
