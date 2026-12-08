@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CHAIN_MAX_DAYS = 20  # same number as ci/exception_queue.py (ADR 0019)
 CHAIN_PREFIXES = ("claude/tournaments-", "claude/refresh-")
+CHAIN_SEARCH = "head:claude/tournaments- OR head:claude/refresh- sort:created-desc"
 WINDOW_DAYS = 7
 SAMPLE_FRACTION, SAMPLE_MIN = 0.10, 5
 GUARDED_SHOWN = 20  # list length in the digest; the count in the heading is always the full one
@@ -141,7 +142,9 @@ def main():
     args = ap.parse_args()
     now = datetime.now(timezone.utc)
     merged = merged_prs(now)
-    chain = json.loads(run_gh(["pr", "list", "--state", "all", "--limit", "150", "--json", "createdAt,headRefName"]))
+    # Search by branch: the newest N PRs can all be session PRs, which once hid every chain PR (alert said "ever").
+    chain = json.loads(run_gh(["pr", "list", "--state", "all", "--limit", "50", "--search", CHAIN_SEARCH,
+                               "--json", "createdAt,headRefName"]))
     text, alert = build_digest(merged, chain, now)
     print(text)
     if args.post:
