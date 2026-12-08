@@ -6,10 +6,10 @@ description: Open, run or refresh the RacketConnect Evidence dashboards (data qu
 # RacketConnect dashboards
 
 Production (GitHub Pages, rebuilt on every relevant push to main and daily 11:17 UTC; each page shows a "production build" stamp):
-- Operations (blocked PRs, failing workflows, backlog, flow; GitHub data): https://abov.github.io/courtconnect-ca/dashboard/ops
-- Usage (GoatCounter counts): https://abov.github.io/courtconnect-ca/dashboard/usage
-- Data quality scorecard: https://abov.github.io/courtconnect-ca/dashboard/quality
-- All dashboards (landing page): https://abov.github.io/courtconnect-ca/dashboard/
+- Operations (blocked PRs, failing workflows, backlog, flow; GitHub data): https://racketconnect.pages.dev/dashboard/ops
+- Usage (GoatCounter counts): https://racketconnect.pages.dev/dashboard/usage
+- Data quality scorecard: https://racketconnect.pages.dev/dashboard/quality
+- All dashboards (landing page): https://racketconnect.pages.dev/dashboard/
 
 ## Run it locally (stamp reads "local build")
 ```bash

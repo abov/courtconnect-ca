@@ -1,16 +1,16 @@
 # Dashboard prototype (Evidence.dev)
 
-Optional: you do not need this to use the map or edit its data. It is the live data scorecard, published at <https://abov.github.io/courtconnect-ca/dashboard/quality> (landing page for all dashboards at `/dashboard/`).
+Optional: you do not need this to use the map or edit its data. It is the live data scorecard, published at <https://racketconnect.pages.dev/dashboard/quality> (landing page for all dashboards at `/dashboard/`).
 
-A one-page BI-as-code scorecard: service-level numbers, venue and name-quality trends, ask-box use, accuracy against popularity, search interest against coverage, ML scores and sport coverage. Markdown plus SQL, built to a static site. **Published at <https://abov.github.io/courtconnect-ca/dashboard/quality> by `pages.yml` (added 2026-11-04): the Pages deploy exports the CSVs from committed files, runs `npm ci --ignore-scripts`, `npm run sources` and `npm run build`, and copies `build/` to `app/dashboard/`. It is not part of the CI check workflow.**
+A one-page BI-as-code scorecard: service-level numbers, venue and name-quality trends, ask-box use, accuracy against popularity, search interest against coverage, ML scores and sport coverage. Markdown plus SQL, built to a static site. **Published at <https://racketconnect.pages.dev/dashboard/quality> by `pages.yml` (added 2026-11-04): the Pages deploy exports the CSVs from committed files, runs `npm ci --ignore-scripts`, `npm run sources` and `npm run build`, and copies `build/` to `app/dashboard/`. It is not part of the CI check workflow.**
 
 ## Pages and where to find them
 | Page | Production (GitHub Pages, from main) | Local |
 |---|---|---|
-| Landing page (links to the three below) | <https://abov.github.io/courtconnect-ca/dashboard/> | <http://localhost:3000/courtconnect-ca/dashboard/> |
-| Data quality scorecard | <https://abov.github.io/courtconnect-ca/dashboard/quality> | <http://localhost:3000/courtconnect-ca/dashboard/quality> |
-| Operations (PRs, workflows, backlog, flow) | <https://abov.github.io/courtconnect-ca/dashboard/ops> | <http://localhost:3000/courtconnect-ca/dashboard/ops> |
-| Usage (GoatCounter counts) | <https://abov.github.io/courtconnect-ca/dashboard/usage> | <http://localhost:3000/courtconnect-ca/dashboard/usage> |
+| Landing page (links to the three below) | <https://racketconnect.pages.dev/dashboard/> | <http://localhost:3000/courtconnect-ca/dashboard/> |
+| Data quality scorecard | <https://racketconnect.pages.dev/dashboard/quality> | <http://localhost:3000/courtconnect-ca/dashboard/quality> |
+| Operations (PRs, workflows, backlog, flow) | <https://racketconnect.pages.dev/dashboard/ops> | <http://localhost:3000/courtconnect-ca/dashboard/ops> |
+| Usage (GoatCounter counts) | <https://racketconnect.pages.dev/dashboard/usage> | <http://localhost:3000/courtconnect-ca/dashboard/usage> |
 
 The local address is `npm run dev`'s (port 3000 unless the terminal says otherwise; `npm run build` + a static server uses whatever port you pick). The source is the same files in all three places; only the numbers' freshness differs. Each page shows a stamp under its title: **production** (built by `pages.yml` on main: every relevant push and daily at 11:17 UTC), **testing** (the same workflow run by hand from another branch) or **local** (your machine), with build time, commit and the last day of usage counts. `ingestion/export_dashboard_data.py` writes the stamp (`build_info.csv`); set `DASHBOARD_ENV=testing` to force a label. Pull requests are not built to a preview address: check a branch locally.
 
