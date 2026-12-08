@@ -1,6 +1,6 @@
 # 0042. British Columbia (Canada's first province)
 
-Date: 2026-11-26. Status: accepted, in progress (owner 2026-11-26 asked for British Columbia "with everything the other regions got"; this lifts, for BC only, the 2026-11-13 pause on new-state sessions). Data layer and country plumbing are built and `defer: true` is still set; research passes 1 to 13 have merged (see "Where it stands"). Still open: BC walls, events and social series, the places lookup, doc sections and the owner questions below.
+Date: 2026-11-26. Status: accepted, in progress (owner 2026-11-26 asked for British Columbia "with everything the other regions got"; this lifts, for BC only, the 2026-11-13 pause on new-state sessions). Data layer and country plumbing are built and `defer: true` is still set; research passes 1 to 13 have merged (see "Where it stands"). 2026-12-07: walls, events, social series, places, addresses and doc sections done and strict parity passes; still open: the owner questions below, the padel guard and `defer`.
 
 ## Context
 BC is the first Canadian region and the second country after Mexico (ADR 0034). It borders WA and ID and shares the Salish Sea with Washington, so Vancouver and Victoria are close to the existing home view. About 5.6 million people; the metros are Metro Vancouver, Greater Victoria, the Okanagan (Kelowna), Kamloops, Nanaimo and the Fraser Valley. Pickleball, tennis, badminton, table tennis, squash and padel are all strong there.
