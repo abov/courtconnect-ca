@@ -1,0 +1,52 @@
+# 0046. "Find my court" first question: what are you here for?
+
+Date: 2026-12-08. Status: proposed (owner asked for this to be written down for a later rebuild; nothing built). Amends step 1 of 0045; the rest of 0045 stands.
+
+## Context
+Step 1 of the question flow (0045) asks "what" on one screen with five cards: Play ("Find a court near me"), Watch, Try something new, Find people, Racket vacation. The owner's review on 2026-12-08:
+- "Play" covers two needs: joining a game or event that is already on, and finding a court to play on with a group the visitor already has. The flow treats both the same, so a visitor with a group gets open-play results they did not ask for.
+- "Find people" is the other side of the first need: someone who has a game and needs players. Today it only switches on open play, drop-in and leagues.
+- Practice (hitting against a wall, lessons) has no card, although walls are venues (ADR 0032) and lessons are offered at some venues (ADR 0044).
+
+The owner's proposed first question is "What are you here for?", with the answers below.
+
+## Decision (proposed)
+Step 1 opens with one single-choice question, "What are you here for?", one card per answer:
+
+1. **Join a game or event that's on**: open play, drop-ins, leagues and tournaments to join. Opens Play with open play, drop-in and leagues on for step 3.
+2. **I need players for my game or event**: the venues and series that run open play, drop-ins and leagues. Labelled "Venues and series that run open play. We don't list individual games or players."
+3. **Practice**: somewhere to hit a wall or take lessons or clinics. Walls (ADR 0032) and venues with lessons (ADR 0044; "only what's listed").
+4. **Watch a match or event**: the existing Watch & Social results.
+5. **Find a court for my group**: courts to book or play on with a group the visitor already has. Court venues sorted by distance; bookings link out (`venue_actions.csv`). We have no live availability.
+
+The answer is a routing choice, not only a filter: each answer sends the visitor down its own path through the steps.
+- **Join** and **I need players**: sport, where, then step 3 with open play, drop-in and leagues on.
+- **Practice**: sport, where, then step 3 with walls and lessons or clinics on.
+- **Group court**: sport, where, then step 3 with court-only options (no open play or leagues on by default).
+- **Watch**: straight to Watch & Social, no sport step beyond what it needs, no step 3, as in 0045.
+- **Racket vacation**: straight to vacations, no steps 2 or 3, as in 0045.
+
+Each path ends on the same "Your map" step, and every path keeps its own "Skip, show me everything" and "See results now" rules.
+
+Proposed for the owner to rule on (open questions):
+- **Try something new** is not a first-screen card in this proposal. It moves to step 2 as "Not sure which sport? Show sports I haven't played". Recommended, because it is a sport choice, not an intent.
+- **Racket vacation** stays a card on the first screen, because it skips steps 2 and 3 and has its own map mode.
+- **Join** and **I need players** stay two answers, because they are opposite sides of a game (joining one that exists vs. finding players for one the visitor runs).
+
+Rules:
+- "Skip, show me everything" stays on every step, and the map link is still the only place venues are filtered.
+- No new data or filter is needed for the rebuild. Practice relies on walls and the lesson rows already in the export, which are thin (ADR 0044), so the results must say so.
+- No claims about game availability, player counts or court availability. Results say "venues and series", never "games".
+- No account, no new stored answer. Answers stay in the existing `cc.start` store on the device, as in 0045.
+
+Measurement: `start-intent/<answer>` on the first question, plus the step events from 0045 phase 4.
+
+## Consequences
+- The first screen has six cards, up from five, so the mobile check needs a scroll-fit look before it ships.
+- Practice results will mostly show walls until lesson coverage grows (ADR 0044).
+- Visitors who want players and visitors who want to join a game land in different results, so the split can be measured on the dashboard.
+
+## Phases (for the later rebuild, not now)
+1. Owner rules on the five answers and the three open questions above.
+2. Rebuild step 1 in `app/start.html` and its link mapping, then add a line to the 0045 header that points here.
+3. Add the `start-intent` events to the usage dashboard (`dashboard` skill).
