@@ -7,7 +7,7 @@ name: export-venues
 #     ci/check_venue_drop.py fails on a >10% drop vs main (2026-11-15: stale raw data once cost the map 8,300 pins). A failed run
 #     opens nothing; the map keeps the last good export.
 #   - No schedule (owner 2026-12-02). Triggers: a push to main touching the data inputs, or by hand. The export PR only touches app/**,
-#     so it does not re-trigger this workflow. Nothing here pushes to main: the PR is checked by ci (dbt-build) and then merged.
+#     so it does not re-trigger this workflow. Nothing here pushes to main: the PR is checked by ci (dbt-build) and then merged by this job once green.
 on:
   push:
     branches: [main]
@@ -102,5 +102,17 @@ jobs:
           gh pr create --title "Export venues.json ($day, main $sha)" --head "$branch" --base main --body-file body.md
           # Pushes made with GITHUB_TOKEN do not start ci, so start it by hand so the required dbt-build check reports.
           gh workflow run ci.yml --ref "$branch"
-          # Squash-merge when checks pass, if auto-merge is enabled for the repo; otherwise a person (or session) merges.
-          gh pr merge "$branch" --repo "$GITHUB_REPOSITORY" --auto --squash || echo "Auto-merge not available; merge by hand once dbt-build is green."
+          # main has no required-check protection (docs/cloudflare_move.md step 5), so `gh pr merge --auto` merged within seconds, before ci
+          # started (2026-12-08: the PR's own ci run then failed with no jobs). Wait for the dispatched run, merge only if dbt-build is green.
+          run_id=""
+          for _ in $(seq 1 12); do
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch "$branch" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run_id" ] && break
+            sleep 5
+          done
+          if [ -z "$run_id" ]; then echo "::error::ci run for $branch did not start; PR left open"; exit 1; fi
+          if gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --interval 20 --exit-status > /dev/null; then
+            gh pr merge "$branch" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+          else
+            echo "::error::ci failed on $branch (run $run_id); PR left open, the map keeps the last good export"; exit 1
+          fi
