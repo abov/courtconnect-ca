@@ -42,7 +42,7 @@ Every doc, runbook, monitor and tool, grouped by purpose, with a search box. Doc
 
 ### Live pages
 
-[Map](https://abov.github.io/courtconnect-ca/), [project hub](https://abov.github.io/courtconnect-ca/hub.html), [how it's built](https://abov.github.io/courtconnect-ca/how-its-built.html), [run history](https://abov.github.io/courtconnect-ca/run-history.html), [database docs and lineage](https://abov.github.io/courtconnect-ca/dbt-docs/#!/overview) (dbt docs, built from sample data), and for builders and AI tools the [data dictionary](../app/data-dictionary.md) and [`llms.txt`](../app/llms.txt).
+[Map](https://abov.github.io/courtconnect-ca/), ["Find my court" questions](https://abov.github.io/courtconnect-ca/start.html) (first visit, ADR 0045), [project hub](https://abov.github.io/courtconnect-ca/hub.html), [how it's built](https://abov.github.io/courtconnect-ca/how-its-built.html), [run history](https://abov.github.io/courtconnect-ca/run-history.html), [database docs and lineage](https://abov.github.io/courtconnect-ca/dbt-docs/#!/overview) (dbt docs, built from sample data), and for builders and AI tools the [data dictionary](../app/data-dictionary.md) and [`llms.txt`](../app/llms.txt).
 
 ### Understand it
 - [Source repository](https://github.com/abov/courtconnect-ca) and [`../README.md`](../README.md): what it is, quick start, how to edit the data. Reports and PRs: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).

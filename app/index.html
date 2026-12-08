@@ -377,6 +377,8 @@
   }
 </style>
 <script>
+// First visit (ADR 0045): no link, no ?query and nothing saved yet -> the "Find my court" questions (start.html). Returning visitors (cc.hash), any #link and crawlers skip them.
+try { if (!location.hash.slice(1) && !location.search && localStorage.getItem("cc.hash") === null && !/bot|crawl|spider|slurp|preview/i.test(navigator.userAgent)) location.replace("start.html"); } catch (e) { /* storage blocked: show the map */ }
 // Start the pin data download now, alongside the map library, not after it. map.json holds what pins, list, search and filters need;
 // details.json (addresses, links, notes) follows once the map shows (ingestion/split_app_data.py). null = not there: fall back to venues.json.
 window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -871,7 +873,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   let mask;
   if (sport < 0 && multiOn()) { if (!v.p.some(p => state.multi.has(p[0]))) return false; mask = v.p.reduce((a, p) => state.multi.has(p[0]) ? a | p[2] : a, 0); }   // a sport with no surface data has mask 0: still a match (only the surface/setting chips need bits)
   else if (sport >= 0) { const e = v.p.find(p => p[0] === sport); if (!e) return false; mask = e[2]; }
-  else if (tierOn()) { mask = v.p.reduce((a, p) => state.tier.has(sports[p[0]].t) && !(sports[p[0]].b || []).length ? a | p[2] : a, 0); if (!mask) return false; }   // all sports, narrowed to the inferred tier; sports played on another sport's courts (b) don't count, or every tennis court would be "casual"
+  else if (tierOn()) { const ps = v.p.filter(p => state.tier.has(sports[p[0]].t) && !(sports[p[0]].b || []).length); if (!ps.length) return false; mask = ps.reduce((a, p) => a | p[2], 0); }   // all sports, narrowed to the inferred tier; sports played on another sport's courts (b) don't count, or every tennis court would be "casual"
   else mask = v.m;
   if (sm && !(mask & sm)) return false;
   if (tm && !setOk(mask, tm)) return false;
@@ -1747,7 +1749,7 @@ async function runSearch(zoom, open) {
   } else if (q.length >= 2) {
     const mi = state.mi; state.mi = 0; const hits = pins(); state.mi = mi;   // a typed name is found anywhere; the distance limit applies once its centre is known
     let pc = null;   // with a distance limit a city name needs a centre: the Census place point (data/places.json)
-    if (play && state.mi && hits.length) { try { const pl = await placePoint(q); if (pl && !pl.typo) pc = pl.p; } catch (err) { pc = null; } if (my !== searchRun) return; }
+    if (play && state.mi) { try { const pl = await placePoint(q); if (pl && !pl.typo) pc = pl.p; } catch (err) { pc = null; } if (my !== searchRun) return; }
     if (pc) {
       const c = {lat: pc[2], lng: pc[3]}; searchCentre = c; textOff = true; maxZoom = 13;
       const inR = pins();
