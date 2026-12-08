@@ -5,10 +5,10 @@
 
 Everything is public and static. The whole dataset is one JSON file, rebuilt about twice a month. Keys are single letters to keep it small, so read the data dictionary first.
 
-- [Data dictionary](https://racketconnect.pages.dev/data-dictionary.md): what every key and code in venues.json means, with how-to-answer tips
-- [Dataset](https://racketconnect.pages.dev/data/venues.json): venues (court venues and hitting-wall venues), sports, events to watch, social series, player-matching apps (about 3.2 MB)
-- [Change feed](https://racketconnect.pages.dev/data/changes.json): what changed between refreshes (new, no longer listed, changed venues, events and social series), newest first, 180 days kept; a change is what the data now says, not proof of a change on the ground
-- [Map](https://racketconnect.pages.dev/): the web app
+- [Data dictionary](https://abov.github.io/courtconnect-ca/data-dictionary.md): what every key and code in venues.json means, with how-to-answer tips
+- [Dataset](https://abov.github.io/courtconnect-ca/data/venues.json): venues (court venues and hitting-wall venues), sports, events to watch, social series, player-matching apps (about 3.2 MB)
+- [Change feed](https://abov.github.io/courtconnect-ca/data/changes.json): what changed between refreshes (new, no longer listed, changed venues, events and social series), newest first, 180 days kept; a change is what the data now says, not proof of a change on the ground
+- [Map](https://abov.github.io/courtconnect-ca/): the web app
 - [Source and docs](https://github.com/abov/courtconnect-ca): code, decisions, issue form to suggest a change
 
 ## Use with care

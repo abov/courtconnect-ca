@@ -1,4 +1,0 @@
-# Cloudflare Pages only (GitHub Pages ignores this file).
-# The site is built with GitHub Pages absolute paths (the Evidence dashboard's basePath is /courtconnect-ca/dashboard),
-# so on Cloudflare, where the same files sit at the root, rewrite that prefix away. 200 = serve, not redirect.
-/courtconnect-ca/* /:splat 200

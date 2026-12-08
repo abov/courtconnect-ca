@@ -24,13 +24,13 @@ PAGES = [
 STUB = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moved to the project hub</title>
-<link rel="canonical" href="https://racketconnect.pages.dev/hub.html#all-docs-and-tools">
+<link rel="canonical" href="https://abov.github.io/courtconnect-ca/hub.html#all-docs-and-tools">
 <meta http-equiv="refresh" content="0; url=hub.html#all-docs-and-tools">
 <meta name="robots" content="noindex">
 </head><body><p>All docs and tools are now on the <a href="hub.html#all-docs-and-tools">project hub</a>.</p></body></html>
 """
 REPO = "https://github.com/abov/courtconnect-ca"
-SITE = "https://racketconnect.pages.dev/"
+SITE = "https://abov.github.io/courtconnect-ca/"
 
 
 def slug(text):
@@ -146,7 +146,7 @@ PAGE = """<!doctype html>
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10151c" media="(prefers-color-scheme: dark)">
 <meta name="description" content="__DESC__">
-<link rel="canonical" href="https://racketconnect.pages.dev/__OUT__">
+<link rel="canonical" href="https://abov.github.io/courtconnect-ca/__OUT__">
 <style>
   /* Same tokens and fonts as how-its-built.html so the pages read as one site. No cookies, no third-party requests. */
   @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin.woff2) format("woff2"); }
