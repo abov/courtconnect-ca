@@ -390,8 +390,8 @@
   }
 </style>
 <script>
-// First visit (ADR 0045): no link, no ?query and nothing saved yet -> the "Find my court" questions (start.html). Returning visitors (cc.hash), any #link and crawlers skip them.
-try { if (!location.hash.slice(1) && !location.search && localStorage.getItem("cc.hash") === null && !/bot|crawl|spider|slurp|preview/i.test(navigator.userAgent)) location.replace("start.html"); } catch (e) { /* storage blocked: show the map */ }
+// First visit (ADR 0045): #first tells start.html to count it as a first-visit start (phase 4). No link, no ?query and nothing saved yet -> the "Find my court" questions (start.html). Returning visitors (cc.hash), any #link and crawlers skip them.
+try { if (!location.hash.slice(1) && !location.search && localStorage.getItem("cc.hash") === null && !/bot|crawl|spider|slurp|preview/i.test(navigator.userAgent)) location.replace("start.html#first"); } catch (e) { /* storage blocked: show the map */ }
 // Start the pin data download now, alongside the map library, not after it. map.json holds what pins, list, search and filters need;
 // details.json (addresses, links, notes) follows once the map shows (ingestion/split_app_data.py). null = not there: fall back to venues.json.
 window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -420,7 +420,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
 
   <div class="controls">
     <div id="wiz" role="region" aria-label="Your picks" hidden>
-      <div class="wizhead"><b>Your picks</b><a id="wizChange" href="start.html">Change my answers</a></div>
+      <div class="wizhead"><b>Your picks</b><a id="wizChange" href="start.html#change">Change my answers</a></div>
       <div id="wizChips" role="list" aria-label="Your answers"></div>
       <p class="meta" id="wizNote" hidden></p>
       <div class="wizfoot"><span id="wizCount" aria-live="polite"></span><button type="button" id="wizAll" role="switch" aria-checked="false">Show everything</button></div>
@@ -2011,9 +2011,9 @@ function renderWiz() {
 }
 function initWiz() {
   wiz = {simple: true, all: false, saved: ""};
-  $("wizMore").addEventListener("click", () => { wiz.simple = false; renderWiz(); $("sportBox").querySelector("summary").focus(); });
+  $("wizMore").addEventListener("click", () => { track("results-more"); wiz.simple = false; renderWiz(); $("sportBox").querySelector("summary").focus(); });
   $("wizAll").addEventListener("click", () => {
-    if (!wiz.all) { wiz.saved = location.hash.slice(1); wiz.all = true; wiz.simple = false; $("reset").click(); return; }
+    if (!wiz.all) { track("results-show-all"); wiz.saved = location.hash.slice(1); wiz.all = true; wiz.simple = false; $("reset").click(); return; }
     wiz.all = false; wiz.simple = true;
     const cur = state.mode;
     $("reset").click();

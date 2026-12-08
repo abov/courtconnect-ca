@@ -39,6 +39,35 @@ select step, n from (
 ) order by step
 ```
 
+```sql start_totals
+select
+  coalesce(sum(count) filter (where event = 'start-open'), 0) as started,
+  coalesce(sum(count) filter (where event = 'start-open' and detail = 'first-visit'), 0) as first_visits,
+  coalesce(sum(count) filter (where event = 'start-open' and detail = 'change'), 0) as changes,
+  coalesce(sum(count) filter (where event = 'start-finish'), 0) as finished,
+  coalesce(sum(count) filter (where event = 'start-skip'), 0) as skipped,
+  sum(count) filter (where event = 'start-finish') * 1.0 / nullif(sum(count) filter (where event = 'start-open'), 0) as completion_rate
+from courtconnect.events
+```
+
+```sql start_steps
+with reached as (
+  select 'step-1' as step, sum(count) as n from courtconnect.events where event = 'start-open'
+  union all select detail, sum(count) from courtconnect.events where event = 'start-step' group by 1
+), ended as (
+  select detail as step, sum(count) filter (where event = 'start-finish') as finished, sum(count) filter (where event = 'start-skip') as skipped
+  from courtconnect.events where event in ('start-finish', 'start-skip') group by 1
+)
+select replace(r.step, 'step-', 'Step ') as step, r.n as reached, coalesce(e.finished, 0) as finished, coalesce(e.skipped, 0) as skipped,
+  greatest(r.n - coalesce(e.finished, 0) - coalesce(e.skipped, 0) - coalesce(lead(r.n) over (order by r.step), 0), 0) as left_or_closed
+from reached r left join ended e using (step) where r.n is not null order by r.step
+```
+
+```sql start_picks
+select case event when 'start-activity' then 'Activity' when 'start-finish-via' then 'Button' else 'Sport' end as answer, detail as pick, sum(count) as times
+from courtconnect.events where event in ('start-activity', 'start-finish-via', 'start-sport') group by 1, 2 order by 1, 3 desc, 2
+```
+
 ```sql linkout_domain
 select detail as provider, sum(count) as clicks
 from courtconnect.events where event = 'linkout-domain' group by 1 order by 2 desc, 1 limit 10
@@ -112,7 +141,7 @@ select event as feature, sum(count) as uses, strftime(max(cast(day as date)), '%
 from courtconnect.events
 where event in ('mode', 'filter', 'focus-on', 'welcome-back', 'this-week-open', 'map-key', 'sheet-up', 'share',
   'shortlist-add', 'shortlist-open', 'shortlist-copy', 'players-open', 'court-open', 'suggest-change', 'suggest-shown',
-  'suggest-pick', 'osm-edit', 'report-form', 'tier', 'ask-open', 'ask-kind', 'ask-map')
+  'suggest-pick', 'osm-edit', 'report-form', 'tier', 'ask-open', 'ask-kind', 'ask-map', 'results-show-all', 'results-more')
 group by 1 order by 2 desc, 1
 ```
 
@@ -153,6 +182,41 @@ Over {totals[0].days} days with any traffic. The link-out rate is link-outs divi
 <LineChart data={weekly_events} x=week y={["sport_picks","venue_opens","linkouts"]} title="Picks, venue opens and link-outs per week" />
 
 <LineChart data={weekly} x=week y=page_views title="Page views per week" />
+
+## "Find my court" questions
+
+The question flow before the map (`start.html`, ADR 0045): first visits land there, and anyone can open it. Started counts each time the questions open (first visits are the ones the map sent there; "Change my answers" on the results counts as a start too); finished means "Show my map" or "See results now", skipped means "Skip, show me everything" or the logo. Answers typed (place, distance, location) are never counted; only the activity card, sports and the button.
+
+{#if start_totals[0].started > 0}
+
+<BigValue data={start_totals} value=started title="Started" fmt=num0 />
+<BigValue data={start_totals} value=first_visits title="Of those, first visits" fmt=num0 />
+<BigValue data={start_totals} value=changes title="Of those, Change my answers" fmt=num0 />
+<BigValue data={start_totals} value=finished title="Finished" fmt=num0 />
+<BigValue data={start_totals} value=skipped title="Skipped" fmt=num0 />
+<BigValue data={start_totals} value=completion_rate title="Completion rate" fmt=pct0 />
+
+Drop-off by step: how many reached each step, finished or skipped there, and left another way (closed the tab, went back). Watch and vacations end at step 2; "Previous" can make a step's split approximate.
+
+<DataTable data={start_steps}>
+  <Column id=step />
+  <Column id=reached fmt=num0 />
+  <Column id=finished fmt=num0 />
+  <Column id=skipped fmt=num0 />
+  <Column id=left_or_closed title="Left or closed" fmt=num0 />
+</DataTable>
+
+<DataTable data={start_picks} rows=20>
+  <Column id=answer />
+  <Column id=pick title="Picked (at finish)" />
+  <Column id=times fmt=num0 />
+</DataTable>
+
+{:else}
+
+No question-flow visits counted yet (events start with ADR 0045 phase 4, 2026-12-08).
+
+{/if}
 
 ## Who gets the clicks
 

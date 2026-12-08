@@ -197,6 +197,37 @@ const mode = () => A.a === "watch" ? "watch" : A.a === "trips" ? "trips" : "play
 const playOnly = () => mode() === "play";
 const radius = () => A.loc ? pos : centre && centre.kind !== "venue" ? centre : null;   // as on the map: a city or ZIP (or Near me) is a centre; a venue name only zooms there
 
+// ---------- anonymous usage counts (ADR 0013, ADR 0045 phase 4): same GoatCounter site, rules and owner flag as index.html ----------
+// Events: start-open/<first-visit|change|link>, start-step/step-N (first time a step is reached), start-finish/step-N + start-finish-via/<button>,
+// start-skip/step-N, and on finish start-activity/<card> and start-sport/<sport>. Never the place typed, the distance or the location.
+const GOATCOUNTER_CODE = "courts";
+const ANALYTICS_ON = !!GOATCOUNTER_CODE && navigator.doNotTrack !== "1" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+let OWNER = false;
+try { OWNER = localStorage.getItem("rc_owner") === "1"; } catch { /* storage blocked: counts as everyone's */ }
+const gcPath = p => OWNER ? "owner/" + String(p).replace(/^\//, "") : p;
+const FROM = location.hash === "#first" ? "first-visit" : location.hash === "#change" ? "change" : "link";   // index.html: #first on a first visit, #change from "Change my answers"
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+function track(name, title) {
+  try { if (ANALYTICS_ON && window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: gcPath("event/" + name), title: title || name, event: true}); } catch { /* analytics must never break the questions */ }
+}
+function trackD(name, detail) { track(name + "/" + String(detail).toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40), detail); }
+if (ANALYTICS_ON) {
+  if (OWNER) window.goatcounter = {path: p => gcPath(p || location.pathname)};
+  const sc = document.createElement("script");
+  sc.async = true; sc.src = "https://gc.zgo.at/count.js";
+  sc.dataset.goatcounter = "https://" + GOATCOUNTER_CODE + ".goatcounter.com/count";
+  sc.addEventListener("load", () => trackD("start-open", FROM));
+  document.head.appendChild(sc);
+}
+const reached = new Set([1]);
+function trackStep(n) { if (!reached.has(n)) { reached.add(n); trackD("start-step", "step-" + n); } }
+function trackEnd(how) {   // how: "show-my-map", "see-results-now" or "skip"
+  if (how === "skip") { trackD("start-skip", "step-" + step); return; }
+  trackD("start-finish", "step-" + step); trackD("start-finish-via", how);
+  trackD("start-activity", A.a || "none");
+  A.s.forEach(s => trackD("start-sport", s));
+}
+
 // ---------- the map link: the same hash keys as writeHash/readHash in index.html ----------
 function link() {
   const p = new URLSearchParams();
@@ -391,8 +422,11 @@ function update() {
   $("now").hidden = step < 2; $("now").href = link();   // the gold "See results now" on steps 2 and 3
   $("nowTxt").textContent = n === null ? "See results now" : step === 3 ? "See " + n.toLocaleString("en-US") + " " + noun(n) + " now" : "See results now: " + n.toLocaleString("en-US") + " " + noun(n) + (A.mi && playOnly() && radius() ? " within " + A.mi + " mi" : w ? " · " + w : ", anywhere");
 }
-function go(n) { step = n; hideSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
-$("next").addEventListener("click", e => { if (step < lastStep()) { e.preventDefault(); go(step + 1); } });
+function go(n) { step = n; trackStep(n); hideSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
+$("next").addEventListener("click", e => { if (step < lastStep()) { e.preventDefault(); go(step + 1); } else trackEnd("show-my-map"); });
+$("now").addEventListener("click", () => trackEnd("see-results-now"));
+$("skip").addEventListener("click", () => trackEnd("skip"));
+document.querySelector(".brand").addEventListener("click", () => trackEnd("skip"));   // the logo also opens #all: counted as a skip
 $("prev").addEventListener("click", () => go(step - 1));
 
 // Data: map.json on the live site (or locally after make app-data), else the full venues.json, as on the map.

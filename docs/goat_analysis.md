@@ -10,7 +10,7 @@ The [usage dashboard](https://abov.github.io/courtconnect-ca/dashboard/usage) sh
 2. `make usage` (or `ARGS="--days 7" make usage`) exports daily counts to `goatcounter_daily.csv` in the shared raw folder and prints the report. Nothing is written to the repo.
 3. For the beta, run it at the start and end of the round and paste the numbers into `docs/feedback.md`.
 
-## Events (all sent from `app/index.html`; the detail is in the path, so each value is its own row)
+## Events (sent from `app/index.html`, and `start-*` from `app/start.html`; the detail is in the path, so each value is its own row)
 | Event path | Meaning |
 |---|---|
 | `event/venue-open`, `event/linkout`, `event/sport`, `event/suggest-change`, `event/osm-edit`, `event/report-form` | the ADR 0013 set; `linkout` stays one total path (the north star) |
@@ -26,6 +26,7 @@ The [usage dashboard](https://abov.github.io/courtconnect-ca/dashboard/usage) sh
 | `event/ask-open`, `event/ask-kind/<reply kind>`, `event/ask-empty/<kind>`, `event/ask-sport/<sport>`, `event/ask-where/<city or area>`, `event/ask-map/<sport>` | the ask box (ADR 0033): opened, "Show on map" pressed under an answer, what kind of reply each question got (venues, events, clarify, refuse, ...), a search reply with no results, and the sport and place the question named. Sport and place are names from our own lists (`meta` in `app/ask.js`), never the typed text |
 | `event/email-interest` | a tap on "Would you want these by email?" under the What's new strip (removed 2026-11-11; no longer fires, history only). Counts a tap once per browser; no address is asked or stored |
 | `event/ask-feedback/<slug>` | the ONE event that carries typed text: a question the visitor chose to send with "Send this question to us" (shown only on an unanswered reply: refusal, no results, no gear data, "that's wrong"). The title holds the question, with emails, links and phone-like numbers removed. `usage_daily.py` counts it but keeps the text out of the committed `usage_events.csv`; `make ask-feedback` loads it into the local warehouse (below) |
+| `event/start-open/<first-visit\|change\|link>`, `event/start-step/step-<N>`, `event/start-finish/step-<N>`, `event/start-finish-via/<show-my-map\|see-results-now>`, `event/start-skip/step-<N>`, `event/start-activity/<card>`, `event/start-sport/<sport>` | the "Find my court" questions (`app/start.html`, ADR 0045): opened (`first-visit` = the map sent a first visit there, `change` = "Change my answers" on the map), each step reached once per visit, finished or skipped (Skip link or logo) at which step, and on finish the activity card (`play`, `watch`, `new`, `people`, `trips`, `none`) and each sport picked. Never the place typed, the distance or the location. On the map after the questions: `results-show-all` ("Show everything" turned on) and `results-more` ("More options") |
 | `share`, `shortlist-add/open/copy`, `focus-on`, `welcome-back`, `this-week-open`, `map-key`, `sheet-up` (phone results sheet pulled up) | habit events: is the feature used at all |
 
 Never sent: search text, venue names, places, coordinates. Details are fixed vocabularies. The one exception is `ask-feedback`, only on a button press.
