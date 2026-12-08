@@ -70,7 +70,10 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "no Cloudflare secrets; skipping Cloudflare deploy"; exit 0; fi
           npx --yes wrangler@4 pages project create racketconnect --production-branch main 2>/dev/null || echo "project racketconnect already exists"
-          npx --yes wrangler@4 pages deploy app --project-name racketconnect --branch main --commit-dirty=true
+          # Cloudflare Pages rejects any file over 25 MiB (first deploy 2026-12-08); leave those off the Cloudflare copy and name them.
+          mkdir -p "$RUNNER_TEMP/cf" && cp -r app/. "$RUNNER_TEMP/cf/"
+          find "$RUNNER_TEMP/cf" -type f -size +25M -printf '::warning::left off Cloudflare (over 25 MiB): %P %s bytes\n' -delete
+          npx --yes wrangler@4 pages deploy "$RUNNER_TEMP/cf" --project-name racketconnect --branch main --commit-dirty=true
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: {path: app}
