@@ -1,0 +1,38 @@
+# 0045. "Find my court": a short question flow before the map
+
+Date: 2026-12-08. Status: accepted (owner 2026-12-08); phase 1 built, phases 2-4 to do.
+
+## Context
+The map shows every filter at once (sport type, Play/Events/Vacations, sports, filters for setting, surface, lights, cost, open now, offerings). New visitors find it a lot to take in. The owner asked for a friendlier first view, modelled on a step-by-step sign-up flow (one question per screen, big tappable cards, a stepper, Previous/Next): answer a few questions, then see a map of only what they asked for, with the full map always one tap away.
+
+Mockup the owner approved: https://claude.ai/artifact/Pe922gYWsq5QRGE95ZwHst (private to the owner).
+
+## Decision
+A full-screen question flow shown before the map on a first visit:
+1. **What and which sport**, on one screen. Activity cards (Play, Watch, Try something new, Find people, Racket vacation) and 9 sports drawn at random on each visit: 4 established, 3 organized, 2 casual (the existing inferred tiers), only from sports with venues of their own (not sports played on another sport's courts). Nothing is preselected; picking none means all sports. "Show other sports" draws again.
+2. **Where**: "Use my location" first, or a city, ZIP or venue name, then a distance (5, 10, 25 mi or any).
+3. **What matters**, all optional: open now, lights, lessons or clinics, open play, leagues. Cost goes last under "Still filling in" because most places don't list it. Indoor/outdoor is left out until its accuracy is researched (most outdoor courts are inferred).
+4. **Your map**: only the matching places, the answers as a summary bar, "Change my answers", and "Show everything".
+
+Rules:
+- Every step has "Skip, show me everything". Steps 2 and 3 also have a prominent "See results now" button that shows results for the answers so far.
+- A live "N places match" count on each step.
+- Returning visitors land on their saved view (the existing "pick up where you left off"). A link that names a sport, place or mode skips the flow, so shared links and search engines are never blocked by questions.
+- No accounts, no sign-in, no personal details. Answers stay on the visitor's device. The location is never stored or sent (as with Near me today).
+- Labels stay honest: filters with thin data say so ("only what's listed").
+
+The flow ends by opening the existing map with a link (`index.html#...`), so the map remains the single place that filters venues.
+
+## Phases
+1. **Every answer as a map link (built).** The link (`#` part) already carried mode, sports, filters (`on`), open now/today/at a time, age, offerings (`offer`) and search text (`q`). Phase 1 adds:
+   - `tier=1,2,3`: the sport-type buttons (Established, Organized, Casual).
+   - `mi=5|10|25|50`: only places within that many miles of the searched ZIP or city (Census place point, `data/places.json`) or of the Near me position. Shown as a removable "Within N mi" chip, counted in "Filters (N on)", cleared by Clear. With no centre yet the chip says so and filters nothing.
+   - `near=1`: runs Near me when the page opens from a link (never from a restored last visit, so a return visit does not ask for the location by itself). Written back only while a distance limit uses the Near me position; the position itself is never in the link.
+2. **The question screens**: a new page in `app/`, mobile-first, reusing the venue data for the live counts.
+3. **Simpler results view**: the summary bar, "Change my answers", "Show everything", and hiding the controls the visitor did not pick.
+4. **Measure**: GoatCounter events for flow started, finished and skipped; add them to the usage dashboard.
+
+## Consequences
+- Any combination of answers is a shareable, bookmarkable link, with or without the question flow.
+- The distance limit applies to Play only for now; Events and Vacations still sort by distance but are not limited.
+- A skill-level question is not asked: there is no level data yet.
