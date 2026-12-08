@@ -1,6 +1,6 @@
 # 0042. British Columbia (Canada's first province)
 
-Date: 2026-11-26. Status: accepted, in progress (owner 2026-11-26 asked for British Columbia "with everything the other regions got"; this lifts, for BC only, the 2026-11-13 pause on new-state sessions). Data layer and country plumbing are built and `defer: true` is still set; research passes 1 to 13 have merged (see "Where it stands"). 2026-12-07: walls, events, social series, places, addresses and doc sections done and strict parity passes; still open: the owner questions below, the padel guard and `defer`.
+Date: 2026-11-26. Status: accepted, in progress; 2026-12-08 owner rulings below (defer dropped, padel guard applies) (owner 2026-11-26 asked for British Columbia "with everything the other regions got"; this lifts, for BC only, the 2026-11-13 pause on new-state sessions). Data layer and country plumbing are built and `defer: true` is still set; research passes 1 to 13 have merged (see "Where it stands"). 2026-12-07: walls, events, social series, places, addresses and doc sections done and strict parity passes; still open: the owner questions below, the padel guard and `defer`.
 
 ## Context
 BC is the first Canadian region and the second country after Mexico (ADR 0034). It borders WA and ID and shares the Salish Sea with Washington, so Vancouver and Victoria are close to the existing home view. About 5.6 million people; the metros are Metro Vancouver, Greater Victoria, the Okanagan (Kelowna), Kamloops, Nanaimo and the Fraser Valley. Pickleball, tennis, badminton, table tennis, squash and padel are all strong there.
@@ -37,10 +37,11 @@ BC is the first Canadian region and the second country after Mexico (ADR 0034). 
 3. Research passes per metro (in progress, see "Where it stands"; passes 1 to 14 merged; still to do: events and social series, OSM walls): Vancouver first, then Victoria, Okanagan, Kamloops, Nanaimo. Public parks and rec (City of Vancouver, Burnaby, Richmond, Surrey), Pickleball Canada, Tennis BC, Badminton BC, Squash BC, Table Tennis BC, padel clubs, walls, courts coming soon, events, groups, link-outs.
 4. Routines, `docs/status.md` and `docs/monthly_refresh.md` rows.
 
-## Owner questions
-- French is not needed for BC. Keep the English UI?
-- Metric units and CAD in `rules` text: keep local units as written on the venue page?
-- Run all of BC at once, or the Vancouver / Victoria metros first, as Mexico did?
+## Owner rulings (2026-12-08)
+- English UI only (French not needed).
+- Metric units and CAD stay as written on the venue page.
+- Run all of BC at once; `defer` dropped, so the default extracts include BC.
+- Padel guard applies to BC like California (the BC exemption in `assert_padel_has_supporting_signal` is removed).
 
 ## Rules that carry over
 Public pages only, no Google Places, no operator logins, no partnership emails, honest inferred labels, one rule for every region (ADR 0034).
