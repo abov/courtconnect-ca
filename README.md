@@ -10,6 +10,7 @@ A free map of places to play every racket sport: tennis, pickleball, padel, squa
 
 ## Use it
 - Find a court, an event to watch or a group to play with. No sign-in, no app to install.
+- A first visit opens a few quick questions (what, which sport, where, what matters), then the map of what fits; "Skip, show me everything" is on every step. Shared links and return visits go straight to the map.
 - Each place says how sure we are (official, reported or inferred) and when it was last checked.
 - We link to the venue's own site. We never take bookings or payments.
 
