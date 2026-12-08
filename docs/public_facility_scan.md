@@ -258,6 +258,7 @@ Pinned (14, all `official`, read as text with the project User-Agent): Coquitlam
 
 ### British Columbia walls pass 2 (2026-12-07)
 - **Pinned (14 `manual_walls`, backboard):** official: Fleetwood Park (Surrey table), Carnarvon Park (Oak Bay park page). `reported` from web search summaries: 10 Vancouver parks (Park Board Park Finder, blocks scripts) and Moody and Queen's Parks, New Westminster (page 404). **Leads:** Westburnco (no geocode), Charleson Park (wall location unclear). **Searched, empty:** 1-wall, 3-wall, handball / wallball. **No wall found:** Saanich, Kelowna, Nanaimo, West Vancouver, Coquitlam, Delta, Langley, North Vancouver (search and some pages; not every park page read). **Not done:** OSM wall extract (needs the owner's OK); Abbotsford (one unnamed article mention).
+- **OSM wall extract run 2026-12-07 (owner's OK), whole BC as one query:** 3 elements, all in Kamloops by Riverside Park (2 handball pitches 898199491/2 and sports-centre area 900319003), already in the data and on the map as 3 assumed one-wall walls on the "Table tennis court" venue; nothing new, no duplicates of hand-added walls, no three-wall. The sports-centre area is probably not a wall of its own (inferred from its tags).
 
 ### British Columbia every-sport pass (2026-12-07)
 All 84 sports in `all_racquet.csv`, plus ones missing from it. One or grouped standard web searches for the sports without BC pins (extended for beach tennis and handball); an empty result means nothing found that way, not proof of absence.
