@@ -27,15 +27,22 @@ def upcoming_seed_rows(seed_path, today):
 
 
 def compare(rows, live_events):
-    """Return (missing, changed). Live events are matched on name, like ci/check_export_fresh.py."""
-    by_name = {e["n"]: e for e in live_events}
+    """Return (missing, changed). Live events are matched on name, like ci/check_export_fresh.py. Editions of one event share a
+    name (one row per year), so a row is fine when ANY live event of that name has its dates; otherwise it is compared with the
+    nearest-starting live edition (a plain name -> event dict let the 2027 edition mask the 2026 one, issue 1289)."""
+    by_name = {}
+    for e in live_events:
+        by_name.setdefault(e["n"], []).append(e)
     missing, changed = [], []
     for r in rows:
-        e = by_name.get(r["event_name"])
-        if e is None:
+        dates = (r["start_date"] or "", r["end_date"] or "")
+        editions = by_name.get(r["event_name"])
+        if not editions:
             missing.append(r)
-        elif (e.get("s") or "") != (r["start_date"] or "") or (e.get("e") or "") != (r["end_date"] or ""):
-            changed.append((r, e))
+        elif not any((e.get("s") or "", e.get("e") or "") == dates for e in editions):
+            near = min(editions, key=lambda e: abs(date.fromisoformat(e["s"]).toordinal() - date.fromisoformat(r["start_date"]).toordinal())
+                       if e.get("s") and r["start_date"] else 10**9)
+            changed.append((r, near))
     return missing, changed
 
 

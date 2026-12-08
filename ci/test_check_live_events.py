@@ -25,4 +25,13 @@ assert [r["event_key"] for r, _ in changed] == ["moved-2027"]
 text = report(missing, changed)
 assert "Christmas Tournament" in text and "dates differ" in text, text
 assert compare(rows, live + [{"n": "Christmas Tournament", "s": "2026-12-12", "e": "2026-12-12"}, {"n": "Moved Open", "s": "2027-01-10", "e": "2027-01-11"}]) == ([], [])
+# editions of one event share a name (issue 1289): both on the live map is fine; a wrong date on one is still caught
+two = [{"n": "Annual Open", "s": "2026-12-04", "e": "2026-12-06"}, {"n": "Annual Open", "s": "2027-12-03", "e": "2027-12-05"}]
+r26 = {"event_key": "a-2026", "event_name": "Annual Open", "sport": "Tennis", "city": "X", "start_date": "2026-12-04", "end_date": "2026-12-06"}
+r27 = {"event_key": "a-2027", "event_name": "Annual Open", "sport": "Tennis", "city": "Y", "start_date": "2027-12-03", "end_date": "2027-12-05"}
+assert compare([r26, r27], two) == ([], [])
+bad = dict(r26, start_date="2026-12-05")
+m, c = compare([bad, r27], two)
+assert m == [] and [(r["event_key"], e["s"]) for r, e in c] == [("a-2026", "2026-12-04")], c
+assert compare([r26, r27], two[1:])[1][0][1]["s"] == "2027-12-03"   # 2026 edition absent live: reported against the nearest edition
 print("check_live_events: ok")
