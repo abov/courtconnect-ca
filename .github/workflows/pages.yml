@@ -61,9 +61,6 @@ jobs:
       - run: mkdir -p app/dashboard && cp -r dashboard/build/. app/dashboard/
       # The map loads venues.json in two parts: map.json (pins, list, search, filters) first, details.json after. Not committed; the test checks they rebuild venues.json exactly.
       - run: python ingestion/split_app_data.py && node ci/test_split_data.js
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with: {path: app}
       # Mirror the same build to Cloudflare Pages (project: racketconnect), alongside GitHub Pages (docs/cloudflare_move.md step 2).
       # app/_redirects rewrites the /courtconnect-ca/ prefix away so the dashboard and dbt docs resolve at the Cloudflare root.
       # No secrets, or Cloudflare down: the step warns and the GitHub Pages deploy still runs.
@@ -74,6 +71,9 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "no Cloudflare secrets; skipping Cloudflare deploy"; exit 0; fi
           npx --yes wrangler@4 pages project create racketconnect --production-branch main 2>/dev/null || echo "project racketconnect already exists"
           npx --yes wrangler@4 pages deploy app --project-name racketconnect --branch main --commit-dirty=true
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: {path: app}
   deploy:
     needs: build
     runs-on: ubuntu-latest
