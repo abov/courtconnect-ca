@@ -1,6 +1,6 @@
 # 0045. "Find my court": a short question flow before the map
 
-Date: 2026-12-08. Status: accepted (owner 2026-12-08); phases 1-4 built.
+Date: 2026-12-08. Status: accepted (owner 2026-12-08); phases 1-4 built. Step 1 is proposed to be revised by 0046 (what are you here for?, proposed 2026-12-08).
 
 ## Context
 The map shows every filter at once (sport type, Play/Events/Vacations, sports, filters for setting, surface, lights, cost, open now, offerings). New visitors find it a lot to take in. The owner asked for a friendlier first view, modelled on a step-by-step sign-up flow (one question per screen, big tappable cards, a stepper, Previous/Next): answer a few questions, then see a map of only what they asked for, with the full map always one tap away.
