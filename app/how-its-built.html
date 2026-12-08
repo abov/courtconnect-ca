@@ -56,6 +56,9 @@
   .stats small { display: block; font: 400 13px/1.4 var(--font-body); color: var(--muted); margin-top: 2px; }
 
   /* Pipeline: a numbered list that stacks on phones, so text never shrinks to fit a diagram. */
+  .diagram { margin: 14px 0 0; overflow-x: auto; }
+  .diagram img { display: block; width: 100%; height: auto; min-width: 640px; border-radius: var(--r-md); }
+  .diagram figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; }
   .flow { list-style: none; counter-reset: step; margin: 14px 0 0; padding: 0; display: grid; gap: 0; }
   .flow li { counter-increment: step; position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md);
              padding: 12px 14px 12px 52px; margin-bottom: 22px; }
@@ -107,6 +110,10 @@
   </dl>
 
   <h2 id="flow">From source to map</h2>
+  <figure class="diagram">
+    <a href="architecture.svg"><img src="architecture.svg" width="1040" height="580" alt="Architecture diagram: sources feed Python ingestion, then one dbt project on DuckDB (raw, staging, intermediate, core, marts, with hand-edited seeds joining at staging), then one exported JSON file that feeds the static map and dashboards. CI gates every change and scheduled agents keep the data current."></a>
+    <figcaption>The whole flow in one picture. Open it full size to read the labels; the steps below say the same in words.</figcaption>
+  </figure>
   <ol class="flow">
     <li>
       <h3>Open and public sources</h3>
