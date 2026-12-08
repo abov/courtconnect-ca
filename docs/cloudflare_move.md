@@ -2,6 +2,10 @@
 
 Started 2026-12-08. Goal: the live site no longer depends on GitHub Pages, so the repo can go private. #1293 (`app/_redirects`) was the first step.
 
+URL (owner 2026-12-08): the free `https://racketconnect.pages.dev/`, no paid domain. A custom domain later only changes the links in step 3.
+
+Done: step 1 (secrets set, project `racketconnect` created 2026-12-08); step 2 deploys alongside GitHub Pages (#1296, #1297). Cloudflare caps files at 25 MiB, so the ~33 MiB DuckDB wasm of the dashboard redirects to the identical npm file on jsDelivr (`pages.yml`).
+
 ## Why the order matters
 On a free GitHub plan a private repo loses three things this project uses:
 - **GitHub Pages**: the map, `/dashboard/` and `/dbt-docs/` all go offline (and the `_redirects` from #1293 point at them).
