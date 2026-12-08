@@ -1,29 +1,59 @@
 name: export-venues
-# After a data change merges to main (seeds, models, macros), rebuild the real export and open a PR with the refreshed
+# Twice a day, when a data change (seeds, models, macros) has merged to main since the last export, rebuild the real export and open a PR with the refreshed
 # app/data/venues.json (+ changes.json), so nobody has to run `make build` + `make app-data` locally (owner 2026-12-02).
 #   - Raw data: the `raw-data` release of this repo (gzipped extract CSVs, `make push-data`), read with the built-in token:
 #     no secret and no second repo. docs/cloud_routines.md "Raw data".
 #   - Guards, all fatal: cloud_bootstrap warns on missing region files, export_app_data refuses a >20% regional drop, and
 #     ci/check_venue_drop.py fails on a >10% drop vs main (2026-11-15: stale raw data once cost the map 8,300 pins). A failed run
 #     opens nothing; the map keeps the last good export.
-#   - No schedule (owner 2026-12-02). Triggers: a push to main touching the data inputs, or by hand. The export PR only touches app/**,
-#     so it does not re-trigger this workflow. Nothing here pushes to main: the PR is checked by ci (dbt-build) and then merged by this job once green.
+#   - Schedule twice a day (owner 2026-12-08, Actions minutes; reverses the 2026-12-02 "no schedule" ruling): map data can be up to 12 h
+#     late. A run first checks main: no change to the data inputs since the last export (and no newer raw-data release) = stop in
+#     seconds. By hand (workflow_dispatch) always exports. Nothing here pushes to main: the PR is checked by ci (dbt-build) and then merged by this job once green.
 on:
-  push:
-    branches: [main]
-    paths: ['transform/seeds/**', 'transform/models/**', 'transform/macros/**', 'ingestion/export_app_data.py']
+  schedule:
+    - cron: '41 1,13 * * *'   # twice a day (UTC); off the 6-9 am PT busy window
   workflow_dispatch:
 permissions:
   contents: write
   pull-requests: write
   actions: write
-# Several seed merges in a row: the running export finishes, one newer run waits, older waiting runs are dropped.
+# A run by hand during a scheduled one: the running export finishes, one newer run waits, older waiting runs are dropped.
 concurrency:
   group: export-venues
   cancel-in-progress: false
 jobs:
-  export:
+  # Scheduled runs: skip when nothing the export reads changed since the last export. "Last export" = the newest of the last commit
+  # to app/data/venues.json (an export PR, or a PR that committed it) and the main sha in the `export` release notes (also written when
+  # the export ran but found no change). A raw-data release newer than the export release also counts as a change. ~1 billed min.
+  check:
     if: github.repository == 'abov/courtconnect-ca'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      run: ${{ steps.changed.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0}
+      - name: Data changed since the last export?
+        id: changed
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          inputs="transform/seeds transform/models transform/macros ingestion/export_app_data.py"
+          rel=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/export" 2>/dev/null || true)
+          bases="$(git log -1 --format=%H -- app/data/venues.json) $(echo "$rel" | grep -o 'from main [0-9a-f]\{7,\}' | head -1 | cut -d' ' -f3)"
+          run=true
+          for b in $bases; do
+            if git cat-file -e "$b^{commit}" 2>/dev/null && git diff --quiet "$b" HEAD -- $inputs; then run=false; echo "no data change since $b"; fi
+          done
+          exp_ts=$(echo "$rel" | jq -r '[.assets[]?.updated_at] | max // ""' 2>/dev/null || true)
+          raw_ts=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/raw-data" --jq '[.assets[].updated_at] | max // ""' 2>/dev/null || true)
+          if [ -n "$raw_ts" ] && [[ "$raw_ts" > "$exp_ts" ]]; then run=true; echo "raw-data ($raw_ts) is newer than the export release (${exp_ts:-none})"; fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          [ "$run" = true ] || echo "No data change since the last export; nothing to do." >> "$GITHUB_STEP_SUMMARY"
+  export:
+    needs: check
+    if: needs.check.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
