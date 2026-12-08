@@ -145,7 +145,7 @@
   <text x="540" y="473" font-size="13" font-weight="600" fill="#1f2328">Export and publish</text>
   <g font-size="10.5" fill="#57606a">
     <text x="540" y="492">export_app_data.py: venues.json,</text>
-    <text x="540" y="508">plus map and details files</text>
+    <text x="540" y="508">split_app_data.py: map + details</text>
     <text x="540" y="524">make app-data; export-venues.yml</text>
     <text x="540" y="540">re-exports after merge</text>
     <text x="540" y="556">pages.yml deploys to GitHub Pages</text>
@@ -157,7 +157,7 @@
   <text x="793" y="473" font-size="13" font-weight="600" fill="#1f2328">Read by</text>
   <g font-size="10.5" fill="#57606a">
     <text x="793" y="492">Static map: app/ (MapLibre)</text>
-    <text x="793" y="508">ask-the-data: DuckDB-WASM in browser</text>
+    <text x="793" y="508">Ask box: rule-based, venues.json</text>
     <text x="793" y="524">dashboard/: quality, usage, ops</text>
     <text x="793" y="540">chatbot/ (Claude API)</text>
   </g>
