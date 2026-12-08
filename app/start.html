@@ -210,7 +210,9 @@ function link() {
     if (A.mi && (A.loc || radius())) p.set("mi", A.mi);
   }
   if (A.loc) p.set("near", "1"); else if (A.q) p.set("q", A.q);
-  return "index.html#" + (p.toString() || "all");   // always a hash, so index.html never sends the visitor back here
+  if (!p.toString()) return "index.html#all";   // always a hash, so index.html never sends the visitor back here
+  p.set("from", "start");   // the map opens its simpler results view (ADR 0045 phase 3); the map never writes this key back, so shared links look as before
+  return "index.html#" + p;
 }
 
 // ---------- live count: a preview from the same data; the map applies the real filters ----------

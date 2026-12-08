@@ -175,6 +175,19 @@
   .seg { display: flex; gap: 6px; flex-wrap: wrap; }
   #activeRow[hidden], #litInfRow[hidden] { display: none; }
   #activeRow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #activeRow::-webkit-scrollbar { display: none; } #activeRow .chip { flex: none; white-space: nowrap; }   /* one line, swipe for more */
+  /* "Find my court" results view (ADR 0045 phase 3): the answers as chips, a match count, "Show everything" and "Change my answers". body.wiz-simple hides the controls the visitor did not pick; "More options" brings them back. */
+  #wiz { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; } #wiz[hidden] { display: none; }
+  #wiz .wizhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+  #wiz .wizhead b { font: 700 14px/1.2 var(--font-head); }
+  #wiz .wizhead a { font-weight: 600; text-decoration: none; padding: 6px 0; }
+  #wizChips { display: flex; flex-wrap: wrap; gap: 6px; } #wizChips[hidden] { display: none; }
+  #wizChips span { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: var(--r-pill); background: var(--chip-on); color: var(--accent); font-size: 13px; font-weight: 600; }
+  #wiz .wizfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+  #wizAll { flex: none; font: inherit; font-size: 13px; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--accent); background: var(--panel); color: var(--accent); cursor: pointer; }
+  #wizAll[aria-checked=true] { background: var(--accent); color: var(--on-accent); }
+  #wizMore { align-self: flex-start; font-size: 13px; font-weight: 600; }
+  body.wiz-simple #tiers, body.wiz-simple #tiernote, body.wiz-simple .tabs, body.wiz-simple .sportrow, body.wiz-simple #activeRow, body.wiz-simple .watchrow, body.wiz-simple #wBox { display: none !important; }
+  @media (pointer: coarse) { #wiz .wizhead a { padding: 12px 0; } #wizAll { min-height: 44px; } }
   #activeRow .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 6px 3px 10px; font-size: 13px; background: var(--chip-on); border-color: var(--accent); }
   #activeRow .chip::after { content: "\00d7"; font-size: 16px; line-height: 1; color: var(--muted); }
   .tabs { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--bg); }
@@ -406,6 +419,13 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
   </div>
 
   <div class="controls">
+    <div id="wiz" role="region" aria-label="Your picks" hidden>
+      <div class="wizhead"><b>Your picks</b><a id="wizChange" href="start.html">Change my answers</a></div>
+      <div id="wizChips" role="list" aria-label="Your answers"></div>
+      <p class="meta" id="wizNote" hidden></p>
+      <div class="wizfoot"><span id="wizCount" aria-live="polite"></span><button type="button" id="wizAll" role="switch" aria-checked="false">Show everything</button></div>
+      <button class="link" id="wizMore" type="button">More options</button>
+    </div>
     <div class="typerow" id="tiers" role="group" aria-label="Sport type: show only the kinds you pick (none picked = all sports)">
       <button class="chip" type="button" data-t="0" aria-pressed="true" title="Every racket sport">All</button>
       <button class="chip" type="button" data-t="1" aria-pressed="false" title="Established: sports with a world federation and organized competition (inferred)">Established</button>
@@ -1937,20 +1957,73 @@ function refresh() {
   if (state.mode === "trips") {
     renderTripList();
     if (map.getSource("t")) map.getSource("t").setData(tripGeojson(viewTrips));
-    writeHash(); return;
+    renderWiz(); writeHash(); return;
   }
   if (state.mode === "watch") {
     renderWatchList();
     if (map.getSource("e")) map.getSource("e").setData(eventGeojson(viewEv));
     if (map.getSource("s")) map.getSource("s").setData(socialGeojson(viewSoc));
-    writeHash(); return;
+    renderWiz(); writeHash(); return;
   }
   current = filtered();
   if (map.getSource("v")) map.getSource("v").setData(geojson(current));
   if (mapReady) setLayersFor(state.mode);
   showWallNote(); syncSolo();
   showNoPrograms();
-  populateSports(); renderList(); writeHash();
+  populateSports(); renderList(); renderWiz(); writeHash();
+}
+
+// ---------- "Find my court" results view (ADR 0045 phase 3) ----------
+// Only a link from the questions (start.html adds from=start) opens it. writeHash never writes from=start back, so a copied or shared link opens the usual map.
+// The bar reads the same state the map filters by; "Show everything" runs the map's own Clear, and turning it off restores the picks from the link they were saved as.
+let wiz = null;   // {simple: controls folded, all: "Show everything" on, saved: the hash of the picks while it is on}
+const titleCase = t => t.replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+function wizPicks() {
+  const out = [];
+  if (state.mode === "watch") out.push("Events"); else if (state.mode === "trips") out.push("Racket vacations");
+  for (const i of pickedSports()) if (sports[i]) out.push(sports[i].n);
+  if (state.solo) out.push("Hitting alone");
+  if (!pickedSports().length && state.tier.size) out.push([...state.tier].sort().map(t => ["", "Established", "Organized", "Casual"][t]).join(" + ") + " sports");
+  const where = state.text ? titleCase(state.text) : userPos || askNear ? "Near you" : "";
+  const mi = state.mi && state.mode === "play" ? state.mi + " mi" : "";
+  if (where || mi) out.push([where, mi && (radiusCentre() ? mi : "Within " + mi + " (no centre yet)")].filter(Boolean).join(" · "));
+  for (const k of state.on) out.push(FLABEL[k] || k);
+  for (const c of state.offers) out.push(OFFER[c] || c);
+  if (state.today) out.push("Today"); if (state.now) out.push("On now"); if (state.at) out.push("At a time");
+  return out;
+}
+function renderWiz() {
+  if (!wiz) return;
+  $("wiz").hidden = false;
+  document.body.classList.toggle("wiz-simple", wiz.simple);
+  $("wizMore").hidden = !wiz.simple;
+  $("wizAll").setAttribute("aria-checked", String(wiz.all));
+  const picks = wizPicks(), thin = [...state.on].some(k => ["opennow", "lit", "litinf", "free", "paid"].includes(k)) || state.offers.size;
+  $("wizChips").replaceChildren(...picks.map(t => el("span", {role: "listitem", text: t})));
+  $("wizChips").hidden = !picks.length;
+  $("wizNote").hidden = !thin;
+  $("wizNote").textContent = "Hours, lights, cost and what places offer: only what is listed. Most places don't say, so some that fit are not shown.";
+  const n = state.mode === "trips" ? viewTrips.length : state.mode === "watch" ? viewEv.length + viewSoc.length : current.length;
+  const noun = state.mode === "trips" ? (n === 1 ? " racket vacation" : " racket vacations") : state.mode === "watch" ? (n === 1 ? " event or get-together" : " events and get-togethers") : (n === 1 ? " place" : " places");
+  const only = picks.length > (state.mode === "play" ? 0 : 1);   // Events/Vacations alone is a tab, not a filter
+  $("wizCount").replaceChildren(...(only ? [el("b", {text: fmt(n) + noun}), document.createTextNode(n === 1 ? " matches your picks" : " match your picks")]
+    : [document.createTextNode("Showing everything: "), el("b", {text: fmt(n) + noun})]));
+}
+function initWiz() {
+  wiz = {simple: true, all: false, saved: ""};
+  $("wizMore").addEventListener("click", () => { wiz.simple = false; renderWiz(); $("sportBox").querySelector("summary").focus(); });
+  $("wizAll").addEventListener("click", () => {
+    if (!wiz.all) { wiz.saved = location.hash.slice(1); wiz.all = true; wiz.simple = false; $("reset").click(); return; }
+    wiz.all = false; wiz.simple = true;
+    const cur = state.mode;
+    $("reset").click();
+    history.replaceState(null, "", "#" + wiz.saved); readHash();
+    const want = state.mode; state.mode = cur;
+    populateSports(); syncControls();
+    if (want !== cur) setMode(want);
+    applyPick();
+    if (askNear && !userPos) $("nearMe").click();
+  });
 }
 
 // ---------- controls, hash state ----------
@@ -2665,12 +2738,14 @@ loadVenueData().then(async d => {
     v.t = (v.n + " " + v.c).toLowerCase();
   });
   let resumed = false;
+  const fromStart = new URLSearchParams(location.hash.slice(1)).get("from") === "start";   // opened from the questions (start.html): the simpler results view
   if (!location.hash.slice(1)) {   // opened with no link: restore the last search (a #venue= or #sport= link always wins)
     const last = store.get("hash", "");
     if (last && typeof last === "string") { history.replaceState(null, "", "#" + last); resumed = true; }
   }
   readHash(); initControls(); initCoverage(); syncControls();
   if (resumed) showResume();
+  if (fromStart) initWiz();
   initMap();
   if (askNear && !resumed) $("nearMe").click();
   const askBox = window.AskWidget ? AskWidget.mount(d, askContext, {ready: () => loadDetails().catch(() => {}), opened: trackAskOpen, answered: trackAsk, feedback: trackAskFeedback, showOnMap: askShowOnMap}) : null;   // ask pop-up (ADR 0033); the page works without it
