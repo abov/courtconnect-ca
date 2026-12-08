@@ -84,3 +84,7 @@ Added as pins from the club's own or Playtomic page (Playtomic club pages carry 
 
 ## Utah (2026-11-28, pass 5)
 - **The Hive Padel Club (1915 S 4800 W, SLC):** own site re-read 2026-11-28. Still mixed: hours, 5 indoor courts, "Book Now" (OpenCourt schedule page loads empty) and listings dated Nov 2 and Nov 10 (past), against a FAQ on Founding packages "before you open". No dated opening; stays a lead, not pinned.
+
+## British Columbia (summary, 2026-12-07)
+- Padel pins come from the research passes (logs in `public_facility_scan.md`: pass 1 Vancouver, Okanagan, Victoria). Weekly nights found for Lake Country Padel only.
+- **Open:** owner ruling on the padel guard (BC is exempt from `assert_padel_has_supporting_signal`, like Mexico).

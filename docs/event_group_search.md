@@ -398,3 +398,10 @@ Searched: the club site (southbaytt.com) and its activity calendar, which is an 
 - **Blocked on a pin:** Evergreen Squash Club has no pin. Its own site is https://www.evergreensquash.com/ (from Squash BC; not read yet). Squash BC says North Vancouver, tournament pages say 315 Klahanie Court, one directory says West Vancouver: settle the city from the club's own page, then pin and add the Canadian Doubles row (lead `bc-squash-private-clubs-vancouver`).
 - **Empty / past:** Tennis BC, Pickleball BC, Badminton BC (no senior circuit in 2026-27 per Badminton Canada), BCTTA and Padel Canada posted no 2027 BC dates. Past: BC Open racquetball (Vernon, Sep 2026), Okanagan Open (Oct 2026), Kelowna Open (Jul 2026).
 - **Recheck next cycle:** evergreensquash.com, Tennis BC and Pickleball BC calendars (Jan 2027), Squash BC Club Locker pages in a browser, Pickleball Canada 2027 nationals host, Vancouver Open padel/badminton.
+
+## British Columbia: social series and groups pass (2026-12-07)
+- **Added:** social series: Lake Country Padel weekly nights (4) and Graybar Badminton weekday drop-in. Groups: West Kelowna, Pickleball Kelowna, Penticton and Cranbrook pickleball clubs, Victoria Tennis Group.
+- **No schedule readable:** Victoria Pickleball Centre (times behind its booking app), GVTTC, Vancouver TTC, TT Bouncy, Vancouver Racquets Club, Padel FVR, Cosports; Surrey, Nanaimo, Kamloops and Comox Valley pickleball club sites did not load.
+- **Skipped:** BCTTA's Nanaimo drop-in times (list is old; kept in the venue rules); UVic Vikes pickleball ladders (term programs ending Dec 16).
+- **Watch events:** unchanged from the 2026-12-04 pass (Canadian Doubles squash).
+- **Recheck:** Tennis BC, Pickleball BC and Squash BC calendars in January 2027; Meetup groups.
