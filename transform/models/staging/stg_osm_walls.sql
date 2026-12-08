@@ -44,7 +44,11 @@ select
     'OpenStreetMap ' || osm_type || ' ' || cast(cast(osm_id as bigint) as varchar) || ', tagged sport=' || coalesce(sport, 'n/a')
         || '. Only the tags are known: the number of walls (assumed one), condition and whether it is open to the public were not checked.'      as evidence,
     {{ region_code('region') }}                                                               as region
-from {{ source('raw', 'osm_walls') }}
+from {{ source('raw', 'osm_walls') }} w
+-- A sports-centre area with wall pitches mapped inside it (about 50 m) is their outline, not another wall. An area with none stays.
+where not (coalesce(w.leisure, '') = 'sports_centre' and exists (
+    select 1 from {{ source('raw', 'osm_walls') }} p
+    where p.leisure = 'pitch' and abs(p.lat - w.lat) < 0.00045 and abs(p.lon - w.lon) < 0.00055))
 )
 
 select
