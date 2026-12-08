@@ -768,10 +768,10 @@ const PROVIDER = {la_rap: "LA Recreation & Parks", mbbc_site: "Manhattan Beach B
   ivgid: "Incline Village (IVGID)", washoetennis_site: "Washoe Tennis Club", vba_site: "Vegas Badminton Academy", reno_gov: "City of Reno", henderson_gov: "City of Henderson", washoe_county: "Washoe County Regional Parks", clark_county: "Clark County Parks & Recreation", suncity_summerlin: "Sun City Summerlin", lifetime_site: "Life Time", nlv_gov: "City of North Las Vegas"};
 
 let DATA, sports, venues, events = [], socials = [], socialPins = [], platforms = [], gear = [], trips = [];
-const state = {mode: "play", sport: -1, multi: new Set(), tier: new Set(), text: "", on: new Set(), today: false, now: false, at: false, age: 0, offers: new Set(), solo: false, soloPub: false};   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier: empty = all; else any of 1-3 = inferred competitive tier (sports[].t)
+const state = {mode: "play", sport: -1, multi: new Set(), tier: new Set(), text: "", on: new Set(), today: false, now: false, at: false, age: 0, offers: new Set(), solo: false, soloPub: false, mi: 0};   // mi: "within N miles" of the searched place or the Near me position (0 = any distance; a #mi= link, e.g. from the start-up questions, ADR 0045)   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier: empty = all; else any of 1-3 = inferred competitive tier (sports[].t)
 const $ = id => document.getElementById(id);
 let sharedVenue = "";   // map id from a #venue= link, opened once the map is ready
-let userPos = null;   // {lat, lng} after a successful "Near me"
+let userPos = null, askNear = false;   // {lat, lng} after a successful "Near me"
 // Picking a country or state from the search box only zooms the map (it never filters pins); the page still opens on HOME_BOUNDS. Rough state boxes, [west, south], [east, north].
 const STATE_NAMES = {AZ: "Arizona", NM: "New Mexico", CA: "California", HI: "Hawaii", NV: "Nevada", OR: "Oregon", TX: "Texas", WA: "Washington", ID: "Idaho", UT: "Utah"};
 const STATE_BOUNDS = {AZ: [[-114.9, 31.3], [-109.0, 37.0]], NM: [[-109.1, 31.3], [-103.0, 37.0]], CA: [[-124.5, 32.5], [-114.1, 42.0]], HI: [[-160.3, 18.9], [-154.8, 22.3]],
@@ -890,7 +890,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
 function filtered() {
   const sm = surfMask(), tm = setMask();
   const vf = lightMask();
-  return venues.filter(v => matches(v, sm, tm, vf) && (!state.solo || soloWallCount(v, state.soloPub) > 0));
+  return venues.filter(v => matches(v, sm, tm, vf) && (!state.solo || soloWallCount(v, state.soloPub) > 0) && inRadius(v));
 }
 
 // ---------- watch events (link-out discovery, never booking) ----------
@@ -1628,6 +1628,8 @@ const evText = e => [e.n, e.v, e.c, e.sp, e.o].filter(Boolean).join(" ").toLower
 const isZip = t => /^\d{5}$/.test(t);
 const zipToken = t => { const w = t.split(/\s+/); return w.length > 1 && w.filter(isZip).length === 1 ? w.find(isZip) : null; };   // "94105 padel": the ZIP sets the centre, the other words still filter
 function distKm(p, c) { return Math.hypot((p.x - c.lng) * Math.cos(c.lat * Math.PI / 180) * 111.32, (p.y - c.lat) * 110.57); }
+const radiusCentre = () => searchCentre || userPos;   // the distance limit needs a centre: a searched ZIP or city, else the Near me position
+const inRadius = v => !state.mi || !radiusCentre() || distKm(v, radiusCentre()) <= state.mi * 1.609344;
 const nearCmp = (a, b) => { const c = searchCentre || userPos; return c ? distKm(a, c) - distKm(b, c) : 0; };   // a searched place wins; after "Near me", events and groups sort by distance from the user
 // "1.2 mi" from the user's position (set by "Near me"; kept in this tab only, never sent anywhere); empty until then
 function distLabel(p) {
@@ -1728,6 +1730,7 @@ async function runSearch(zoom, open) {
       else {
         const c = {lat: z.at[0], lng: z.at[1]}; searchCentre = c; maxZoom = play ? 13 : 11;
         let pool = pins(), lead = "";
+        if (state.mi && !pool.length) { pts = [{x: c.lng, y: c.lat}]; note = "Nothing within " + state.mi + " mi of " + z.zip + " with the current filters. Turn off “Within " + state.mi + " mi” to see the nearest places."; refresh(); setSearchNote(note); if (zoom) fitTo(pts, play ? 11 : 9); return; }
         if (rest && !pool.length) { textOff = true; pool = pins(); lead = "Nothing matches “" + rest + "” with the current filters. "; }
         const what = rest && !lead ? " matching “" + rest + "”" : "";
         let near = pool.filter(p => distKm(p, c) <= 6), within = near.length > 0, far = null;
@@ -1742,8 +1745,15 @@ async function runSearch(zoom, open) {
       }
     } catch (err) { if (my !== searchRun) return; textOff = true; note = "ZIP lookup is not available right now. Try a city or venue name."; }
   } else if (q.length >= 2) {
-    const hits = pins();
-    if (hits.length) {
+    const mi = state.mi; state.mi = 0; const hits = pins(); state.mi = mi;   // a typed name is found anywhere; the distance limit applies once its centre is known
+    let pc = null;   // with a distance limit a city name needs a centre: the Census place point (data/places.json)
+    if (play && state.mi && hits.length) { try { const pl = await placePoint(q); if (pl && !pl.typo) pc = pl.p; } catch (err) { pc = null; } if (my !== searchRun) return; }
+    if (pc) {
+      const c = {lat: pc[2], lng: pc[3]}; searchCentre = c; textOff = true; maxZoom = 13;
+      const inR = pins();
+      pts = [{x: c.lng, y: c.lat}, ...inR];
+      note = inR.length + (inR.length === 1 ? " place" : " places") + " within " + state.mi + " mi of " + pc[0] + ", " + pc[1] + ".";
+    } else if (hits.length) {
       pts = focusOn(hits, q);
       textOff = true;   // the typed text only steers the zoom; the map keeps every pin the other filters allow, so zooming out or panning never loses places
       if (hits.length < pins().length) note = hits.length + (hits.length === 1 ? " match" : " matches") + " for “" + q + "”, zoomed to. Other spots stay on the map.";
@@ -1953,6 +1963,9 @@ function writeHash() {
   if (state.at) p.set("at", [$("wDay").value, $("wTime").value.replace(":", ""), $("wZone").value].join("."));
   if (state.age) p.set("age", state.age);
   if (state.offers.size) p.set("offer", [...state.offers].join(""));
+  if (state.tier.size) p.set("tier", [...state.tier].sort().join(","));
+  if (state.mi) p.set("mi", state.mi);
+  if (state.mi && userPos && !searchCentre) p.set("near", "1");   // "near me", never the position itself: the location stays in the browser
   if (state.text) p.set("q", state.text);
   history.replaceState(null, "", p.toString() ? "#" + p : location.pathname + location.search);
   store.set("hash", p.toString());   // so a return visit with no link can pick up where they left off
@@ -1972,6 +1985,9 @@ function readHash() {
   state.age = [...$("ageSel").options].some(o => o.value === p.get("age")) ? +p.get("age") : 0;
   for (const c of (p.get("offer") || "")) if (OFFER[c]) state.offers.add(c);
   state.text = (p.get("q") || "").toLowerCase();
+  for (const t of (p.get("tier") || "").split(",")) if (["1", "2", "3"].includes(t)) state.tier.add(+t);
+  state.mi = [5, 10, 25, 50].includes(+p.get("mi")) ? +p.get("mi") : 0;
+  askNear = p.get("near") === "1";   // #near=1 runs Near me once the page is up (a link only; a restored last visit never asks for the location by itself)
   sharedVenue = p.get("venue") || "";   // a "Share this place" link
   if (p.get("access") === "members") state.on.add("members");  // old links
 }
@@ -1990,7 +2006,7 @@ function syncSurface() {
 // What is picked shows in place (the Sport menu, the search box, "Filters (N on)") and the filters that are on also sit in one removable row under the sport picker; one "Clear" link beside Filters resets them.
 function renderActive() {
   syncSurface(); renderActiveRow();
-  const any = state.mode === "play" && (state.sport >= 0 || multiOn() || state.solo || state.tier.size || state.text || state.on.size || state.offers.size);
+  const any = state.mode === "play" && (state.sport >= 0 || multiOn() || state.solo || state.tier.size || state.text || state.on.size || state.offers.size || state.mi);
   $("clearFilters").hidden = !any;
   const nOn = state.mode === "play" ? filtersOn() : 0;   // filters are play-only; Events and Vacations have no Filters button
   $("moreLabel").textContent = nOn ? "Filters (" + nOn + " on)" : "Filters";
@@ -1998,7 +2014,7 @@ function renderActive() {
 }
 function setFilters(open) { $("filtersBox").hidden = !open; $("filtersBtn").setAttribute("aria-expanded", String(open)); }
 const closeFilters = refocus => { if ($("filtersBox").hidden) return; setFilters(false); if (refocus) $("filtersBtn").focus(); };
-const filtersOn = () => state.on.size + state.offers.size;
+const filtersOn = () => state.on.size + state.offers.size + (state.mi ? 1 : 0);
 // Segmented controls (Lights, Cost): one pick per group, "Any" clears it. They still write the same state.on keys, so links, presets and counts are unchanged.
 const SEGS = {lights: ["lit", "litinf", "unlit", "litunk"], fee: ["free", "paid", "feeunk"]};
 const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members: "Private / members", opennow: "Open now", atwhen: "Open at a time", sand: "Sand / beach", clay: "Clay", grass: "Grass", hard: "Hard", lit: "Lit (tagged)", litinf: "Lit (inferred, indoor)", unlit: "Unlit (tagged)", litunk: "Lights not stated", free: "Free", paid: "Paid", feeunk: "Cost not stated", web: "Has website", named: "Named only", setunk: "Indoor/outdoor not stated"};
@@ -2008,6 +2024,7 @@ function renderActiveRow() {
   const items = [];   // [label, turn it off, true when that handler already refreshes]
   for (const k of state.on) items.push([FLABEL[k] || k, () => state.on.delete(k)]);
   for (const c of state.offers) { const b = document.querySelector('[data-o="' + c + '"]'); items.push([b ? b.textContent : c, () => state.offers.delete(c)]); }
+  if (state.mi) items.push(["Within " + state.mi + " mi" + (radiusCentre() ? "" : " (search a place or use Near me)"), () => { state.mi = 0; }]);
   row.replaceChildren(...items.map(([label, off, done]) => {
     const b = el("button", {class: "chip", type: "button", text: label, title: "Turn off", "aria-label": "Turn off filter: " + label});
     b.addEventListener("click", () => { off(); if (!done) { syncControls(); reSearch(false); } });
@@ -2574,7 +2591,7 @@ function initControls() {
   });
   $("keytoggle").addEventListener("click", () => { const open = $("mapkey").hidden; setKey(open); if (open) track("map-key"); });
   $("clearFilters").addEventListener("click", () => $("reset").click());
-  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier.clear(); populateSports(); state.text = ""; state.on.clear(); state.today = false; state.now = false; state.at = false; state.age = 0; state.offers.clear(); syncControls(); refresh(); });
+  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier.clear(); populateSports(); state.text = ""; state.on.clear(); state.today = false; state.now = false; state.at = false; state.age = 0; state.offers.clear(); state.mi = 0; syncControls(); refresh(); });
   $("offerBox").hidden = !venues.some(v => v.o);
   for (const ev of ["input", "change"]) $("panel").addEventListener(ev, hideResume);   // the "picked up where you left off" note goes once they change something
   $("nearMe").addEventListener("click", () => {
@@ -2583,6 +2600,7 @@ function initControls() {
     navigator.geolocation.getCurrentPosition(
       pos => {   // used only in your browser, never sent anywhere
         userPos = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+        if (state.mi) refresh();   // a distance limit now has its centre: redraw the pins, the "Within N mi" chip and the link
         setSearchNote("Distances are straight-line from your location, which stays in your browser.");
         map.flyTo({center: [userPos.lng, userPos.lat], zoom: 12});   // the flight ends in a refresh, so the list re-sorts and the distances appear
       },
@@ -2652,6 +2670,7 @@ loadVenueData().then(async d => {
   readHash(); initControls(); initCoverage(); syncControls();
   if (resumed) showResume();
   initMap();
+  if (askNear && !resumed) $("nearMe").click();
   const askBox = window.AskWidget ? AskWidget.mount(d, askContext, {ready: () => loadDetails().catch(() => {}), opened: trackAskOpen, answered: trackAsk, feedback: trackAskFeedback, showOnMap: askShowOnMap}) : null;   // ask pop-up (ADR 0033); the page works without it
   const askParam = new URLSearchParams(location.search).get("ask");   // ?ask opens the box (the old Ask the data page sends visitors here); ?ask=<question> asks it
   if (askBox && askParam !== null) { if (askParam.trim()) askBox.ask(askParam.slice(0, 200)); else askBox.open(); }
