@@ -1,11 +1,11 @@
 name: Live events watch
 
-# 2026-12-04: a beach tennis tournament was in the seeds for nine days before it reached the live map. Every 6 hours, compare the upcoming rows of
+# 2026-12-04: a beach tennis tournament was in the seeds for nine days before it reached the live map. Every 12 hours (6 until 2026-12-08, Actions minutes: docs/cloudflare_move.md step 4), compare the upcoming rows of
 # watch_events.csv on main with the deployed data/venues.json (ci/check_live_events.py). A row missing or with other dates for more than 30 hours
 # fails the run (GitHub emails the owner) and opens or updates ONE issue. No model, no secrets.
 on:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 5,17 * * *'
   workflow_dispatch:
 
 permissions:
