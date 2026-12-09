@@ -1,0 +1,38 @@
+# 0048. Social focus: find games, leagues and people, and show what is popular
+
+Date: 2026-12-09. Status: proposed (owner asked for this direction on 2026-12-09; nothing built). Open question for the owner: invitations (below). Builds on ADR 0015 (mission), 0040 (open play), 0045-0047 (question flow and dates).
+
+## Context
+The owner wants RacketConnect to lean social: besides finding a court or an event, a visitor should find leagues, open play and other games to join, and see which places and activities are popular. A check of the export on 2026-12-09 shows how far the data goes:
+- **Recurring games** (`social_events`, 170 series): kinds `open_play`, `social_night`, `mixer`, `club_night`, `match_play`, `meetup`. No `league` kind. 99 state weekdays (`dw`), 82 a clear time (`hs`).
+- **Leagues** appear only as a link kind on venues (`venue_actions.kind = league`), with no days, season or level.
+- **Player groups** (`player_groups`, 58) and apps (`player_platforms`, 10): no days.
+- **Venue hours**: 204 rows of about 29,800 venues; events 179 of 181 dated.
+- **Popularity data**: GoatCounter counts venue opens and link-outs (usage dashboard), and `search_interest.csv` has Google Trends interest by metro. Both measure interest, not play (`docs/court_usage_plan.md`).
+
+## Decision (proposed)
+1. **Social first in the question flow.** "Join a game or event that's on" and "I need players" (ADR 0046) lead with leagues, open play, drop-ins and social series, then venues. Every listing links out to the organiser for sign-up. RacketConnect still takes no bookings, payments or sign-ups.
+2. **Leagues become listings.** Add `league` as a `social_events` kind, with season dates and level only where the organiser's page states them (blank otherwise, never guessed). Same evidence rules as other seeds: public pages only, `verified_on`, link out. The data pass runs as its own session (scope below).
+3. **Days on social listings.** The weekday gaps in existing series are filled from their own pages before the date picker (ADR 0047) is built, so "what's on my days" works for games first. Venue hours stay a gradual effort, most-opened venues first.
+4. **Popularity, honestly labelled.**
+   - Dashboard: a "Most viewed" section per region and sport (venue opens and link-outs, last 30 days) next to the existing usage pages.
+   - App and question flow: a light "Popular on RacketConnect" tag only above a minimum count (e.g. 20 opens in 30 days), worded as views, never as "busy" or "players". No tag below the threshold, so a few clicks never make a place look busy. Counts are aggregates from GoatCounter; nothing about individual visitors.
+   - Search interest (Trends) may show as "Most searched sport here" at metro level, labelled with its source.
+5. **No accounts, no hosting, no matching (unchanged).** The app does not host games, invite people or store data about individuals (ADR 0015, `docs/player_finding_plan.md`).
+
+## Open question for the owner: invitations
+"Being invited onto games" needs accounts, profiles or contact details, moderation and a privacy policy, and makes the app a host, not a directory. Options:
+- **A. Link out only (default until ruled):** list games and groups; the organiser handles invites (Meetup, WhatsApp, club pages, booking apps).
+- **B. "Start one" kit** (already planned, `docs/player_finding_plan.md`): post text and a suggested venue for the visitor to share on their own channels. Still no accounts.
+- **C. Accounts and invites in the app:** a separate ADR covering identity, safety, minors, moderation, data retention and cost. Not started without the owner's ruling.
+
+## Consequences
+- The social path works with data we can verify, with no new personal data.
+- Popularity is shown as interest, with a threshold, so it cannot overstate thin traffic.
+- Leagues need a new seed kind and a research pass; days on existing series need a fill pass. Both are data work, not app work.
+
+## Phases (later builds)
+1. Leagues pass and weekday fill on social series (separate session).
+2. Dashboard "Most viewed" section.
+3. Question flow: social-first ordering and the "Popular" tag (with ADR 0046/0047 builds).
+4. Invitations: only after the owner picks A, B or C.
