@@ -23,4 +23,4 @@ Status: accepted (owner, in chat, 2026-12-09), built in a changed form and in fo
 - Routine prompt in `docs/cloud_routines.md`: not needed (workflow instead).
 - Skipping `check_export_fresh` when `venues.json` is not in the diff, and the `pages.yml` step: not done; decide whether to do them or drop them from this ADR.
 - Re-measure with `make ops-metrics` and revert if the lag costs more than the loop did: no result recorded.
-- ADR 0043 and 0044 cite "ADR 0041 size rules/budget" for the `map.json`/`details.json` split; this ADR has no such section. Point those at `docs/export_workflow.md` or add the rules here.
+- ADR 0043 and 0044 used to cite "ADR 0041 size rules/budget"; this ADR never had one, and no written size limit exists. Fixed 2026-12-09: they now point at the `map.json`/`details.json` description in `docs/architecture.md`.

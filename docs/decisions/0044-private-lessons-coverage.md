@@ -28,5 +28,5 @@ Option 3, with these rules when accepted:
 
 ## Consequences
 - Fixes the visible gap in every region at once without claiming facts we have not read; the confirmed layer keeps growing underneath.
-- Adds one inferred field and a filter state to the app, the export size budget (ADR 0041) and the data dictionary.
+- Adds one inferred field and a filter state to the app, the `map.json`/`details.json` export (`docs/architecture.md`; no written size limit) and the data dictionary.
 - Until built, the Private lessons chip and "Offers lessons/play" copy keep understating availability.
