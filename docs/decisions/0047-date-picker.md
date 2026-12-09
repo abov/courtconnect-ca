@@ -46,3 +46,40 @@ This is the honest answer and costs no data work. A later ADR can revisit it if 
 2. Build the picker on Play and Watch from existing hours, events and series data, with the "based on" labels and the "Nothing listed" rule.
 3. Add the operator contact line to vacation results. No seed work.
 4. Add `start-date` events to the usage dashboard (`dashboard` skill).
+
+## Build plan (scoped 2026-12-09, owner approved the scoping; nothing built)
+No new data or export fields are needed: venue `hs/oh/hv/op`, event `s/e/d/z` and series `dw/hs/z` already carry what the rules use. Pure date logic goes in a new `app/date-pick.js` so node can test it (`ci/test_date_pick.py`, wired into `ci.yml` beside `test_open_play.py`). Four PRs, in order; each is one theme.
+
+**Data gaps the picker must label** (export of 2026-12-09):
+- Events, 181: 2 have no dates ("Dates to be confirmed"); 11 are `dates_not_confirmed`, 9 of them with placeholder dates that would match silently (the map never reads `ev.d` today); 94 have ended and are hidden (`isUpcoming`); 87 are upcoming, the furthest ending 2027-12-05.
+- Series, 170: 99 have days (`dw`), 82 have times (`hs`), 17 have days but no times, 71 are unreadable (27 of them season or month wording).
+- Venues, 29,795: 123 have parseable hours and 10 have open-play windows, so about 133 (0.4%) can be evaluated; the rest show "Hours not listed" and a count.
+- Vacations, 14: no dates; 7 camp rows carry session dates in `price_note`.
+
+**Slice 1: one picker on a calendar-date model** (merges the two pickers, ADR 0043 next slice b; Decision items 1, 3, 4, 8).
+- Replaces `#whenDay/#whenTime/#whenZone` and `#wDay/#wTime/#wZone` (`app/index.html`) with one control for Play and Watch: Now, Today, This weekend, a date, a range, plus the time window and zone. Adds `date=` to the link; old `at=`, `today=` and `now=` links keep working.
+- Files: `app/index.html`, `app/open-play.js` (export a date-to-instant function), `app/date-pick.js`, `ci/test_date_pick.py`, `docs/tools_and_strategies.md` row, hub. No `venues.json`. Size M-L; risk high (shared hash and state in a 2.7k-line file with no browser tests; verify by reading page text).
+
+**Slice 2: the honesty layer** (Decision items 2, 3, 4, 6).
+- "Based on" label on every result; venues with no hours shown by default with a hide toggle and a separate count (today "Open now" and "At a time" drop them); "Nothing listed for this date" with no fallback; alternatives as separate buttons (nearest listed dates, wider time window, wider area); events with unconfirmed or missing dates shown apart with "Dates not listed".
+- Files: `app/index.html`, `app/date-pick.js`, tests for the alternatives. No `venues.json`. Size M; risk: the nearest-date scan stays cheap and is never shown as results for the picked date.
+
+**Slice 3: vacations** (phase 3, Decision item 5; the only seed change).
+- Operator contact line in `tripNode` and the trip list rows; trim the session dates from the 7 camp rows' `price_note` in `transform/seeds/racket_vacations.csv` (owner 2026-12-09, ADR 0036); update the 0036 and 0047 headers.
+- `venues.json` must be committed: full `make build`, `make app-data`, `ci/check_export_fresh.py`. Size S; risk: camp dates are what a camp visitor wants, so the contact line has to carry it. Can ship before slice 2.
+
+**Slice 4: remember and measure** (phase 4, Decision item 7).
+- The date goes into `cc.start`, the map's `cc.hash` and the link, with past dates expired. Analytics send `start-date/today|weekend|date|range` only; add the event to `dashboard/pages/usage.md` and `docs/goat_analysis.md`.
+- Files: `app/index.html`, `app/start.html` (only if dates belong there), the two docs above. No `venues.json`. Size S.
+
+Out of scope: 0043 slice (c), the unparseable series wording, is a separate data PR.
+
+**Open questions for the owner** (not guessed):
+1. "Nothing listed for this date": with hours-less venues shown by default, Play is never empty. Does it fire on posted-hours matches only?
+2. Range: does a venue match if open on any day in the range (suggested), or on every day?
+3. "This weekend": Sat-Sun only, or Fri evening to Sun? What does it mean when today is already Saturday or Sunday?
+4. Past dates: can they be picked? The map hides ended events; suggested earliest date is today.
+5. The 9 placeholder-date events: listed apart as "Dates not confirmed" (suggested), or matched with a warning badge?
+6. Where does the picker live: the map only, or also `start.html`? ADR 0046 keeps dates off the first page.
+7. Vacation contact line: always shown, or only when a date is set? Does the trim also drop camp times and "almost full"?
+8. Time zone: keep the "My time / Each place's time" select, or show the zone only when it differs?
