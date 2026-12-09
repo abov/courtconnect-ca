@@ -31,6 +31,17 @@
     }
     return null;
   }
+  // Date to instant (ADR 0047): the instant at which the wall clock of `zone` reads calendar date `iso` (YYYY-MM-DD) at `min` minutes after midnight; null for a bad date or unknown zone.
+  function instantOn(iso, min, zone) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if (!m) return null;
+    return wallToInstant(zone, +m[1], +m[2], +m[3], min || 0);
+  }
+  // {iso, day (0 = Monday)}: the calendar date on the wall clock of `zone` at an instant; null when the zone is unknown
+  function localDate(zone, instant) {
+    const p = parts(zone, instant || new Date()); if (!p) return null;
+    const pad = n => String(n).padStart(2, "0");
+    return {iso: p.y + "-" + pad(p.m) + "-" + pad(p.d), day: p.day};
+  }
   const clock = m => { m %= 1440; if (m === 0) return "midnight"; const h = Math.floor(m / 60), mm = m % 60; return (h % 12 || 12) + (mm ? ":" + String(mm).padStart(2, "0") : "") + (h < 12 ? " am" : " pm"); };
   const range = ([a, b]) => { const A = clock(a), B = b === 1440 ? "midnight" : clock(b), sa = A.slice(-2), sb = B.slice(-2); return (sa === sb && (sa === "am" || sa === "pm") ? A.slice(0, -3) : A) + "–" + B; };
   // "Mon, Wed, Fri 8 am–12 pm; Sat 3:30–6:30 pm": days that share the same windows are joined (in the venue's own clock)
@@ -59,6 +70,6 @@
   }
   // "Sun 3:30 am PST": an instant on the wall clock of `zone`, for showing the court's local time next to the viewer's
   function clockIn(zone, instant) { const p = parts(zone, instant); return p ? NAMES[p.day] + " " + clock(p.min) + " " + zoneLabel(zone, instant) : ""; }
-  root.OpenPlay = {instantFor, describe, today, tonight, at, ageDays, isStale, clockIn, zoneLabel, STALE_DAYS, NAMES};
+  root.OpenPlay = {instantFor, instantOn, localDate, describe, today, tonight, at, ageDays, isStale, clockIn, zoneLabel, STALE_DAYS, NAMES};
   if (typeof module !== "undefined") module.exports = root.OpenPlay;
 })(typeof window !== "undefined" ? window : globalThis);
