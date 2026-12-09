@@ -101,6 +101,8 @@ jobs:
       - if: steps.changes.outputs.code == 'true'
         run: python ci/test_open_play.py  # open-play schedules: week tables, time zones and the browser logic, offline
       - if: steps.changes.outputs.code == 'true'
+        run: python ci/test_date_pick.py  # the date picker's pure logic: weekend, ranges, links, venue/event/series matching (ADR 0047 slice 1)
+      - if: steps.changes.outputs.code == 'true'
         run: python ci/test_schedule_days.py  # weekday and time readers for the Today / On now filters (ADR 0043)
       - if: steps.changes.outputs.code == 'true'
         run: python ci/check_schedule_coverage.py --quiet  # share of series whose days / times parse (ADR 0043); `python ci/check_schedule_coverage.py` lists the rest
