@@ -1,6 +1,6 @@
 # ADR 0041: A scheduled export commits `venues.json` (twice a day); seed PRs do not
 
-Status: built in a changed form, in force since 2026-12-02 (drafted 2026-11-18 as "one daily export", PR #853; revised 2026-12-09 to match what runs). No owner sign-off on this ADR itself is recorded; the owner approved the workflow in chat (2026-12-02, per-push export) and the twice-a-day schedule (2026-12-08, PR #1310), and CLAUDE.md states the rule. **Owner: confirm "accepted" or send changes.** Operating detail: `docs/export_workflow.md`.
+Status: accepted (owner, in chat, 2026-12-09), built in a changed form and in force since 2026-12-02 (drafted 2026-11-18 as "one daily export", PR #853; revised 2026-12-09 to match what runs). Earlier owner approvals: the workflow (2026-12-02, per-push export) and the twice-a-day schedule (2026-12-08, PR #1310). Operating detail: `docs/export_workflow.md`.
 
 
 - `app/data/venues.json` (5.8 MB, one venue per line) is generated and committed. About 65% of PRs since 2026-11-13 touched it, and it is the file PRs collide on. The merge driver (PR #753) cut PRs needing a merge/rebase/regenerate commit from 42% to about 17% (measured 2026-11-18, PRs after #767), so what is left is the export loop itself: rebuild, re-export, `check_export_fresh`, push again.
