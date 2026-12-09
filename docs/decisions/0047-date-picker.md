@@ -16,7 +16,12 @@ Nothing in the data says which courts are free on a date. Bookings stay with the
 ## Decision (proposed)
 A date picker on every path, with these rules:
 1. **Input**: one date, or a date range (for a trip). Quick choices "Today" and "This weekend". Any date can be picked, as far ahead as needed (owner ruling 2026-12-09).
-2. **Nothing listed for that date**: the page says "Nothing listed for this date" and shows no results from other dates. No silent fallback.
+2. **Nothing listed for that date**: the page says "Nothing listed for this date" and shows no results from other dates. No silent fallback. It then offers alternatives as separate choices, never as results for the picked date:
+   - **Nearest listed dates**: "Next listed: Sun 13 Dec, 3 places" (and the previous one), each a button that changes the date.
+   - **Wider time window**: the same date with the time window removed, where that finds listings.
+   - **Wider area**: the same date and sport with the distance raised one step, where that finds listings.
+   - **Any other date**: the picker stays open.
+   Each alternative is labelled with what it changes, so the visitor always knows which date and area the results are for.
 3. **Play (venues)**: a venue matches when its posted hours cover the picked weekday and time window (ADR 0043, read in the venue's own time zone). Venues with no posted hours are not dropped: they are counted apart ("14 places match. 40 more have no hours listed"), and a toggle hides them.
 4. **Watch (events)**: an event matches when the date falls between its start and end dates. Events with no dates show only with "Dates not listed". Recurring social series match when the picked weekday is in `dw`, and the time window matches `hs` where stated; otherwise "Time not listed".
 5. **Racket vacation**: see open question A.
