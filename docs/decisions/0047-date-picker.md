@@ -1,6 +1,6 @@
 # 0047. Date picker for every path: what a date can honestly promise
 
-Date: 2026-12-09. Status: proposed; vacations decided (owner 2026-12-09: no dates, contact the operator) (owner asked for this to be written down for a later build; nothing built). Split out of 0046 (owner 2026-12-09): the first page asks where; dates are asked here. Vacation dates are an open question (below) because the data has none today.
+Date: 2026-12-09. Status: proposed; open questions decided (rulings below, 2026-12-09); vacations decided (owner 2026-12-09: no dates, contact the operator) (owner asked for this to be written down for a later build; nothing built). Split out of 0046 (owner 2026-12-09): the first page asks where; dates are asked here. Vacation dates are an open question (below) because the data has none today.
 
 ## Context
 ADR 0046 puts "where" on the first page and moves "when" out. Visitors travelling need to ask "what is open on these dates at this place", for every path: Play, Watch, Racket vacation, Find people, Practice and the group court. Today the map has only "Open now" and "Open at a time" (ADR 0043), with no date.
@@ -74,12 +74,12 @@ No new data or export fields are needed: venue `hs/oh/hv/op`, event `s/e/d/z` an
 
 Out of scope: 0043 slice (c), the unparseable series wording, is a separate data PR.
 
-**Open questions for the owner** (not guessed):
-1. "Nothing listed for this date": with hours-less venues shown by default, Play is never empty. Does it fire on posted-hours matches only?
-2. Range: does a venue match if open on any day in the range (suggested), or on every day?
-3. "This weekend": Sat-Sun only, or Fri evening to Sun? What does it mean when today is already Saturday or Sunday?
-4. Past dates: can they be picked? The map hides ended events; suggested earliest date is today.
-5. The 9 placeholder-date events: listed apart as "Dates not confirmed" (suggested), or matched with a warning badge?
-6. Where does the picker live: the map only, or also `start.html`? ADR 0046 keeps dates off the first page.
-7. Vacation contact line: always shown, or only when a date is set? Does the trim also drop camp times and "almost full"?
-8. Time zone: keep the "My time / Each place's time" select, or show the zone only when it differs?
+**Rulings (owner delegated to Claude's suggestions, 2026-12-09)**: rulings 1, 3, 6, 7 and 8 were Claude defaults the owner delegated, so the owner can overrule them. Rulings 2, 4 and 5 are Claude's suggestions too; 4's "no limit ahead" is the owner's own (2026-12-09).
+1. "Nothing listed for this date" fires when no posted-hours venue, dated event or day-matched series matches. Venues with no hours are still shown below as "N more have no hours listed" (hide toggle as decided) but do not count as listed.
+2. A range matches a venue if it is open on any day in the range at the chosen time window; the result says which days.
+3. "This weekend" = the next Saturday and Sunday in each place's own time zone; if today is Saturday or Sunday, the current weekend from today on.
+4. Earliest pickable date is today; no limit ahead (owner 2026-12-09). The map keeps hiding ended events.
+5. The 9 placeholder-date events with `d = dates_not_confirmed`, and the 2 with no dates, are listed apart as "Dates not confirmed" and never counted as matches.
+6. The picker lives on the map. `start.html` only carries `date=` through its link in slice 4 and asks no new question (ADR 0046 keeps dates off the first page).
+7. The vacation contact line is always shown on every trip. The `price_note` trim removes session dates and the "almost full" availability note; times of day stay.
+8. Keep the "My time / Each place's time" select; show the zone label when a place's zone differs from the visitor's.
