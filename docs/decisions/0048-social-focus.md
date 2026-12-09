@@ -1,6 +1,6 @@
 # 0048. Social focus: find games, leagues and people, and show what is popular
 
-Date: 2026-12-09. Status: proposed (owner asked for this direction on 2026-12-09; nothing built). Open question for the owner: invitations (below). Builds on ADR 0015 (mission), 0040 (open play), 0045-0047 (question flow and dates).
+Date: 2026-12-09. Status: proposed (owner asked for this direction on 2026-12-09; nothing built). Invitations decided (owner 2026-12-09): A now, B after the beta. Builds on ADR 0015 (mission), 0040 (open play), 0045-0047 (question flow and dates).
 
 ## Context
 The owner wants RacketConnect to lean social: besides finding a court or an event, a visitor should find leagues, open play and other games to join, and see which places and activities are popular. A check of the export on 2026-12-09 shows how far the data goes:
@@ -20,11 +20,11 @@ The owner wants RacketConnect to lean social: besides finding a court or an even
    - Search interest (Trends) may show as "Most searched sport here" at metro level, labelled with its source.
 5. **No accounts, no hosting, no matching (unchanged).** The app does not host games, invite people or store data about individuals (ADR 0015, `docs/player_finding_plan.md`).
 
-## Open question for the owner: invitations
+## Invitations (owner ruling 2026-12-09: A now, B after the beta or next year, C not planned)
 "Being invited onto games" needs accounts, profiles or contact details, moderation and a privacy policy, and makes the app a host, not a directory. Options:
-- **A. Link out only (default until ruled):** list games and groups; the organiser handles invites (Meetup, WhatsApp, club pages, booking apps).
-- **B. "Start one" kit** (already planned, `docs/player_finding_plan.md`): post text and a suggested venue for the visitor to share on their own channels. Still no accounts.
-- **C. Accounts and invites in the app:** a separate ADR covering identity, safety, minors, moderation, data retention and cost. Not started without the owner's ruling.
+- **A. Link out only (chosen, now):** list games and groups; the organiser handles invites (Meetup, WhatsApp, club pages, booking apps).
+- **B. "Start one" kit** (next: after the beta or next year; do not build yet; plan in `docs/player_finding_plan.md`): post text and a suggested venue for the visitor to share on their own channels. Still no accounts.
+- **C. Accounts and invites in the app (not planned):** would need a separate ADR covering identity, safety, minors, moderation, data retention and cost. Not started without the owner's ruling.
 
 ## Consequences
 - The social path works with data we can verify, with no new personal data.
@@ -35,4 +35,4 @@ The owner wants RacketConnect to lean social: besides finding a court or an even
 1. Leagues pass and weekday fill on social series (separate session).
 2. Dashboard "Most viewed" section.
 3. Question flow: social-first ordering and the "Popular" tag (with ADR 0046/0047 builds).
-4. Invitations: only after the owner picks A, B or C.
+4. Invitations: A is the rule now (no work). B ("Start one" kit) after the beta or next year, not before. C not planned.
