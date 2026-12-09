@@ -22,7 +22,7 @@ A date picker on every path, with these rules:
    - **Wider area**: the same date and sport with the distance raised one step, where that finds listings.
    - **Any other date**: the picker stays open.
    Each alternative is labelled with what it changes, so the visitor always knows which date and area the results are for.
-3. **Play (venues)**: a venue matches when its posted hours cover the picked weekday and time window (ADR 0043, read in the venue's own time zone). Venues with no posted hours are not dropped: they are counted apart ("14 places match. 40 more have no hours listed"), and a toggle hides them.
+3. **Play (venues)**: a venue matches when its posted hours cover the picked weekday and time window (ADR 0043, read in the venue's own time zone). Venues with no posted hours are shown by default, labelled "Hours not listed" and counted apart ("14 places match. 40 more have no hours listed"). A toggle hides them (owner ruling 2026-12-09: show by default).
 4. **Watch (events)**: an event matches when the date falls between its start and end dates. Events with no dates show only with "Dates not listed". Recurring social series match when the picked weekday is in `dw`, and the time window matches `hs` where stated; otherwise "Time not listed".
 5. **Racket vacation**: the picker does not filter trips; each shows the operator contact line (see Vacations below).
 6. **Every result says what it is based on**: "Posted hours: Sat 8am-9pm", "Event dates from the organiser". Vacations state nothing about dates (see Vacations below). No result implies a court is free or a booking is possible. Booking links go to the venue.
@@ -42,7 +42,7 @@ This is the honest answer and costs no data work. A later ADR can revisit it if 
 - Nothing new is stored or sent. Dates stay on the device and in the link.
 
 ## Phases (for the later build, not now)
-1. Owner rules on the no-hours toggle. Vacations are decided (no dates; contact the operator).
+1. No-hours venues: decided, shown by default with a hide toggle (owner 2026-12-09). Vacations are decided (no dates; contact the operator).
 2. Build the picker on Play and Watch from existing hours, events and series data, with the "based on" labels and the "Nothing listed" rule.
 3. Add the operator contact line to vacation results. No seed work.
 4. Add `start-date` events to the usage dashboard (`dashboard` skill).
