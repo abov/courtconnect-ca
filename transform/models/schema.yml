@@ -879,7 +879,7 @@ seeds:
         tests:
           - accepted_values:
               arguments:
-                values: ['social_night', 'open_play', 'mixer', 'club_night', 'match_play', 'meetup']
+                values: ['social_night', 'open_play', 'mixer', 'club_night', 'match_play', 'meetup', 'league']
       - name: audience
         tests:
           - accepted_values:
