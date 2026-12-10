@@ -201,7 +201,8 @@ def main() -> None:
                website_usable, offerings, address_source, address_distance_m, has_indoor, has_outdoor, has_outdoor_tagged, has_covered, indoor_inferred, indoor_inferred_reason, has_sand_beach, has_clay, has_grass, has_hard, has_turf,
                surface_inferred_reason, has_lit_courts, has_unlit_courts, is_confirmed_public, has_free_courts, is_members_only, also_listed_as, near_street, is_home_like, setting_report_on, opening_hours,
                has_paid_courts, fee_basis, fee_source, fee_verified_on, hours_basis, hours_source, hours_verified_on
-        from marts.mart_venue_finder""").fetchall()
+        from marts.mart_venue_finder
+        order by venue_id, sport_name""").fetchall()   # fixed order: the `hours` table (and every hs index) is filled in this order
 
     # Hitting-wall venues (ADR 0032): one row per wall pin that stands at no listed court venue. Unknown lit / free flags are left out of hw, never exported as 0.
     wall_info: dict[str, dict] = {}
@@ -326,7 +327,7 @@ def main() -> None:
     # `hours` (same [zone, week] shape as posted hours), access code (p public, m members, n not stated), note, source name, source URL, verified_on]].
     op_groups: dict = defaultdict(list)
     for r in con.execute("""select venue_id, sport, weekdays, start_time, end_time, access, coalesce(note, ''), source_name, source_url, cast(verified_on as varchar)
-                            from marts.mart_open_play_schedule order by venue_id, sport, note, start_time""").fetchall():
+                            from marts.mart_open_play_schedule order by venue_id, sport, note, start_time, end_time, weekdays, access, source_url, source_name, verified_on""").fetchall():
         op_groups[(r[0], r[1], r[5], r[6], r[7], r[8], r[9])].append({"weekdays": r[2], "start": r[3], "end": r[4]})
     out_venues = []
     for vid, v in venues.items():

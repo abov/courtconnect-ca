@@ -3,7 +3,7 @@
 -- a computed suffix: "<direction from the group's centroid> courts, <N courts>", e.g. "UC San Diego (north courts, 6 courts)".
 --   direction : 8-point compass of the venue relative to the centroid of ALL same-name venues in that city; "central" within 100 m of it
 --   count     : dim_venue.court_records (mapped courts, all sports), else "court count unknown"; a hitting-wall pin says "hitting wall"
---   still equal after that (same direction and count): ", #1", ", #2"... by distance from the centroid, then venue_id
+--   still equal after that (same direction and count): ", #1", ", #2"... by distance from the centroid (to 0.1 m), then venue_id
 -- The suffix comes from position and court count, NOT from a source, so the name stays inferred (name_source / name quality unchanged).
 -- Named by a person or a source (court_name, operator, manual, places_directory) are left alone: chain branches such as LA Fitness are
 -- real separate places. venue_id is untouched. City is the final city (int_venue_address), so this cannot live in dim_venue.
@@ -18,8 +18,9 @@ with v as (
 grp as (
     select *,
            count(*) over (partition by lower(venue_name), city_key) as group_size,
-           avg(lat) over (partition by lower(venue_name), city_key) as clat,
-           avg(lon) over (partition by lower(venue_name), city_key) as clon
+           -- averaged as decimals: a float average depends on the order rows are read, which differs between builds
+           avg(cast(lat as decimal(10, 7))) over (partition by lower(venue_name), city_key) as clat,
+           avg(cast(lon as decimal(10, 7))) over (partition by lower(venue_name), city_key) as clon
     from v
 ),
 
@@ -49,7 +50,7 @@ dir as (
 ranked as (
     select *,
            count(*) over (partition by lower(venue_name), city_key, direction, count_label) as same_label,
-           row_number() over (partition by lower(venue_name), city_key, direction, count_label order by dist_m, venue_id) as ord
+           row_number() over (partition by lower(venue_name), city_key, direction, count_label order by round(dist_m, 1), venue_id) as ord   -- rounded: two pins are equidistant from their centroid, so venue_id decides
     from dir
 )
 
