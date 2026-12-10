@@ -96,9 +96,18 @@ def user_prompt_submit(data):
     if kb < warn or (last and kb - last < repeat):
         return
     state.write_text(str(kb))
-    msg = (f"Session transcript is about {kb} KB (roughly {kb * 1024 // 4 // 1000}k tokens of history). Every turn re-reads it. "
-           "Finish the current step, put the hand-off (what changed, what is next) in the PR description, "
-           "and tell the owner to start a fresh session (CLAUDE.md, 'Keeping usage low').")
+    size = f"Session transcript is about {kb} KB (roughly {kb * 1024 // 4 // 1000}k tokens of history). Every turn re-reads it. "
+    if os.environ.get("CLAUDE_CODE_REMOTE") == "true":
+        # Cloud session: hand off to a successor session automatically (docs/token_efficiency.md).
+        msg = size + ("Auto hand-off: finish the current step, commit and push the branch, and put the hand-off "
+                      "(what changed, what is next) in the PR description. Then call mcp__claude-code-remote__create_session "
+                      "with source_url https://github.com/abov/courtconnect-ca, source_revision = this branch, "
+                      "title '<task> (cont.)' and a prompt that stands alone: the task, the branch, the PR link, the next steps "
+                      "and any owner rulings from this chat. Then tell the owner the new session's title in one line and stop. "
+                      "If create_session is unavailable or refused, tell the owner to start a fresh session instead.")
+    else:
+        msg = size + ("Finish the current step, put the hand-off (what changed, what is next) in the PR description, "
+                      "and tell the owner to start a fresh session (CLAUDE.md, 'Keeping usage low').")
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": msg}}))
 
 
