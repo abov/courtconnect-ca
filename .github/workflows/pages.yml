@@ -54,6 +54,9 @@ jobs:
       - run: python ingestion/export_dashboard_data.py
         env: {GH_TOKEN: "${{ github.token }}"}
       # Operations page: PR, issue and workflow state from the GitHub REST API (read-only; on failure the page notes it and the build goes on).
+      # Merged-PR flags never change, so keep them between builds: only new PRs cost API calls (ingestion/export_ops_data.py), which keeps deploys under the hourly limit.
+      - uses: actions/cache@v4
+        with: {path: .ops_cache, key: "ops-pr-flags-${{ github.run_id }}", restore-keys: "ops-pr-flags-"}
       - run: python ingestion/export_ops_data.py
         env: {GH_TOKEN: "${{ github.token }}"}
       - run: npm ci --ignore-scripts

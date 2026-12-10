@@ -118,20 +118,45 @@ def merged_prs(since: datetime) -> tuple[list[dict], bool]:
     return out, True
 
 
-def pr_flags(p: dict) -> tuple[bool, bool] | None:
+# A merged PR never changes, so its two flags are fetched once and kept (2026-12-10): the Pages build restores this file with
+# actions/cache, which turns ~2 API calls per merged PR on every deploy into ~2 per new PR and keeps deploys under GitHub's hourly limit.
+FLAGS_CACHE = ROOT / ".ops_cache" / "pr_flags.json"
+
+
+def load_flags_cache() -> dict[str, list[bool]]:
+    try:
+        data = json.loads(FLAGS_CACHE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def pr_flags(p: dict, cache: dict[str, list[bool]] | None = None) -> tuple[bool, bool] | None:
     n = p["number"]
+    if cache is not None and str(n) in cache:
+        return tuple(cache[str(n)])  # type: ignore[return-value]
     try:
         files = api(f"repos/{REPO}/pulls/{n}/files?per_page=100")   # venues.json sorts early in the path list, so page 1 is enough
         commits = api(f"repos/{REPO}/pulls/{n}/commits?per_page=100")
     except ApiError:
         return None
-    return (any(f["filename"] == GENERATED for f in files),
-            any(CONFLICT_RE.search((c["commit"]["message"].splitlines() or [""])[0]) for c in commits))
+    flags = (any(f["filename"] == GENERATED for f in files),
+             any(CONFLICT_RE.search((c["commit"]["message"].splitlines() or [""])[0]) for c in commits))
+    if cache is not None:
+        cache[str(n)] = list(flags)
+    return flags
 
 
 def pr_rows(prs: list[dict]) -> list[list]:
+    cache = load_flags_cache()
     with ThreadPoolExecutor(8) as pool:
-        flags = list(pool.map(pr_flags, prs))
+        flags = list(pool.map(lambda p: pr_flags(p, cache), prs))
+    keep = {str(p["number"]) for p in prs}
+    try:
+        FLAGS_CACHE.parent.mkdir(exist_ok=True)
+        FLAGS_CACHE.write_text(json.dumps({k: v for k, v in cache.items() if k in keep}), encoding="utf-8")
+    except OSError:
+        pass
     by_day: dict[str, list] = defaultdict(list)
     for p, fl in zip(prs, flags):
         by_day[p["merged_at"][:10]].append((p, fl))

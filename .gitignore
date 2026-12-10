@@ -26,3 +26,4 @@ data/website_proposals/
 app/data/map.json
 app/data/details.json
 app/architecture.svg
+.ops_cache/
