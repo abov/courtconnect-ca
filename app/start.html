@@ -75,6 +75,10 @@
   .field:focus-within { border-color: var(--accent); }
   .field svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; flex: none; }
   .field input { font: inherit; font-size: 16px; border: none; outline: none; flex: 1; min-width: 0; background: transparent; color: var(--text); }
+  .dayrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .dayrow select, .dayrow input { font: inherit; font-size: 16px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--text); }
+  .dayrow select { flex: 1; min-width: 150px; }
+  .dayrow input[hidden] { display: none; }
   .sugg { list-style: none; margin: 6px 0 0; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
   .sugg button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: none; border-top: 1px solid var(--soft); background: none; text-align: left; font-size: 15px; }
   .sugg li:first-child button { border-top: none; }
@@ -166,6 +170,12 @@
         <button type="button" class="chip" data-mi="5" aria-pressed="false">5 mi</button><button type="button" class="chip" data-mi="10" aria-pressed="false">10 mi</button><button type="button" class="chip" data-mi="25" aria-pressed="false">25 mi</button><button type="button" class="chip" data-mi="0" aria-pressed="true">Any</button>
       </div>
       <p class="note" id="distNote" hidden></p>
+      <p class="q" id="dayQ">Which day? <span>Optional, days only</span></p>
+      <div class="dayrow" role="group" aria-labelledby="dayQ">
+        <select id="dpMode" aria-label="Day"><option value="any" selected>Any day</option><option value="today">Today</option><option value="weekend">This weekend</option><option value="date">A date</option><option value="range">A date range</option></select>
+        <input type="date" id="dpFrom" aria-label="Date (today or later)" hidden>
+        <input type="date" id="dpTo" aria-label="Last day of the range" hidden>
+      </div>
     </section>
 
     <!-- Step 3: what matters (join, players, practice, group only) -->
@@ -200,6 +210,7 @@
 </div>
 <script src="venue-data.js"></script>
 <script src="opening-hours.js"></script>
+<script src="date-pick.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -212,9 +223,15 @@ const saved = store.get() || {};
 // ADR 0046 cards; saved answers from the 0045 cards migrate: play -> none, people -> players, new -> none + "Not sure which sport?" on.
 const CARDS = ["join", "players", "practice", "watch", "group", "trips"];
 const MIG = {play: "", people: "players", new: ""};
+// The day pick (ADR 0047 ruling 6, owner 2026-12-10): days only. A saved date that has passed expires back to "any day".
+function savedDay(d) {
+  if (!d || !["today", "weekend", "date", "range"].includes(d.mode)) return {mode: "any", from: "", to: ""};
+  if ((d.mode === "date" || d.mode === "range") && !(typeof d.from === "string" && d.from >= DatePick.todayIn(null).iso)) return {mode: "any", from: "", to: ""};
+  const c = DatePick.dayOnly(d); return {mode: c.mode, from: c.from, to: c.to};
+}
 const A = {a: CARDS.includes(saved.a) ? saved.a : MIG[saved.a] || "", n: !!saved.n || saved.a === "new", pr: saved.pr === "wall" ? "wall" : "lessons", s: Array.isArray(saved.s) ? saved.s : [], loc: false, q: saved.q || "", mi: [5, 10, 25].includes(saved.mi) ? saved.mi : 0,
-           on: new Set(saved.on || []), of: new Set(saved.of || []), fee: saved.fee === "free" ? "free" : ""};
-const save = () => store.set({a: A.a, n: A.n, pr: A.pr, s: A.s, q: A.q, mi: A.mi, on: [...A.on], of: [...A.of], fee: A.fee});
+           on: new Set(saved.on || []), of: new Set(saved.of || []), fee: saved.fee === "free" ? "free" : "", d: savedDay(saved.d)};
+const save = () => store.set({a: A.a, n: A.n, pr: A.pr, s: A.s, q: A.q, mi: A.mi, on: [...A.on], of: [...A.of], fee: A.fee, d: A.d});
 const STEPS = ["What and where", "Sport and distance", "What matters", "Your map"];
 let step = 1, D = null, sports = [], venues = [], pos = null, centre = null, places = null, zips = null;   // pos: this tab only, never stored or sent
 const mode = () => A.a === "watch" ? "watch" : A.a === "trips" ? "trips" : "play";
@@ -254,6 +271,7 @@ function trackEnd(how) {   // how: "show-my-map", "see-results-now" or "skip"
   if (how === "skip") { trackD("start-skip", "step-" + step); return; }
   trackD("start-finish", "step-" + step); trackD("start-finish-via", how);
   trackIntent();
+  if (A.d.mode !== "any") trackD("start-date", A.d.mode);   // only the kind, never the date
   if (!wall()) A.s.forEach(s => trackD("start-sport", s));
 }
 
@@ -269,6 +287,7 @@ function link() {
     if (on.length) p.set("on", on.join(","));
     if (offers().size) p.set("offer", [...offers()].join(""));
   }
+  if (A.d.mode !== "any") p.set("date", DatePick.serialize(DatePick.dayOnly(A.d)));   // the map reads it on Play, Events and Vacations
   if (A.mi && (A.loc || radius())) p.set("mi", A.mi);   // distance limits every path (ADR 0046)
   if (A.loc) p.set("near", "1"); else if (A.q) p.set("q", A.q);
   if (!p.toString()) return "index.html#all";   // always a hash, so index.html never sends the visitor back here
@@ -506,8 +525,16 @@ function summary() {
   const act = A.a === "practice" ? (wall() ? "A wall to hit against" : "Lessons or clinics") : CARD_NAME[A.a] || "Places to play";
   return [act, wall() ? "" : A.s.length ? A.s.join(", ") : A.n ? "Organized and casual sports" : "All sports", where()].filter(Boolean).join(" · ");
 }
+for (const id of ["dpMode", "dpFrom", "dpTo"]) $(id).addEventListener("change", () => {
+  const c = DatePick.dayOnly({mode: $("dpMode").value, from: $("dpFrom").value, to: $("dpTo").value});
+  A.d = {mode: c.mode, from: c.from, to: c.to}; update();
+});
 function update() {
   save();
+  { const m = A.d.mode, t = DatePick.todayIn(null).iso;
+    $("dpMode").value = m; $("dpFrom").value = A.d.from; $("dpTo").value = A.d.to;
+    $("dpFrom").min = t; $("dpTo").min = A.d.from || t;
+    $("dpFrom").hidden = !(m === "date" || m === "range"); $("dpTo").hidden = m !== "range"; }
   for (const b of document.querySelectorAll(".act")) b.setAttribute("aria-pressed", b.dataset.a === A.a);
   $("newTog").setAttribute("aria-checked", A.n && !A.s.length);
   $("sportBox").hidden = wall(); $("wallNote").hidden = !wall(); $("h2").textContent = wall() ? "How far will you go?" : "Which sport, and how far?";
