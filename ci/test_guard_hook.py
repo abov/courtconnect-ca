@@ -10,13 +10,15 @@ from pathlib import Path
 HOOK = Path(__file__).resolve().parents[1] / ".claude" / "hooks" / "guard.py"
 
 
-def run(payload):
-    p = subprocess.run([sys.executable, "-I", str(HOOK)], input=json.dumps(payload), capture_output=True, text=True,
-                       env={**os.environ, "CC_GUARD_WARN_KB": "1", "CC_GUARD_REPEAT_KB": "1"})
+def run(payload, remote="", text=False):
+    env = {**os.environ, "CC_GUARD_WARN_KB": "1", "CC_GUARD_REPEAT_KB": "1", "CLAUDE_CODE_REMOTE": remote}
+    p = subprocess.run([sys.executable, "-I", str(HOOK)], input=json.dumps(payload), capture_output=True, text=True, env=env)
     assert p.returncode == 0, p.stderr
     if not p.stdout.strip():
         return "allow"
     out = json.loads(p.stdout)["hookSpecificOutput"]
+    if text:
+        return out.get("additionalContext", "")
     return out.get("permissionDecision", "context")
 
 
@@ -69,6 +71,12 @@ with tempfile.TemporaryDirectory() as d:
     again = run({"hook_event_name": "UserPromptSubmit", "transcript_path": str(big), "session_id": sid})
     (Path(tempfile.gettempdir()) / f"cc_guard_{sid}.txt").unlink(missing_ok=True)
     CASES += [(first, "context"), (again, "allow")]
+    # Cloud sessions get the auto hand-off (start a successor session); local ones the plain warning.
+    cloud = run({"hook_event_name": "UserPromptSubmit", "transcript_path": str(big), "session_id": sid + "c"}, "true", True)
+    local = run({"hook_event_name": "UserPromptSubmit", "transcript_path": str(big), "session_id": sid + "l"}, "", True)
+    for suffix in ("c", "l"):
+        (Path(tempfile.gettempdir()) / f"cc_guard_{sid}{suffix}.txt").unlink(missing_ok=True)
+    CASES += [("create_session" in cloud, True), ("create_session" in local, False)]
     CASES.append((run({"hook_event_name": "UserPromptSubmit", "transcript_path": "missing.jsonl"}), "allow"))
 CASES.append((run({"hook_event_name": "PreToolUse"}), "allow"))
 
