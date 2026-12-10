@@ -90,6 +90,15 @@
     if (!ev.s) return "unk";
     return datesFor(pick, ev.z || userZone, now).some(d => ev.s <= d && (ev.e || ev.s) >= d) ? "yes" : "no";
   }
+  // Camp (owner 2026-12-10): `ss` = session dates as the camp's page states them, [[start, end(, label)]]. "yes" when any session overlaps
+  // the picked days, "no" when none does, "unk" when no dates are listed (resorts, "dates not posted"). Trips carry no zone: the viewer's calendar.
+  function tripStatus(t, pick, userZone, now) {
+    const ss = (t && t.ss || []).filter(x => ISO.test(x[0]) && ISO.test(x[1] || x[0]));
+    if (!ss.length) return "unk";
+    const days = datesFor(pick, userZone, now); if (!days.length) return "unk";
+    const a = days[0], b = days[days.length - 1];
+    return ss.some(x => x[0] <= b && (x[1] || x[0]) >= a) ? "yes" : "no";
+  }
   // Social series: `entry` is its hours table row (s.hs) or null; dw = weekday bitmask (Mon = bit 0). "yes" / "no" / "unk" (time or day not listed).
   function socialStatus(s, entry, pick, userZone, now) {
     const zone = s.z || (entry && entry[0]) || userZone, seen = new Set();
@@ -113,6 +122,6 @@
     const t = pick.time ? " at " + pick.time : "";
     return pick.mode === "any" ? "any day" : pick.mode === "now" ? "now" : pick.mode === "today" ? "today" + t : pick.mode === "weekend" ? "this weekend" + t : pick.mode === "date" ? fmt(pick.from) + t : fmt(pick.from) + " to " + fmt(pick.to) + t;
   }
-  root.DatePick = {clean, dayOnly, datesFor, weekendDates, todayIn, serialize, parse, fromLegacyAt, instantFor, openDays, eventStatus, socialStatus, fmt, fmtDays, label, dayIdx, addDays, MAX_DAYS};
+  root.DatePick = {clean, dayOnly, datesFor, weekendDates, todayIn, serialize, parse, fromLegacyAt, instantFor, openDays, eventStatus, tripStatus, socialStatus, fmt, fmtDays, label, dayIdx, addDays, MAX_DAYS};
   if (typeof module !== "undefined") module.exports = root.DatePick;
 })(typeof window !== "undefined" ? window : globalThis);

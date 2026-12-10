@@ -1,6 +1,6 @@
 # 0047. Date picker for every path: what a date can honestly promise
 
-Date: 2026-12-09. Status: proposed; open questions decided (rulings below, 2026-12-09); vacations decided (owner 2026-12-09: no dates, contact the operator) (owner asked for this to be written down for a later build; nothing built). Split out of 0046 (owner 2026-12-09): the first page asks where; dates are asked here. Vacation dates are an open question (below) because the data has none today.
+Date: 2026-12-09. Status: proposed; open questions decided (rulings below, 2026-12-09); vacations decided (owner 2026-12-09: no dates, contact the operator), then overruled (owner 2026-12-10: "yes, show the camp dates"; camps with stated session dates are filtered by day, see Vacations below) (owner asked for this to be written down for a later build; nothing built). Split out of 0046 (owner 2026-12-09): the first page asks where; dates are asked here. Vacation dates are an open question (below) because the data has none today.
 
 ## Context
 ADR 0046 puts "where" on the first page and moves "when" out. Visitors travelling need to ask "what is open on these dates at this place", for every path: Play, Watch, Racket vacation, Find people, Practice and the group court. Today the map has only "Open now" and "Open at a time" (ADR 0043), with no date.
@@ -24,12 +24,18 @@ A date picker on every path, with these rules:
    Each alternative is labelled with what it changes, so the visitor always knows which date and area the results are for.
 3. **Play (venues)**: a venue matches when its posted hours cover the picked weekday and time window (ADR 0043, read in the venue's own time zone). Venues with no posted hours are shown by default, labelled "Hours not listed" and counted apart ("14 places match. 40 more have no hours listed"). A toggle hides them (owner ruling 2026-12-09: show by default).
 4. **Watch (events)**: an event matches when the date falls between its start and end dates. Events with no dates show only with "Dates not listed". Recurring social series match when the picked weekday is in `dw`, and the time window matches `hs` where stated; otherwise "Time not listed".
-5. **Racket vacation**: the picker does not filter trips; each shows the operator contact line (see Vacations below).
-6. **Every result says what it is based on**: "Posted hours: Sat 8am-9pm", "Event dates from the organiser". Vacations state nothing about dates (see Vacations below). No result implies a court is free or a booking is possible. Booking links go to the venue.
+5. **Racket vacation**: a camp matches when any of its stated sessions overlaps the picked days; trips with no stated dates stay, marked "Dates not listed: contact the organiser" (owner 2026-12-10, see Vacations below).
+6. **Every result says what it is based on**: "Posted hours: Sat 8am-9pm", "Event dates from the organiser". Camps show the session dates from their own page (see Vacations below). No result implies a court is free or a booking is possible. Booking links go to the venue.
 7. **Privacy**: dates are kept in the link and in the existing device store (`cc.start`), like the place. Nothing is sent to a server. Analytics record only the kind of date (`start-date/today|weekend|date|range`), never the date or the place.
 8. **Time zone**: each venue or series uses its own zone (`z`, inferred; ADR 0043). The picker shows the zone when it differs from the visitor's.
 
-## Vacations: no dates, the operator is the contact (owner ruling 2026-12-09)
+## Vacations: camp session dates are shown (owner ruling 2026-12-10)
+Owner 2026-12-10, in their words: "yes, show the camp dates". This overrides the 2026-12-09 ruling below and cancels the planned `price_note` trim (slice 3, ruling 7).
+- Session dates stay in the camp rows' `price_note`, untouched.
+- Structured dates live in a new seed, `transform/seeds/vacation_sessions.csv`: one start-end pair per session, only for camps whose own page states them, each with `evidence` + `verified_on`. Resorts and "dates not posted" camps get no rows; nothing is guessed. `stg_vacation_sessions` -> `mart_vacation_sessions` -> `vacations[].ss` in the export; `assert_vacation_sessions_valid` checks the keys, kinds and dates.
+- With a day picked, the Vacations tab keeps a camp when any session overlaps the picked days (`DatePick.tripStatus`, tested in `ci/test_date_pick.py`). Trips with no stated dates stay, marked "Dates not listed: contact the organiser". The trip popup lists the upcoming sessions and says availability is not known.
+
+### Superseded: no dates, the operator is the contact (owner ruling 2026-12-09)
 Racket vacations carry no dates in our data, and we do not add any (no new seed, no date columns on `racket_vacations.csv`, ADR 0036). The date picker does not filter vacations, and the page states nothing about a trip's dates or availability. Each trip shows its operator's link with a friendly line such as:
 
 > For dates and availability, please contact this trip's organiser directly. Their details are on their page.
@@ -38,7 +44,7 @@ This is the honest answer and costs no data work. A later ADR can revisit it if 
 
 ## Consequences
 - The picker works for Play, Watch and the group court with data that already exists. Coverage is thin where posted hours are thin (204 hours rows; most venues have none), so the page says so and counts the gap.
-- Vacations carry no date data and get none: zero data work, and the operator stays the source for dates and availability.
+- Camps carry the session dates their own page states (owner 2026-12-10); resorts and undated camps carry none, and the organiser stays the source for availability.
 - Nothing new is stored or sent. Dates stay on the device and in the link.
 
 ## Phases (for the later build, not now)
@@ -64,7 +70,7 @@ No new data or export fields are needed: venue `hs/oh/hv/op`, event `s/e/d/z` an
 - "Based on" label on every result; venues with no hours shown by default with a hide toggle and a separate count (today "Open now" and "At a time" drop them); "Nothing listed for this date" with no fallback; alternatives as separate buttons (nearest listed dates, wider time window, wider area); events with unconfirmed or missing dates shown apart with "Dates not listed".
 - Files: `app/index.html`, `app/date-pick.js`, tests for the alternatives. No `venues.json`. Size M; risk: the nearest-date scan stays cheap and is never shown as results for the picked date.
 
-**Slice 3: vacations** (phase 3, Decision item 5; the only seed change).
+**Slice 3: vacations** (phase 3, Decision item 5). Replaced 2026-12-10: the owner chose to show camp dates (see Vacations above); built as the `vacation_sessions` seed and the camp day filter, no `price_note` trim. The plan below is kept for the record.
 - Operator contact line in `tripNode` and the trip list rows; trim the session dates from the 7 camp rows' `price_note` in `transform/seeds/racket_vacations.csv` (owner 2026-12-09, ADR 0036); update the 0036 and 0047 headers.
 - `venues.json` must be committed: full `make build`, `make app-data`, `ci/check_export_fresh.py`. Size S; risk: camp dates are what a camp visitor wants, so the contact line has to carry it. Can ship before slice 2.
 
@@ -81,5 +87,5 @@ Out of scope: 0043 slice (c), the unparseable series wording, is a separate data
 4. Earliest pickable date is today; no limit ahead (owner 2026-12-09). The map keeps hiding ended events.
 5. The 9 placeholder-date events with `d = dates_not_confirmed`, and the 2 with no dates, are listed apart as "Dates not confirmed" and never counted as matches.
 6. The picker lives on the map. `start.html` only carries `date=` through its link in slice 4 and asks no new question (ADR 0046 keeps dates off the first page).
-7. The vacation contact line is always shown on every trip. The `price_note` trim removes session dates and the "almost full" availability note; times of day stay.
+7. The vacation contact line is always shown on every trip. ~~The `price_note` trim removes session dates and the "almost full" availability note; times of day stay.~~ Cancelled by the owner 2026-12-10 ("yes, show the camp dates"): the dates stay.
 8. Keep the "My time / Each place's time" select; show the zone label when a place's zone differs from the visitor's.
