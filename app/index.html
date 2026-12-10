@@ -1935,9 +1935,9 @@ function updateCount() {
     box.replaceChildren(el("b", {text: fmt(nt)}), document.createTextNode((part ? " of " + fmt(viewTrips.length) : "") + noun(part ? viewTrips.length : nt, " racket vacation", " racket vacations")));
     return;
   }
-  const ne = viewEv.filter(pin).length, ns = viewSoc.filter(pin).length;
-  box.replaceChildren(el("b", {text: fmt(ne)}), document.createTextNode(noun(ne, " dated event", " dated events") + " · "), el("b", {text: fmt(ns)}),
-    document.createTextNode(noun(ns, " recurring get-together", " recurring get-togethers")));
+  const ne = viewEv.filter(pin).length, ns = viewSoc.filter(pin).length, pe = ne !== viewEv.length, ps = ns !== viewSoc.length;   // "N of M" like Play and Trips when some matches are outside the view
+  box.replaceChildren(el("b", {text: fmt(ne)}), document.createTextNode((pe ? " of " + fmt(viewEv.length) : "") + noun(pe ? viewEv.length : ne, " dated event", " dated events") + " · "), el("b", {text: fmt(ns)}),
+    document.createTextNode((ps ? " of " + fmt(viewSoc.length) : "") + noun(ps ? viewSoc.length : ns, " recurring get-together", " recurring get-togethers")));
 }
 function refresh() {
   renderActive();
