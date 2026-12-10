@@ -166,7 +166,8 @@ place_group_extra as (
         min(website)                                                          as any_website,
         min(phone)                                                            as any_phone,
         min(address_line)                                                     as any_address,
-        listagg(distinct case when rn > 1 then place_name end, ' | ') as also_listed_as
+        listagg(distinct case when rn > 1 then place_name end, ' | '
+                order by case when rn > 1 then place_name end)                as also_listed_as
     from places_ranked
     group by 1
 ),
