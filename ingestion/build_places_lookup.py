@@ -74,7 +74,13 @@ def bc_places() -> list:
 # Places whose Census internal point is far from where people mean: San Francisco's lies about 54 km out at sea
 # (the city's area takes in the Farallon Islands and ocean water), so "San Francisco, within 25 mi" found almost nothing.
 # Pinned to City Hall (37.779, -122.419). Applied on every write, so a rebuild keeps it.
-POINT_FIX = {("San Francisco", "CA"): (37.779, -122.419)}
+# Corpus Christi (point in the bay, ~23 km off), Goodyear AZ (~21 km south in desert) and Galveston (~18 km down the island) are pinned the same way
+# (owner 2026-12-10); City Hall points from OSM Nominatim (project User-Agent), rounded to 3 decimals.
+POINT_FIX = {("San Francisco", "CA"): (37.779, -122.419), ("Corpus Christi", "TX"): (27.796, -97.404),
+             ("Goodyear", "AZ"): (33.449, -112.359), ("Galveston", "TX"): (29.301, -94.795)}
+# Two Gazetteer places in one state can share a name once the suffix is dropped. The rule: keep the incorporated place over a CDP, then the larger ALAND.
+# These two come out wrong under it (their venues sit near the other place), so the first Gazetteer row is kept (owner 2026-12-10).
+KEEP_FIRST = {("el sobrante", "CA"), ("reno", "TX")}
 
 
 def write(places: list) -> None:
@@ -99,15 +105,17 @@ def main() -> None:
         text = z.read(name).decode("utf-8-sig")
     rows = csv.reader(io.StringIO(text), delimiter="\t")
     head = [h.strip() for h in next(rows)]
-    ix = {h: head.index(h) for h in ("USPS", "NAME", "INTPTLAT", "INTPTLONG")}
+    ix = {h: head.index(h) for h in ("USPS", "NAME", "ALAND", "INTPTLAT", "INTPTLONG")}
     out = {}
     for row in rows:
         if row[ix["USPS"]] not in STATES:
             continue
         nm = SUFFIX.sub("", row[ix["NAME"]].strip())
         key = (nm.lower(), row[ix["USPS"]])
-        out.setdefault(key, [nm, row[ix["USPS"]], round(float(row[ix["INTPTLAT"]]), 3), round(float(row[ix["INTPTLONG"]]), 3)])
-    write(list(out.values()) + [p for p in old if p[1] in ("MX", "BC")])
+        rank = (not row[ix["NAME"]].strip().endswith("CDP"), float(row[ix["ALAND"]] or 0))
+        if key not in out or (key not in KEEP_FIRST and rank > out[key][0]):
+            out[key] = (rank, [nm, row[ix["USPS"]], round(float(row[ix["INTPTLAT"]]), 3), round(float(row[ix["INTPTLONG"]]), 3)])
+    write([v[1] for v in out.values()] + [p for p in old if p[1] in ("MX", "BC")])
 
 
 if __name__ == "__main__":
