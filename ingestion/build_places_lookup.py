@@ -71,7 +71,14 @@ def bc_places() -> list:
     return [[n, "BC", lat, lon] for n, lat, lon in dict(((r[0].lower(), r[0]), r) for r in rows).values()]
 
 
+# Places whose Census internal point is far from where people mean: San Francisco's lies about 54 km out at sea
+# (the city's area takes in the Farallon Islands and ocean water), so "San Francisco, within 25 mi" found almost nothing.
+# Pinned to City Hall (37.779, -122.419). Applied on every write, so a rebuild keeps it.
+POINT_FIX = {("San Francisco", "CA"): (37.779, -122.419)}
+
+
 def write(places: list) -> None:
+    places = [[p[0], p[1], *POINT_FIX[(p[0], p[1])]] if (p[0], p[1]) in POINT_FIX else p for p in places]
     places = sorted(places, key=lambda p: (p[0].lower(), p[1]))
     OUT.write_text(json.dumps(places, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     print(f"{len(places)} places -> {OUT} ({OUT.stat().st_size / 1024:.0f} KB)")
