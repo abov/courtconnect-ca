@@ -64,8 +64,8 @@ from reached r left join ended e using (step) where r.n is not null order by r.s
 ```
 
 ```sql start_picks
-select case event when 'start-activity' then 'Activity' when 'start-finish-via' then 'Button' else 'Sport' end as answer, detail as pick, sum(count) as times
-from courtconnect.events where event in ('start-activity', 'start-finish-via', 'start-sport') group by 1, 2 order by 1, 3 desc, 2
+select case event when 'start-intent' then 'First question' when 'start-typed' then 'Typed question went to' when 'start-activity' then 'Activity (before ADR 0046)' when 'start-finish-via' then 'Button' else 'Sport' end as answer, detail as pick, sum(count) as times
+from courtconnect.events where event in ('start-intent', 'start-typed', 'start-activity', 'start-finish-via', 'start-sport') group by 1, 2 order by 1, 3 desc, 2
 ```
 
 ```sql linkout_domain
@@ -185,7 +185,7 @@ Over {totals[0].days} days with any traffic. The link-out rate is link-outs divi
 
 ## "Find my court" questions
 
-The question flow before the map (`start.html`, ADR 0045): first visits land there, and anyone can open it. Started counts each time the questions open (first visits are the ones the map sent there; "Change my answers" on the results counts as a start too); finished means "Show my map" or "See results now", skipped means "Skip, show me everything" or the logo. Answers typed (place, distance, location) are never counted; only the activity card, sports and the button.
+The question flow before the map (`start.html`, ADR 0045): first visits land there, and anyone can open it. Started counts each time the questions open (first visits are the ones the map sent there; "Change my answers" on the results counts as a start too); finished means "Show my map" or "See results now", skipped means "Skip, show me everything" or the logo. Answers typed (place, distance, location, the words of a typed question) are never counted; only the first-question card (`start-intent`, ADR 0046; `start-activity` before 2026-12-10), where a typed question went (cards, chatbot or none), sports and the button.
 
 {#if start_totals[0].started > 0}
 
@@ -196,7 +196,7 @@ The question flow before the map (`start.html`, ADR 0045): first visits land the
 <BigValue data={start_totals} value=skipped title="Skipped" fmt=num0 />
 <BigValue data={start_totals} value=completion_rate title="Completion rate" fmt=pct0 />
 
-Drop-off by step: how many reached each step, finished or skipped there, and left another way (closed the tab, went back). Watch and vacations end at step 2; "Previous" can make a step's split approximate.
+Drop-off by step: how many reached each step, finished or skipped there, and left another way (closed the tab, went back). Watch and racket vacations end at step 2 (step 3 is only for join, players, practice and group, ADR 0046); "Previous" can make a step's split approximate.
 
 <DataTable data={start_steps}>
   <Column id=step />
