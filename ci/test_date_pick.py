@@ -83,6 +83,18 @@ assert.strictEqual(D.dayOnly({mode: "now"}, wed, LA).mode, "today");
 assert.strictEqual(D.serialize(dy), "2026-12-12.any.me");
 assert.deepStrictEqual(D.openDays(ven, D.dayOnly({mode: "range", from: "2026-12-10", to: "2026-12-20", time: "06:00"}, wed, LA), LA, wed), ["2026-12-12", "2026-12-19"]);   // the time is ignored
 assert.strictEqual(D.socialStatus(noTime, null, D.dayOnly({mode: "date", from: "2026-12-12", time: "10:00"}, wed, LA), LA, wed), "yes");   // day listed: a match, no time asked
+// camps (owner 2026-12-10): any session overlapping the picked days is a match; no stated dates = unk, never a guess
+const camp = {ss: [["2026-12-19", "2026-12-20"], ["2027-01-23", "2027-01-25", "Half-day camp"]]};
+assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "date", from: "2026-12-19"}, wed, LA), LA, wed), "yes");
+assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "date", from: "2026-12-21"}, wed, LA), LA, wed), "no");
+assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "range", from: "2026-12-15", to: "2026-12-19"}, wed, LA), LA, wed), "yes");   // overlaps the first day
+assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "range", from: "2027-01-25", to: "2027-01-30"}, wed, LA), LA, wed), "yes");   // overlaps the last day
+assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "range", from: "2026-12-21", to: "2027-01-22"}, wed, LA), LA, wed), "no");    // between sessions
+assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "weekend"}, wed, LA), LA, wed), "no");   // Sat 12 - Sun 13 Dec
+assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "weekend"}, wed, LA), LA, d("2026-12-19T20:00:00Z")), "yes");
+assert.strictEqual(D.tripStatus({}, D.dayOnly({mode: "today"}, wed, LA), LA, wed), "unk");
+assert.strictEqual(D.tripStatus({ss: []}, D.dayOnly({mode: "today"}, wed, LA), LA, wed), "unk");
+assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "any"}, wed, LA), LA, wed), "unk");
 console.log("date-pick js ok");
 """
 r = subprocess.run(["node", "-e", js, str(ROOT)], capture_output=True, text=True)

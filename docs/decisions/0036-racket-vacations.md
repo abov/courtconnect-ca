@@ -1,6 +1,6 @@
 # 0036. Racket sport vacations chip
 
-Date: 2026-11-05. Status: accepted and built (owner asked for the chip and chose the scope in chat 2026-11-05). ADR and plan #589, seed, models, tests, export and the `#mode=trips` chip #593 (both 2026-11-05); day camps added #1003 and #1006 (2026-11-26). 14 verified vacations in the 2026-12-09 export; `racket_vacations.csv` has 28 rows, the other 14 stay leads. Dates are out of scope (ADR 0047, below). Extends ADR 0015 (one map for every racket sport) and 0028/0034 (resort rule).
+Date: 2026-11-05. Status: accepted and built (owner asked for the chip and chose the scope in chat 2026-11-05). ADR and plan #589, seed, models, tests, export and the `#mode=trips` chip #593 (both 2026-11-05); day camps added #1003 and #1006 (2026-11-26). 14 verified vacations in the 2026-12-09 export; `racket_vacations.csv` has 28 rows, the other 14 stay leads. Camp session dates are shown and filter by day (owner 2026-12-10, ADR 0047, below). Extends ADR 0015 (one map for every racket sport) and 0028/0034 (resort rule).
 
 ## Context
 Visitors plan trips around a sport (pickleball resorts in Los Cabos, padel at Riviera Maya resorts, Hawaii tennis ranches). The map shows courts and events but has no trip framing. Resorts' courts can already be venue pins (`docs/hawaii_resorts.md`).
@@ -21,5 +21,8 @@ Plan, columns, leads and build order: `docs/racket_vacations_plan.md`. Built as 
 
 **Changed since the proposal**: the seed also holds `kind = camp` (day camps, operator is the contact, the pin is the host venue; added 2026-11-26); `kind` is `resort`, `camp` or `academy` so far (`tour` is allowed but unused). **Not built**: the proposed Palm Springs, Scottsdale and Hawaii resort rows (Hawaii has two camps and no resort), and "revisit scope after the December beta".
 
-## Dates are out of scope (ADR 0047, owner 2026-12-09)
+## Camp dates are shown (owner 2026-12-10, ADR 0047)
+Owner 2026-12-10: "yes, show the camp dates". This replaces the 2026-12-09 ruling below. The camp rows keep their session dates in `price_note` (no trim), and `transform/seeds/vacation_sessions.csv` holds one start-end pair per session for camps whose own page states them (evidence + `verified_on`; resorts and undated camps have none). The day picker keeps a camp when a session overlaps the picked days; trips with no dates stay, marked "Dates not listed: contact the organiser" ([ADR 0047](0047-date-picker.md)).
+
+### Superseded: dates are out of scope (ADR 0047, owner 2026-12-09)
 Racket vacations carry no dates in our data and we add none: no date columns on `racket_vacations.csv`. The date picker does not filter vacations, and the operator is the contact for dates and availability ([ADR 0047](0047-date-picker.md)). Decided (owner 2026-12-09): the camp rows' `price_note` text still names session dates (for example "Jun 7-11 and Jun 14-18, 2027") and the popup shows it, which 0047's "states nothing about dates" would no longer allow, so the session dates are trimmed from `price_note` when the 0047 date picker is built (phase 3). Not changed yet; the data stays as is until then.

@@ -187,6 +187,14 @@ seeds:
         evidence: varchar
         verified_on: varchar
         status: varchar
+    vacation_sessions:       # all text; stg_vacation_sessions casts the dates
+      +column_types:
+        vacation_key: varchar
+        start_date: varchar
+        end_date: varchar
+        session_label: varchar
+        evidence: varchar
+        verified_on: varchar
     social_events:           # all text; dates and numbers are cast in stg_social_events
       +column_types:
         lat: varchar

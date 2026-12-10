@@ -1019,17 +1019,30 @@ const TRIP_WHO = {guests: "Hotel guests only", anyone: "Open to non-guests", boo
 const TRIP_COUNTRY = {US: "United States", MX: "Mexico"};
 function tripsFiltered() {
   const names = pickedNames();
-  return trips.filter(t => (!names || t.sp.some(x => names.has(x))) && textHit(evText(t)) && inRadius(t)).sort((a, b) => nearCmp(a, b) || a.co.localeCompare(b.co) || a.d.localeCompare(b.d) || a.n.localeCompare(b.n));
+  return trips.filter(t => (!names || t.sp.some(x => names.has(x))) && textHit(evText(t)) && inRadius(t) && (!dayOn() || tripStatus(t) !== "no")).sort((a, b) => nearCmp(a, b) || a.co.localeCompare(b.co) || a.d.localeCompare(b.d) || a.n.localeCompare(b.n));
 }
 function tripGeojson(list) {
   return {type: "FeatureCollection", features: list.map(t => ({type: "Feature", properties: {k: trips.indexOf(t), name: t.n}, geometry: {type: "Point", coordinates: [t.x, t.y]}}))};
 }
-const tripBadges = t => el("div", {}, el("span", {class: "badge ev", text: TRIP_KIND[t.k] || t.k}), ...t.sp.map(s => el("span", {class: "badge", text: s})), el("span", {class: "badge" + (t.w === "guests" ? " warn" : ""), text: TRIP_WHO[t.w] || t.w}));
+// Camp sessions (owner 2026-12-10, ADR 0047): `ss` = the camp's own dates; a picked day keeps a camp when a session overlaps it. No dates = stays, labelled.
+const tripStatus = t => DatePick.tripStatus(t, pick, USER_ZONE, new Date());
+const TRIP_NO_DATES = "Dates not listed: contact the organiser";
+function tripDayBadge(t) {
+  if (!dayOn()) return null;
+  return tripStatus(t) === "yes" ? el("span", {class: "badge", text: "Session listed for " + (pick.mode === "today" ? "today" : pick.mode === "date" ? "that day" : "those days")}) : el("span", {class: "badge warn", text: TRIP_NO_DATES});
+}
+function tripSessions(t) {   // sessions not yet ended, in the camp's own words of date; the year shown once per session
+  const today = DatePick.todayIn(USER_ZONE, new Date()).iso, md = {month: "short", day: "numeric"};
+  return (t.ss || []).filter(x => (x[1] || x[0]) >= today).map(x => (x[2] ? x[2] + ": " : "") + (x[1] && x[1] !== x[0] ? fmtDate(x[0], md) + " to " + fmtDate(x[1], md) : fmtDate(x[0], md)) + ", " + (x[1] || x[0]).slice(0, 4));
+}
+const tripBadges = t => el("div", {}, el("span", {class: "badge ev", text: TRIP_KIND[t.k] || t.k}), ...t.sp.map(s => el("span", {class: "badge", text: s})), el("span", {class: "badge" + (t.w === "guests" ? " warn" : ""), text: TRIP_WHO[t.w] || t.w}), tripDayBadge(t));
 function tripNode(t) {
   const box = el("div");
   box.append(el("h2", {text: t.n, translate: "no"}), tripBadges(t));
   box.append(el("p", {class: "meta", text: t.d + ", " + (TRIP_COUNTRY[t.co] || t.co)}));
   if (t.p) box.append(el("p", {text: t.p}));
+  const sess = tripSessions(t);
+  box.append(el("p", {class: "meta", text: sess.length ? "Session dates from the camp's own page: " + sess.join("; ") + ". Places and availability are not known: check with the organiser." : (t.ss ? "No upcoming session dates are listed. " : "") + "For dates and availability, contact this trip's organiser through its page."}));
   const row = el("div", {class: "btnrow"}), info = t.u ? safeUrl(t.u) : "";
   if (info) row.append(el("a", {class: "btn primary", href: info, "data-kind": "trip-page", target: "_blank", rel: "noopener noreferrer", text: "Official page"}));
   box.append(row);
@@ -2105,7 +2118,7 @@ function syncPicker() {   // one day picker on the day row, for every tab
   const dn = $("dayNote"), what = DatePick.label(pick);
   dn.hidden = !dayOn();
   dn.textContent = !dayOn() ? "" : state.mode === "trips"
-    ? "Racket vacations are not filtered by day: RacketConnect does not list their dates. For dates and availability, contact each trip's organiser through its page."
+    ? "Showing camps with a session listed for " + what + ", by the dates on the camp's own page. Trips with no dates listed (resorts and most camps) stay, marked \"" + TRIP_NO_DATES + "\". Availability is not known: check with the organiser."
     : state.mode === "watch"
     ? "Showing what is listed for " + what + ": events by the dates the organiser lists, get-togethers by the weekdays in their listing. Listings with no readable day stay, marked \"Day not listed\". Unchecked; changes and holidays are not known."
     : "Showing places that list " + what + " among their open days (posted hours or an official open-play schedule, unchecked), whether public, members or private." + (state.dayKnown ? " Places with no days listed are hidden." : " Places with no days listed (most courts) stay, marked \"Days not listed\".") + " Open is not bookable: check the place's page.";
