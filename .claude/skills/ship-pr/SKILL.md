@@ -24,6 +24,7 @@ Rules (CLAUDE.md "Merging", owner 2026-11-16): merge once `dbt-build` is green; 
 - Do NOT poll CI yourself (no cron, loop, ScheduleWakeup, Monitor or `gh` polling). Where you must read it once: `gh api repos/abov/courtconnect-ca/commits/<head-sha>/check-runs --jq '.check_runs[]|"\(.name) \(.status) \(.conclusion)"'`.
 
 ## 3. Merge (as soon as dbt-build is green)
+0. Batch deploys (owner 2026-12-10, GitHub's hourly API limit): only `app/**`, `dashboard/**` and `pages.yml` merges deploy; docs/seed/ci-only merges do not. If this PR touches those paths, list the open PRs that do too (`gh api "repos/abov/courtconnect-ca/pulls?state=open"` + each one's files) and check the last deploy (`pages.yml` runs). If another app PR is green or nearly done, merge them back to back so one deploy (a newer run cancels the older) ships both; if the last deploy ran under 30 minutes ago and nothing is urgent, wait for it. Never hold a PR the owner wants live today.
 1. Sync with main again right before merging (rebase/merge; on a `venues.json` conflict take main's copy and re-export).
 2. `gh pr merge <n> --squash`. No `--admin`: `enforce_admins` is on for `main` (owner 2026-12-04); never switch branch protection off unless the owner asks. Cloud session: `gh api -X PUT repos/abov/courtconnect-ca/pulls/<n>/merge -f merge_method=squash`. If GitHub refuses the merge, leave the PR open and say why.
 3. Confirm the PR state is MERGED (`gh pr view <n> --json state`; cloud: `gh api repos/abov/courtconnect-ca/pulls/<n> --jq .merged`). Do not call it shipped before that.
