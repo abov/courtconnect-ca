@@ -153,13 +153,12 @@
   #filtersBox .chip:hover::before { border-color: var(--accent); }
   #filtersBox .chip[hidden] { display: none; }
   /* "Open at a time" pickers: one tidy row under the tick boxes, in the value column (not the label column), all three controls the same height, font and shape. */
-  #whenBox { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 4px; padding: 6px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md); }
-  #whenBox[hidden] { display: none; }
-  #datePick { display: contents; }   /* the one picker moves between #whenBox (Play) and #wBox (Watch) */
-  #datePick select, #datePick input[type=time], #datePick input[type=date] { width: auto; min-height: 30px; padding: 3px 8px; font: inherit; font-size: 13px; color: var(--text); background-color: var(--panel); color-scheme: light dark; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; }
+  .dayrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .dayrow .k { font-size: 13px; color: var(--muted); }
+  #datePick { display: contents; }   /* one day picker, always on the day row, for Play, Events and Vacations (ADR 0047) */
+  #datePick select, #datePick input[type=date] { width: auto; min-height: 30px; padding: 3px 8px; font: inherit; font-size: 13px; color: var(--text); background-color: var(--panel); color-scheme: light dark; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; }
   #datePick select { appearance: none; padding-right: 28px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
   #datePick select:hover, #datePick input:hover { border-color: var(--accent); }
-  #datePick #dpZone { flex: 1 1 100%; }   /* "My time / Each place's time" gets its own line so no label is cut off */
   #datePick [hidden] { display: none; }
   @media (pointer: coarse) { #datePick select, #datePick input { min-height: 44px; } }
   #filtersBox #filtersDone { min-height: 30px; padding: 3px 20px; border: 1px solid var(--accent); border-radius: var(--r-pill); background: var(--chip-on); font-weight: 600; } #filtersBox #filtersDone::before { display: none; }
@@ -188,7 +187,7 @@
   #wizAll { flex: none; font: inherit; font-size: 13px; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--accent); background: var(--panel); color: var(--accent); cursor: pointer; }
   #wizAll[aria-checked=true] { background: var(--accent); color: var(--on-accent); }
   #wizMore { align-self: flex-start; font-size: 13px; font-weight: 600; }
-  body.wiz-simple #tiers, body.wiz-simple #tiernote, body.wiz-simple .tabs, body.wiz-simple .sportrow, body.wiz-simple #activeRow, body.wiz-simple .watchrow, body.wiz-simple #wBox { display: none !important; }
+  body.wiz-simple #tiers, body.wiz-simple #tiernote, body.wiz-simple .tabs, body.wiz-simple .sportrow, body.wiz-simple #activeRow, body.wiz-simple .watchrow { display: none !important; }
   @media (pointer: coarse) { #wiz .wizhead a { padding: 12px 0; } #wizAll { min-height: 44px; } }
   #activeRow .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 6px 3px 10px; font-size: 13px; background: var(--chip-on); border-color: var(--accent); }
   #activeRow .chip::after { content: "\00d7"; font-size: 16px; line-height: 1; color: var(--muted); }
@@ -441,6 +440,16 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <button class="tab" id="modeWatch" type="button" aria-pressed="false">Events</button>
       <button class="tab" id="modeTrips" type="button" aria-pressed="false" title="Racket vacations" hidden>Vacations</button>
     </div>
+    <div class="dayrow" id="dayRow" role="group" aria-label="Day">
+      <span class="k">Day</span>
+      <div id="datePick">
+        <select id="dpMode" aria-label="Day"><option value="any" selected>Any day</option><option value="today">Today</option><option value="weekend">This weekend</option><option value="date">A date</option><option value="range">A date range</option></select>
+        <input type="date" id="dpFrom" aria-label="Date (today or later)">
+        <input type="date" id="dpTo" aria-label="Last day of the range">
+      </div>
+      <label class="meta playonly" id="dayKnownBox" hidden><input type="checkbox" id="dayKnown"> Hide places with no days listed</label>
+    </div>
+    <p class="meta" id="dayNote" hidden></p>
     <div class="sportrow">
       <span class="sr" id="sportL">Sport (tick one or more)</span>
       <span id="sporticon" class="sico" aria-hidden="true"></span><select id="sport" hidden aria-hidden="true" tabindex="-1"></select>
@@ -458,26 +467,9 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
         <div class="chips" id="chipsInfo" role="group" aria-label="Who can play, and open now">
           <button class="chip" data-k="public" aria-pressed="false">Public</button>
           <button class="chip" data-k="members" aria-pressed="false">Private / members</button>
-          <button class="chip" data-k="opennow" aria-pressed="false" title="Only places whose posted OpenStreetMap hours say open at this moment, in the place's own time zone. Places with no posted hours, or hours we cannot read, are left out">Open now</button>
+          <button class="chip" data-k="opennow" aria-pressed="false" hidden title="Only places whose posted OpenStreetMap hours say open at this moment, in the place's own time zone. Places with no posted hours, or hours we cannot read, are left out">Open now</button>
         </div>
         <p class="meta" id="openNote" hidden>Open now uses hours posted on OpenStreetMap, which RacketConnect has not checked, and ignores holidays. Places with no posted hours (most courts) are left out, not closed.</p>
-      </div>
-      <div class="frow"><span class="k">When</span>
-        <div>
-        <div class="chips" id="chipsWhen" role="group" aria-label="Open at a chosen time">
-          <button class="chip" data-k="atwhen" aria-pressed="false" title="Places with open play, or posted hours, that cover the day and time you pick">Open at a time</button>
-        </div>
-        <div class="chips" id="whenBox" hidden>
-          <div id="datePick">
-            <select id="dpMode" aria-label="When"><option value="now">Now</option><option value="today">Today</option><option value="weekend">This weekend</option><option value="date" selected>A date</option><option value="range">A date range</option></select>
-            <input type="date" id="dpFrom" aria-label="Date (today or later)">
-            <input type="date" id="dpTo" aria-label="Last day of the range">
-            <input type="time" id="dpTime" aria-label="Time (leave empty for any time)">
-            <select id="dpZone" aria-label="Whose clock"><option value="me">My time</option><option value="court">Each place's time</option></select>
-          </div>
-        </div>
-        </div>
-        <p class="meta" id="whenNote" hidden></p>
       </div>
       <div class="frow"><span class="k">Court</span>
         <div class="chips" id="chipsSetting" role="group" aria-label="Indoor or outdoor (most outdoor courts are inferred: the map does not tag them)">
@@ -539,9 +531,9 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
     <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
     <div class="watchrow watchonly">
       <span class="chips" id="chipsWhen" role="group" aria-label="When">
-        <button class="chip" id="todayChip" type="button" aria-pressed="false" title="Only events on today and get-togethers whose listing names today's weekday, by the clock where each one is. Anything with no readable date or day stays in the list, marked, never hidden">Today</button>
-        <button class="chip" id="atChip" type="button" aria-pressed="false" title="Pick a day and time: get-togethers whose listing covers it, and events on that date. Listings with no clear time stay in the list, marked, never hidden">At a time</button>
-        <button class="chip" id="nowChip" type="button" aria-pressed="false" title="Get-togethers whose listing gives a day and a start-end time that covers this moment, by the clock where each one is. Listings with no clear time stay in the list, marked, never hidden">On now</button>
+        <button class="chip" id="todayChip" type="button" aria-pressed="false" hidden title="Only events on today and get-togethers whose listing names today's weekday, by the clock where each one is. Anything with no readable date or day stays in the list, marked, never hidden">Today</button>
+        <button class="chip" id="atChip" type="button" aria-pressed="false" hidden title="Pick a day and time: get-togethers whose listing covers it, and events on that date. Listings with no clear time stay in the list, marked, never hidden">At a time</button>
+        <button class="chip" id="nowChip" type="button" aria-pressed="false" hidden title="Get-togethers whose listing gives a day and a start-end time that covers this moment, by the clock where each one is. Listings with no clear time stay in the list, marked, never hidden">On now</button>
       </span>
       <select id="ageSel" aria-label="Your age: hides listings that state a higher minimum age">
         <option value="0">Age: any</option>
@@ -554,7 +546,6 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
         <option value="65">Age: 65 or over</option>
       </select>
     </div>
-    <div class="watchrow watchonly" id="wBox" hidden></div>
     <p class="meta watchonly" id="ageNote" hidden>Hides listings that state a minimum age above yours. Most state no age, and those stay: check the page.</p>
     <p class="meta watchonly" id="todayNote" hidden>Today uses the dates and weekdays organizers list, which RacketConnect has not checked: it says when something is listed for today, not that courts are free. Items with no readable day stay in the list, marked "Day not listed".</p>
     <p class="meta watchonly" id="nowNote" hidden>On now reads the day and start-end time in the organizer's own listing, on the clock where the pin is. RacketConnect has not checked it: it says when something is listed as on, not that courts are free, and holidays or changes are not known. Listings with no clear time stay in the list, marked "Time not listed". Watch events are matched by date only.</p>
@@ -793,7 +784,7 @@ const PROVIDER = {la_rap: "LA Recreation & Parks", mbbc_site: "Manhattan Beach B
   ivgid: "Incline Village (IVGID)", washoetennis_site: "Washoe Tennis Club", vba_site: "Vegas Badminton Academy", reno_gov: "City of Reno", henderson_gov: "City of Henderson", washoe_county: "Washoe County Regional Parks", clark_county: "Clark County Parks & Recreation", suncity_summerlin: "Sun City Summerlin", lifetime_site: "Life Time", nlv_gov: "City of North Las Vegas"};
 
 let DATA, sports, venues, events = [], socials = [], socialPins = [], platforms = [], gear = [], trips = [];
-const state = {mode: "play", sport: -1, multi: new Set(), tier: new Set(), text: "", on: new Set(), today: false, now: false, at: false, age: 0, offers: new Set(), solo: false, soloPub: false, mi: 0};   // mi: "within N miles" of the searched place or the Near me position (0 = any distance; a #mi= link, e.g. from the start-up questions, ADR 0045)   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier: empty = all; else any of 1-3 = inferred competitive tier (sports[].t)
+const state = {mode: "play", sport: -1, multi: new Set(), tier: new Set(), text: "", on: new Set(), today: false, now: false, at: false, dayKnown: false, age: 0, offers: new Set(), solo: false, soloPub: false, mi: 0};   // mi: "within N miles" of the searched place or the Near me position (0 = any distance; a #mi= link, e.g. from the start-up questions, ADR 0045)   // solo = the hitting-alone filter: hitting-wall venues and court venues with walls on site, every wall type together   // tier: empty = all; else any of 1-3 = inferred competitive tier (sports[].t)
 const $ = id => document.getElementById(id);
 let sharedVenue = "";   // map id from a #venue= link, opened once the map is ready
 let userPos = null, askNear = false;   // {lat, lng} after a successful "Near me"
@@ -884,8 +875,12 @@ const hoursAt = (v, inst) => v.hs === undefined || !DATA.hours ? null : OpeningH
 // Open play (official-page schedule, venue-local): v.op entries; `sport` -1 = any sport. "My time" turns the picked day and time into one instant on the viewer's clock;
 // "Each place's time" reads it on every place's own clock. Either way the schedule is looked up on the place's own clock.
 const opEntries = (v, sport) => (v.op || []).filter(e => (sport < 0 || e[0] === sport) && DATA.hours && DATA.hours[e[1]]);
-// The one picker (date-pick.js): `pick` is the calendar-date model; Play and Watch both read it. whenDays remembers which days a place matched (shown for a range).
-let pick = DatePick.clean({mode: "date", time: ""}, new Date(), USER_ZONE);
+// The one day picker (date-pick.js, ADR 0047): `pick` is the calendar-date model, days only (no time) for now (owner 2026-12-10); Play, Events and Vacations all show it.
+// whenDays remembers which picked days a place lists. "any" = no day picked.
+let pick = DatePick.clean({mode: "any"}, new Date(), USER_ZONE);
+const dayOn = () => pick.mode !== "any";
+// A venue "lists days" when it has posted hours or an open-play schedule we can read; the rest show as "Days not listed", never as closed.
+const listsDays = (v, sport) => opEntries(v, sport).length > 0 || (v.hs !== undefined && !!DATA.hours && !!DATA.hours[v.hs] && (DATA.hours[v.hs][1] || []).length === 7);
 const whenDays = new Map();
 function whenAt(v, sport) {
   const now = new Date(), days = new Set();
@@ -910,7 +905,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   if (state.on.has("web") && !v.w) return false;
   if (state.on.has("named") && v.q === "u") return false;
   if (state.on.has("opennow") && !(hoursNow(v) || {}).open) return false;
-  if (state.on.has("atwhen") && !whenAt(v, sport)) return false;
+  if (dayOn()) { if (listsDays(v, sport)) { if (!whenAt(v, sport)) return false; } else if (state.dayKnown) return false; }   // whatever the access: public, members or private stay, labelled
   if (state.offers.size && (noPrograms(sport) || ![...state.offers].some(c => v.o.includes(c)))) return false;
   if (state.text && !textOff && !textMatch(v.t)) return false;
   return true;
@@ -952,9 +947,8 @@ const socialStatus = s => state.at ? socialAt(s) : state.now ? socialNow(s) : so
 const eventStatus = ev => state.at ? eventAt(ev) : eventToday(ev);
 const todayOk = st => !(state.today || state.now || state.at) || st !== "no";
 function todayBadge(st, dateOnly) {   // dateOnly: watch events carry dates, no times, so On now / At a time show them by date
-  if (state.at && !dateOnly) return st === "yes" ? el("span", {class: "badge", text: "On then (organizer's listing)"}) : el("span", {class: "badge warn", text: "Time not listed"});
   if (state.now && !dateOnly) return st === "yes" ? el("span", {class: "badge", text: "On now (organizer's listing)"}) : el("span", {class: "badge warn", text: st === "unk" ? "Time not listed" : "Not on now"});
-  if (state.at) return el("span", {class: "badge" + (st === "yes" ? "" : " warn"), text: st === "yes" ? "Listed for that day" : "Date not listed"});
+  if (state.at) return el("span", {class: "badge" + (st === "yes" ? "" : " warn"), text: st === "yes" ? (pick.mode === "today" ? "Listed for today" : "Listed for that day") : dateOnly ? "Dates not listed" : "Day not listed"});
   return !(state.today || state.now || state.at) ? null : st === "yes" ? el("span", {class: "badge", text: "Listed for today"}) : el("span", {class: "badge warn", text: "Day not listed"});
 }
 // Age (Events only): the viewer's bracket hides listings whose STATED minimum (`ag` = 40_plus ... 65_plus) is above it. No stated age, 18+, 21+, juniors and all ages all stay.
@@ -1540,7 +1534,7 @@ function venueNode(v) {
   const f = facts(v, state.sport >= 0 ? v.p.find(p => p[0] === state.sport) : null);
   if (f.length) plays.append(el("p", {text: f.join(" · ")}));
   const setBox = settingReportBox(v); if (setBox) plays.append(setBox);
-  if (state.on.has("atwhen") && whenDays.has(v) && !["now", "today"].includes(pick.mode)) plays.append(el("p", {class: "meta", text: "Listed as open on: " + DatePick.fmtDays(whenDays.get(v)) + (pick.time ? " at " + pick.time : "") + " (posted hours, unchecked)"}));   // which days of the picked range matched
+  if (dayOn()) plays.append(el("p", {class: "meta", text: listsDays(v, state.sport) ? (whenDays.has(v) ? "Listed as open on: " + DatePick.fmtDays(whenDays.get(v)) : "Not listed as open on " + DatePick.label(pick)) + " (posted days, unchecked). " + accessWord(v) : "Days not listed: check the place's page. " + accessWord(v)}));   // days only; access is a label, never a filter here
   if (v.oh) {
     const st = hoursNow(v);
     plays.append(el("p", {}, el("b", {text: "Posted hours: "}), document.createTextNode(v.oh)));
@@ -1884,7 +1878,7 @@ function renderList() {
         metaLine([tag("ev", v.hw.t.map(t => wallTypeLabel(v.hw, t)).join(", ")), wallAccess(v.hw) === "restricted" ? tag("warn", "Restricted access") : tag("", wallAccess(v.hw) === "public" ? "Public" : "Access not known")], [distLabel(v), v.c, v.hw.sp.join(", ")]))
       : el("button", {type: "button", class: "q" + v.q},
         el("div", {class: "nm", translate: v.n ? "no" : "yes"}, venueIcons(v), document.createTextNode(v.n || "Unnamed courts" + (v.c ? " in " + v.c : ""))),
-        metaLine([tag(v.q, QSHORT[v.q], QTIP[v.q]), v.up ? tag("warn", v.up) : null], [distLabel(v), v.c, noPrograms() ? "" : v.ac && v.ac.some(a => a[0] !== "social") ? "Join online" : v.o ? "Offers lessons/play" : "", sportLine(v)]));
+        metaLine([tag(v.q, QSHORT[v.q], QTIP[v.q]), v.up ? tag("warn", v.up) : null, dayOn() ? tag("", accessWord(v)) : null, dayOn() && !listsDays(v, state.sport) ? tag("warn", "Days not listed") : null], [distLabel(v), v.c, noPrograms() ? "" : v.ac && v.ac.some(a => a[0] !== "social") ? "Join online" : v.o ? "Offers lessons/play" : "", sportLine(v)]));
     btn.addEventListener("click", () => showVenue(v, true));
     ul.append(el("li", {}, btn));
   }
@@ -1982,7 +1976,7 @@ function wizPicks() {
   if (where || mi) out.push([where, mi && (radiusCentre() ? mi : "Within " + mi + " (no centre yet)")].filter(Boolean).join(" · "));
   for (const k of state.on) out.push(FLABEL[k] || k);
   for (const c of state.offers) out.push(OFFER[c] || c);
-  if (state.today) out.push("Today"); if (state.now) out.push("On now"); if (state.at) out.push("At a time");
+  if (state.today) out.push("Today"); if (state.now) out.push("On now"); if (dayOn()) out.push(DatePick.label(pick)[0].toUpperCase() + DatePick.label(pick).slice(1));
   return out;
 }
 function renderWiz() {
@@ -2026,9 +2020,8 @@ function writeHash() {
   if (state.sport >= 0) p.set("sport", sports[state.sport].n); else if (multiOn()) p.set("sport", [...state.multi].map(i => sports[i].n).join("|"));
   if (state.solo) { p.set("solo", "1"); if (state.soloPub) p.set("pub", "1"); }
   if (state.on.size) p.set("on", [...state.on].join(","));
-  if (state.today) p.set("today", "1");
-  if (state.now) p.set("now", "1");
-  if (state.at || state.on.has("atwhen")) p.set("date", DatePick.serialize(pick));   // the old #at=day.HHMM.zone is still read (below), never written
+  if (dayOn()) p.set("date", DatePick.serialize(pick));   // days only; old #at=, #today=, #now= links are still read (below), never written
+  if (dayOn() && state.dayKnown) p.set("dayknown", "1");
   if (state.age) p.set("age", state.age);
   if (state.offers.size) p.set("offer", [...state.offers].join(""));
   if (state.tier.size) p.set("tier", [...state.tier].sort().join(","));
@@ -2045,12 +2038,12 @@ function readHash() {
   // old #mode=walls links land on the wall sport
   const s = p.get("sport") || (p.get("mode") === "walls" ? "1-wall Paddleball" : ""); if (s) setPicked(s.split("|").map(n => sports.findIndex(x => x.n === n)));   // "Tennis|Padel" = several sports
   if (["1", "all", "one", "three"].includes(p.get("solo"))) { state.solo = true; state.soloPub = p.get("pub") === "1"; setPicked([]); }   // old links split the wall types (one / three): hitting alone shows them all now
-  for (const k of (p.get("on") || "").split(",")) if (k && k !== "opentoday" && k !== "opentonight") state.on.add(k);   // retired keys in old links are ignored
-  state.today = p.get("today") === "1";
-  state.now = p.get("now") === "1";
+  const on = (p.get("on") || "").split(",");
+  for (const k of on) if (k && !["opentoday", "opentonight", "opennow", "atwhen"].includes(k)) state.on.add(k);   // retired keys in old links are ignored; Open now and Open at a time became the day picker
   const dp = DatePick.parse(p.get("date"), new Date(), USER_ZONE), old = dp ? null : DatePick.fromLegacyAt(p.get("at"), new Date(), USER_ZONE);   // #date=spec.HHMM|any.me|court; old #at=day.HHMM.me|court becomes the next such date
-  if (dp || old) pick = dp || old;
-  state.at = !!old || (!!dp && state.mode === "watch");   // a #date= link turns the Watch time filter on (Play: the "Open at a time" chip in on=)
+  pick = DatePick.dayOnly(dp || old || (p.get("today") === "1" || p.get("now") === "1" || on.includes("opennow") ? {mode: "today"} : {mode: "any"}), new Date(), USER_ZONE);   // times are dropped: days only for now
+  state.dayKnown = p.get("dayknown") === "1";
+  state.today = false; state.now = false; state.at = dayOn();
   state.age = [...$("ageSel").options].some(o => o.value === p.get("age")) ? +p.get("age") : 0;
   for (const c of (p.get("offer") || "")) if (OFFER[c]) state.offers.add(c);
   state.text = (p.get("q") || "").toLowerCase();
@@ -2101,15 +2094,20 @@ function renderActiveRow() {
   }));
   row.hidden = !items.length || state.mode !== "play";
 }
-function pickZoneNote() { return pick.mode !== "now" && pick.zone === "me" && USER_ZONE ? " on your clock (" + USER_ZONE.replace(/_/g, " ") + ")" : ", read on each place's own clock"; }
-function syncPicker() {   // one picker, two homes: Play's "Open at a time" box, or Watch's row (Play wins when both are on)
-  const host = state.on.has("atwhen") ? $("whenBox") : $("wBox"), dp = $("datePick");
-  if (dp.parentNode !== host) host.appendChild(dp);
-  $("wBox").hidden = !(state.at && !state.on.has("atwhen"));
+function accessWord(v) { return v.f & 2 && v.f & 8 ? "Public and members" : v.f & 2 ? "Public" : v.f & 8 ? "Private / members" : "Access not stated"; }
+function syncPicker() {   // one day picker on the day row, for every tab
   const t = DatePick.todayIn(USER_ZONE, new Date()).iso, m = pick.mode;
-  $("dpMode").value = m; $("dpFrom").value = pick.from; $("dpTo").value = pick.to; $("dpTime").value = pick.time; $("dpZone").value = pick.zone;
+  $("dpMode").value = m; $("dpFrom").value = pick.from; $("dpTo").value = pick.to;
   $("dpFrom").min = t; $("dpTo").min = pick.from || t;
-  $("dpFrom").hidden = !(m === "date" || m === "range"); $("dpTo").hidden = m !== "range"; $("dpTime").hidden = m === "now"; $("dpZone").hidden = m === "now";
+  $("dpFrom").hidden = !(m === "date" || m === "range"); $("dpTo").hidden = m !== "range";
+  $("dayKnownBox").hidden = !dayOn(); $("dayKnown").checked = state.dayKnown;
+  const dn = $("dayNote"), what = DatePick.label(pick);
+  dn.hidden = !dayOn();
+  dn.textContent = !dayOn() ? "" : state.mode === "trips"
+    ? "Racket vacations are not filtered by day: RacketConnect does not list their dates. For dates and availability, contact each trip's organiser through its page."
+    : state.mode === "watch"
+    ? "Showing what is listed for " + what + ": events by the dates the organiser lists, get-togethers by the weekdays in their listing. Listings with no readable day stay, marked \"Day not listed\". Unchecked; changes and holidays are not known."
+    : "Showing places that list " + what + " among their open days (posted hours or an official open-play schedule, unchecked), whether public, members or private." + (state.dayKnown ? " Places with no days listed are hidden." : " Places with no days listed (most courts) stay, marked \"Days not listed\".") + " Open is not bookable: check the place's page.";
 }
 function syncControls() {
   renderActive();
@@ -2129,15 +2127,11 @@ function syncControls() {
   }
   $("litInfRow").hidden = !(state.on.has("lit") || state.on.has("litinf"));
   $("openNote").hidden = !state.on.has("opennow");
-  $("whenBox").hidden = !state.on.has("atwhen");
   syncPicker();
-  const wn = $("whenNote"); wn.hidden = !state.on.has("atwhen");
-  wn.textContent = (state.on.has("atwhen") ? "Open at a time: open play per a schedule posted on an official page, or hours posted on OpenStreetMap (unchecked), at the date and time you pick (" + DatePick.label(pick) + ")" + pickZoneNote() + ". Open is not bookable: check the place's page for court booking. " : "") + "Places without a posted schedule are left out, not closed. Holidays are not applied.";
   $("todayChip").setAttribute("aria-pressed", state.today); $("todayNote").hidden = !state.today;
   $("nowChip").setAttribute("aria-pressed", state.now); $("nowNote").hidden = !state.now;
   $("atChip").setAttribute("aria-pressed", state.at);
-  $("atNote").hidden = !state.at;
-  $("atNote").textContent = "At a time reads the date and start-end time in the organizer's own listing at the date and time you pick (" + DatePick.label(pick) + ")" + pickZoneNote() + ". RacketConnect has not checked it: it says when something is listed as on, not that courts are free; holidays and changes are not known. Listings with no clear time stay in the list, marked \"Time not listed\". Events are matched by date only.";
+  $("atNote").hidden = true;   // the day row's note says what the day picker matched
   $("ageSel").value = String(state.age); $("ageSel").classList.toggle("on", !!state.age); $("ageNote").hidden = !state.age;
   for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", state.offers.has(b.dataset.o));
 }
@@ -2656,11 +2650,13 @@ function initControls() {
     const k = b.dataset.k; state.on.has(k) ? state.on.delete(k) : state.on.add(k); syncControls(); reSearch(false);
     if (state.on.has(k)) { trackD("filter", k); if (!state.text) trackEmpty(); }
   });
-  for (const id of ["dpMode", "dpFrom", "dpTo", "dpTime", "dpZone"]) $(id).addEventListener("change", () => {   // the one picker, whichever tab it is showing in
-    pick = DatePick.clean({mode: $("dpMode").value, from: $("dpFrom").value, to: $("dpTo").value, time: $("dpTime").value, zone: $("dpZone").value}, new Date(), USER_ZONE);
+  for (const id of ["dpMode", "dpFrom", "dpTo"]) $(id).addEventListener("change", () => {   // the one day picker, on every tab
+    pick = DatePick.dayOnly({mode: $("dpMode").value, from: $("dpFrom").value, to: $("dpTo").value}, new Date(), USER_ZONE);
+    state.at = dayOn(); state.today = false; state.now = false;
     syncControls(); reSearch(false);
-    if (state.at || state.on.has("atwhen")) trackD("filter", "date-" + pick.mode);   // the kind of date only, never the date (ADR 0047)
+    if (dayOn()) trackD("filter", "date-" + pick.mode);   // the kind of date only, never the date (ADR 0047)
   });
+  $("dayKnown").addEventListener("change", () => { state.dayKnown = $("dayKnown").checked; syncControls(); reSearch(false); if (state.dayKnown) trackD("filter", "days-listed-only"); });
   for (const b of document.querySelectorAll("[data-o]")) b.addEventListener("click", () => {
     const k = b.dataset.o; state.offers.has(k) ? state.offers.delete(k) : state.offers.add(k); syncControls(); reSearch(false);
     if (state.offers.has(k)) { trackD("filter", "offer-" + k); if (!state.text) trackEmpty(); }
@@ -2674,7 +2670,7 @@ function initControls() {
   });
   $("keytoggle").addEventListener("click", () => { const open = $("mapkey").hidden; setKey(open); if (open) track("map-key"); });
   $("clearFilters").addEventListener("click", () => $("reset").click());
-  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier.clear(); populateSports(); state.text = ""; state.on.clear(); state.today = false; state.now = false; state.at = false; state.age = 0; state.offers.clear(); state.mi = 0; syncControls(); refresh(); });
+  $("reset").addEventListener("click", () => { state.solo = false; state.soloPub = false; state.sport = -1; state.multi.clear(); state.tier.clear(); populateSports(); state.text = ""; state.on.clear(); state.today = false; state.now = false; state.at = false; pick = DatePick.dayOnly({mode: "any"}, new Date(), USER_ZONE); state.dayKnown = false; state.age = 0; state.offers.clear(); state.mi = 0; syncControls(); refresh(); });
   $("offerBox").hidden = !venues.some(v => v.o);
   for (const ev of ["input", "change"]) $("panel").addEventListener(ev, hideResume);   // the "picked up where you left off" note goes once they change something
   $("nearMe").addEventListener("click", () => {

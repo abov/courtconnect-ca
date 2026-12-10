@@ -76,6 +76,13 @@ assert.strictEqual(D.socialStatus({dw: satOnly, z: LA}, ven, pk({mode: "date", f
 // labels
 assert.strictEqual(D.label(pk({mode: "range", from: "2026-12-12", to: "2026-12-14", time: "09:00"})), "Sat 12 Dec to Mon 14 Dec at 09:00");
 assert.strictEqual(D.fmtDays(["2026-12-12", "2026-12-19"]), "Sat 12 Dec, Sat 19 Dec");
+// days only (owner 2026-12-10): "any" = no day; dayOnly drops the time, reads now as today, keeps dates
+const any = D.dayOnly({mode: "any"}, wed, LA); assert.strictEqual(any.mode, "any"); assert.deepStrictEqual(D.datesFor(any, LA, wed), []); assert.strictEqual(D.label(any), "any day");
+let dy = D.dayOnly(D.parse("2026-12-12.1530.court", wed, LA), wed, LA); assert.deepStrictEqual([dy.mode, dy.from, dy.time, dy.zone], ["date", "2026-12-12", "", "me"]);
+assert.strictEqual(D.dayOnly({mode: "now"}, wed, LA).mode, "today");
+assert.strictEqual(D.serialize(dy), "2026-12-12.any.me");
+assert.deepStrictEqual(D.openDays(ven, D.dayOnly({mode: "range", from: "2026-12-10", to: "2026-12-20", time: "06:00"}, wed, LA), LA, wed), ["2026-12-12", "2026-12-19"]);   // the time is ignored
+assert.strictEqual(D.socialStatus(noTime, null, D.dayOnly({mode: "date", from: "2026-12-12", time: "10:00"}, wed, LA), LA, wed), "yes");   // day listed: a match, no time asked
 console.log("date-pick js ok");
 """
 r = subprocess.run(["node", "-e", js, str(ROOT)], capture_output=True, text=True)

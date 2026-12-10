@@ -1,5 +1,5 @@
 // One date picker for Play and Watch (ADR 0047, slice 1). Pure logic, no DOM, so node can test it (ci/test_date_pick.py).
-// A pick = {mode: "now"|"today"|"weekend"|"date"|"range", from, to (YYYY-MM-DD, date and range only), time ("HH:MM" or "" = any time), zone ("me"|"court")}.
+// A pick = {mode: "any"|"now"|"today"|"weekend"|"date"|"range" ("any" = no day picked), from, to (YYYY-MM-DD, date and range only), time ("HH:MM" or "" = any time), zone ("me"|"court")}.
 // Dates are calendar dates; a place's hours are read on that place's own clock (OpenPlay.instantOn), never guessed.
 // Browser: window.DatePick; Node: require("../app/date-pick.js").
 (function (root) {
@@ -23,7 +23,7 @@
   }
   function clean(pick, now, userZone) {   // earliest date is today (ruling 4), no limit ahead; to >= from; at most MAX_DAYS
     const p = Object.assign({mode: "today", from: "", to: "", time: "", zone: "me"}, pick || {});
-    if (!["now", "today", "weekend", "date", "range"].includes(p.mode)) p.mode = "today";
+    if (!["any", "now", "today", "weekend", "date", "range"].includes(p.mode)) p.mode = "today";
     if (minutes(p.time) === null) p.time = "";
     if (p.zone !== "court") p.zone = "me";
     if (p.mode === "date" || p.mode === "range") {
@@ -32,10 +32,18 @@
       if (p.mode === "date") p.to = p.from;
       else { if (!ISO.test(p.to) || p.to < p.from) p.to = p.from; const cap = addDays(p.from, MAX_DAYS - 1); if (p.to > cap) p.to = cap; }
     } else { p.from = ""; p.to = ""; }
-    if (p.mode === "now") p.time = "";
+    if (p.mode === "now" || p.mode === "any") p.time = "";
     return p;
   }
+  // Days only (owner 2026-12-10: no hours in the picker for now): drops the time, reads "now" as today, keeps the dates.
+  function dayOnly(pick, now, userZone) {
+    const p = Object.assign({}, pick || {mode: "any"});
+    if (p.mode === "now") p.mode = "today";
+    p.time = ""; p.zone = "me";
+    return clean(p, now, userZone);
+  }
   function datesFor(pick, zone, now) {   // the calendar dates a place is asked about, on its own calendar
+    if (pick.mode === "any") return [];
     if (pick.mode === "now" || pick.mode === "today") return [todayIn(zone, now).iso];
     if (pick.mode === "weekend") return weekendDates(zone, now);
     const out = []; for (let d = pick.from, i = 0; d && d <= pick.to && i < MAX_DAYS; d = addDays(d, 1), i++) out.push(d);
@@ -103,8 +111,8 @@
   const fmtDays = list => list.length > 6 ? fmt(list[0]) + " to " + fmt(list[list.length - 1]) + " (" + list.length + " days)" : list.map(fmt).join(", ");
   function label(pick) {
     const t = pick.time ? " at " + pick.time : "";
-    return pick.mode === "now" ? "now" : pick.mode === "today" ? "today" + t : pick.mode === "weekend" ? "this weekend" + t : pick.mode === "date" ? fmt(pick.from) + t : fmt(pick.from) + " to " + fmt(pick.to) + t;
+    return pick.mode === "any" ? "any day" : pick.mode === "now" ? "now" : pick.mode === "today" ? "today" + t : pick.mode === "weekend" ? "this weekend" + t : pick.mode === "date" ? fmt(pick.from) + t : fmt(pick.from) + " to " + fmt(pick.to) + t;
   }
-  root.DatePick = {clean, datesFor, weekendDates, todayIn, serialize, parse, fromLegacyAt, instantFor, openDays, eventStatus, socialStatus, fmt, fmtDays, label, dayIdx, addDays, MAX_DAYS};
+  root.DatePick = {clean, dayOnly, datesFor, weekendDates, todayIn, serialize, parse, fromLegacyAt, instantFor, openDays, eventStatus, socialStatus, fmt, fmtDays, label, dayIdx, addDays, MAX_DAYS};
   if (typeof module !== "undefined") module.exports = root.DatePick;
 })(typeof window !== "undefined" ? window : globalThis);
