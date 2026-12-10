@@ -10,7 +10,7 @@ name: refresh-checks
 #   - Time: the 2nd and 16th at 03:37 UTC = 19:37 PST on the 1st and 15th. Part 5 fires 19:30 PT, after Part 4d (1st, 18:00 PT) or 4b (15th, 15:00 PT), and
 #     merges the cycle PR only after its own build, so this starts while that PR is still open. It checks out the open "Tournaments ..." PR when there is
 #     one (else main). UTC does not follow DST: from 2027-03-14 (PDT) Part 5 fires at 02:30 UTC, so move this to 02:37.
-#     Clear of export-venues (01:41 and 13:41), pages (11:17 daily), venue-recheck (14:00 on the 3rd-5th) and refresh-watchdog (18:00 on the 2nd and 16th).
+#     Clear of export-venues (01:41 and 13:41), pages (11:17 daily), venue-recheck (14:00 on the 3rd-5th) and the weekly-audit watchdog (18:00 on the 2nd and 16th).
 on:
   schedule:
     - cron: '37 3 2,16 * *'
