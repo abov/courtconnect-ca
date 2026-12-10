@@ -46,6 +46,9 @@
     set(v) { try { localStorage.setItem("cc_ask_profile", JSON.stringify(v)); } catch (e) {} },
     clear() { try { localStorage.removeItem("cc_ask_profile"); } catch (e) {} }
   };
+  // A question passed from start.html ("Or ask in your own words", ADR 0046) as #q=...: the # part never reaches a server. Read once, then cleared.
+  const passed = (() => { try { return (new URLSearchParams(location.hash.slice(1)).get("q") || "").slice(0, 300); } catch (e) { return ""; } })();
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   let go;
   function add(node) { log.appendChild(node); node.scrollIntoView({block: "end"}); }
@@ -72,6 +75,7 @@
     ["Pickleball in Reno", "Padel in Las Vegas", "Squash in the Bay Area", "What is pop tennis?", "Where can I buy a paddle?"].forEach(t => {
       const b = el("button", "", t); b.type = "button"; b.addEventListener("click", () => go(t)); document.getElementById("chips").appendChild(b);
     });
+    if (passed.trim()) go(passed);
   }).catch(() => add(el("div", "msg", "Could not load the venue data.")));
 })();
 </script>
