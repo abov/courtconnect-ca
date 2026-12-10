@@ -10,8 +10,9 @@ from pathlib import Path
 HOOK = Path(__file__).resolve().parents[1] / ".claude" / "hooks" / "guard.py"
 
 
-def run(payload, remote="", text=False):
-    env = {**os.environ, "CC_GUARD_WARN_KB": "1", "CC_GUARD_REPEAT_KB": "1", "CLAUDE_CODE_REMOTE": remote}
+def run(payload, remote="", text=False, project="."):
+    env = {**os.environ, "CC_GUARD_WARN_KB": "1", "CC_GUARD_REPEAT_KB": "1", "CLAUDE_CODE_REMOTE": remote,
+           "CLAUDE_PROJECT_DIR": project}
     p = subprocess.run([sys.executable, "-I", str(HOOK)], input=json.dumps(payload), capture_output=True, text=True, env=env)
     assert p.returncode == 0, p.stderr
     if not p.stdout.strip():
@@ -82,6 +83,17 @@ with tempfile.TemporaryDirectory() as d:
     after = run({"hook_event_name": "UserPromptSubmit", "transcript_path": str(big), "session_id": sid + "m"})
     (Path(tempfile.gettempdir()) / f"cc_guard_{sid}m.txt").unlink(missing_ok=True)
     CASES += [(mid, "context"), (after, "allow")]
+    # Local sessions get the hand-off-file instructions; SessionStart loads a fresh handoff.md once.
+    CASES.append(("handoff.md" in local, True))
+    hd = Path(d) / ".claude"
+    hd.mkdir()
+    (hd / "handoff.md").write_text("next: finish X")
+    start = {"hook_event_name": "SessionStart", "source": "clear"}
+    loaded = run(start, project=d, text=True)
+    CASES += [("finish X" in loaded, True), ((hd / "handoff.used.md").exists(), True), (run(start, project=d), "allow")]
+    (hd / "handoff.md").write_text("old")
+    os.utime(hd / "handoff.md", (0, 0))
+    CASES.append((run(start, project=d), "allow"))
     CASES.append((run({"hook_event_name": "UserPromptSubmit", "transcript_path": "missing.jsonl"}), "allow"))
 CASES.append((run({"hook_event_name": "PreToolUse"}), "allow"))
 
