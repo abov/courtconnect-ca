@@ -8,7 +8,9 @@ PreToolUse (Read/Edit/Write/Grep, shell tools incl. PowerShell, browser tools):
   - ask   : reading images (screenshots stay in context and are re-read every turn) and taking browser screenshots
 UserPromptSubmit and PostToolUse (so it also fires mid-turn):
   - warns once when the session transcript gets large (repeats every CC_GUARD_REPEAT_KB): cloud sessions start a successor
-    session themselves, local ones tell the owner to start fresh (CLAUDE.md: ~150k context)
+    session themselves; local ones write .claude/handoff.md and offer a one-click new session (desktop app) or /clear
+SessionStart:
+  - loads a fresh .claude/handoff.md (under 24 h old) into the new session once, then renames it to handoff.used.md
 
 Fails open: any error prints nothing and exits 0, so a bug here can never block work.
 Docs: docs/token_efficiency.md. Tune the warning with CC_GUARD_WARN_KB (default 800) and CC_GUARD_REPEAT_KB (default 400).
@@ -18,6 +20,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ENV_FILE_SUFFIX_OK = (".example", ".sample", ".template")
@@ -107,9 +110,28 @@ def size_warning(data, event):
                       "and any owner rulings from this chat. Then tell the owner the new session's title in one line and stop. "
                       "If create_session is unavailable or refused, tell the owner to start a fresh session instead.")
     else:
-        msg = size + ("Finish the current step, put the hand-off (what changed, what is next) in the PR description, "
-                      "and tell the owner to start a fresh session (CLAUDE.md, 'Keeping usage low').")
+        # Local session: nothing can open a chat unasked, so leave a hand-off that the next session loads itself.
+        msg = size + ("Auto hand-off (local): finish the current step, commit and push if there is a branch, and put the hand-off "
+                      "in the PR description. Write the same stand-alone hand-off (task, branch, PR link, next steps, owner rulings "
+                      "from this chat) to .claude/handoff.md; the SessionStart hook loads it into the next session. If the tool "
+                      "mcp__ccd_session__start_session exists (desktop app), also call it with title '<task> (cont.)', that prompt "
+                      "and initiation 'own_initiative', so the owner gets a one-click card. Then tell the owner in one line: "
+                      "click the card, or type /clear (or start claude again) in this folder, and stop.")
     print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": msg}}))
+
+
+def load_handoff(data):
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".")
+    f = root / ".claude" / "handoff.md"
+    if not f.is_file():
+        return
+    if time.time() - f.stat().st_mtime > 24 * 3600:  # stale: ignore, keep it for the owner to read
+        return
+    text = f.read_text(encoding="utf-8", errors="replace")[:20000]
+    f.replace(f.with_name("handoff.used.md"))
+    msg = ("Hand-off from the previous session (.claude/handoff.md, loaded once by the guard hook). "
+           "Continue this work; check git log and the PR before redoing anything.\n\n" + text)
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": msg}}))
 
 
 def main():
@@ -119,6 +141,8 @@ def main():
         pre_tool_use(data)
     elif event in ("UserPromptSubmit", "PostToolUse"):
         size_warning(data, event)
+    elif event == "SessionStart":
+        load_handoff(data)
 
 
 if __name__ == "__main__":
