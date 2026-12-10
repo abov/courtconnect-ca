@@ -535,7 +535,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <div class="filtfoot"><button class="chip" id="filtersDone" type="button">Done</button></div>
     </div>
     </div>
-    <div class="chips playonly" id="activeRow" role="group" aria-label="Filters on: tap one to turn it off" hidden></div>
+    <div class="chips" id="activeRow" role="group" aria-label="Filters on: tap one to turn it off" hidden></div>
     <button class="link" id="peopleBtn" type="button" aria-haspopup="dialog" hidden></button>
     <div class="watchrow watchonly">
       <span class="chips" id="chipsWhen" role="group" aria-label="When">
@@ -961,7 +961,7 @@ function todayBadge(st, dateOnly) {   // dateOnly: watch events carry dates, no 
 const ageOk = ev => !state.age || !(parseInt(ev.ag, 10) > state.age);
 function eventsFiltered() {
   const names = pickedNames();
-  return upcomingEvents().filter(ev => (!names || names.has(ev.sp)) && evTierOk(ev) && ageOk(ev) && textHit(evText(ev)) && todayOk(eventStatus(ev))).sort((a, b) => nearCmp(a, b) || (a.s || "9999").localeCompare(b.s || "9999") || a.n.localeCompare(b.n));
+  return upcomingEvents().filter(ev => (!names || names.has(ev.sp)) && evTierOk(ev) && ageOk(ev) && textHit(evText(ev)) && todayOk(eventStatus(ev)) && inRadius(ev)).sort((a, b) => nearCmp(a, b) || (a.s || "9999").localeCompare(b.s || "9999") || a.n.localeCompare(b.n));
 }
 function fmtDate(iso, o) { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", Object.assign({timeZone: "UTC"}, o)); }
 function fmtRange(ev) {
@@ -1025,7 +1025,7 @@ const TRIP_WHO = {guests: "Hotel guests only", anyone: "Open to non-guests", boo
 const TRIP_COUNTRY = {US: "United States", MX: "Mexico"};
 function tripsFiltered() {
   const names = pickedNames();
-  return trips.filter(t => (!names || t.sp.some(x => names.has(x))) && textHit(evText(t))).sort((a, b) => nearCmp(a, b) || a.co.localeCompare(b.co) || a.d.localeCompare(b.d) || a.n.localeCompare(b.n));
+  return trips.filter(t => (!names || t.sp.some(x => names.has(x))) && textHit(evText(t)) && inRadius(t)).sort((a, b) => nearCmp(a, b) || a.co.localeCompare(b.co) || a.d.localeCompare(b.d) || a.n.localeCompare(b.n));
 }
 function tripGeojson(list) {
   return {type: "FeatureCollection", features: list.map(t => ({type: "Feature", properties: {k: trips.indexOf(t), name: t.n}, geometry: {type: "Point", coordinates: [t.x, t.y]}}))};
@@ -1076,7 +1076,7 @@ const SOCIAL_SRC = {official_site: "the organizer's own site", instagram: "the o
 const isCurrentSocial = s => !s.ll || s.ll >= todayIso();                // recomputed in the browser, like watch events
 function socialFiltered() {
   const names = pickedNames();
-  return socials.filter(s => isCurrentSocial(s) && (!names || names.has(s.sp)) && evTierOk(s) && ageOk(s) && textHit(evText(s)) && todayOk(socialStatus(s))).sort((a, b) => nearCmp(a, b) || a.c.localeCompare(b.c) || a.v.localeCompare(b.v) || a.n.localeCompare(b.n));
+  return socials.filter(s => isCurrentSocial(s) && (!names || names.has(s.sp)) && evTierOk(s) && ageOk(s) && textHit(evText(s)) && todayOk(socialStatus(s)) && inRadius(s)).sort((a, b) => nearCmp(a, b) || a.c.localeCompare(b.c) || a.v.localeCompare(b.v) || a.n.localeCompare(b.n));
 }
 function socialGroups(list) {                                            // one pin per venue; every series there shares its popup
   const g = new Map();
@@ -1762,12 +1762,12 @@ async function runSearch(zoom, open) {
   } else if (q.length >= 2) {
     const mi = state.mi; state.mi = 0; const hits = pins(); state.mi = mi;   // a typed name is found anywhere; the distance limit applies once its centre is known
     let pc = null;   // with a distance limit a city name needs a centre: the Census place point (data/places.json)
-    if (play && state.mi) { try { const pl = await placePoint(q); if (pl && !pl.typo) pc = pl.p; } catch (err) { pc = null; } if (my !== searchRun) return; }
+    if (state.mi) { try { const pl = await placePoint(q); if (pl && !pl.typo) pc = pl.p; } catch (err) { pc = null; } if (my !== searchRun) return; }
     if (pc) {
       const c = {lat: pc[2], lng: pc[3]}; searchCentre = c; textOff = true; maxZoom = 13;
       const inR = pins();
       pts = [{x: c.lng, y: c.lat}, ...inR];
-      note = inR.length + (inR.length === 1 ? " place" : " places") + " within " + state.mi + " mi of " + pc[0] + ", " + pc[1] + ".";
+      note = inR.length + (play ? (inR.length === 1 ? " place" : " places") : tr ? (inR.length === 1 ? " vacation" : " vacations") : (inR.length === 1 ? " event or group" : " events and groups")) + " within " + state.mi + " mi of " + pc[0] + ", " + pc[1] + ".";
     } else if (hits.length) {
       pts = focusOn(hits, q);
       textOff = true;   // the typed text only steers the zoom; the map keeps every pin the other filters allow, so zooming out or panning never loses places
@@ -1978,7 +1978,7 @@ function wizPicks() {
   if (state.solo) out.push("Hitting alone");
   if (!pickedSports().length && state.tier.size) out.push([...state.tier].sort().map(t => ["", "Established", "Organized", "Casual"][t]).join(" + ") + " sports");
   const where = state.text ? titleCase(state.text) : userPos || askNear ? "Near you" : "";
-  const mi = state.mi && state.mode === "play" ? state.mi + " mi" : "";
+  const mi = state.mi ? state.mi + " mi" : "";   // distance limits every path (ADR 0046)
   if (where || mi) out.push([where, mi && (radiusCentre() ? mi : "Within " + mi + " (no centre yet)")].filter(Boolean).join(" · "));
   for (const k of state.on) out.push(FLABEL[k] || k);
   for (const c of state.offers) out.push(OFFER[c] || c);
@@ -2091,15 +2091,16 @@ const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members:
 function renderActiveRow() {
   const row = $("activeRow"); if (!row) return;
   const items = [];   // [label, turn it off, true when that handler already refreshes]
-  for (const k of state.on) items.push([FLABEL[k] || k, () => state.on.delete(k)]);
-  for (const c of state.offers) { const b = document.querySelector('[data-o="' + c + '"]'); items.push([b ? b.textContent : c, () => state.offers.delete(c)]); }
+  const play = state.mode === "play";   // outside Play only the distance chip shows: the other filters are Play's (ADR 0046)
+  if (play) for (const k of state.on) items.push([FLABEL[k] || k, () => state.on.delete(k)]);
+  if (play) for (const c of state.offers) { const b = document.querySelector('[data-o="' + c + '"]'); items.push([b ? b.textContent : c, () => state.offers.delete(c)]); }
   if (state.mi) items.push(["Within " + state.mi + " mi" + (radiusCentre() ? "" : " (search a place or use Near me)"), () => { state.mi = 0; }]);
   row.replaceChildren(...items.map(([label, off, done]) => {
     const b = el("button", {class: "chip", type: "button", text: label, title: "Turn off", "aria-label": "Turn off filter: " + label});
     b.addEventListener("click", () => { off(); if (!done) { syncControls(); reSearch(false); } });
     return b;
   }));
-  row.hidden = !items.length || state.mode !== "play";
+  row.hidden = !items.length;
 }
 function pickZoneNote() { return pick.mode !== "now" && pick.zone === "me" && USER_ZONE ? " on your clock (" + USER_ZONE.replace(/_/g, " ") + ")" : ", read on each place's own clock"; }
 function syncPicker() {   // one picker, two homes: Play's "Open at a time" box, or Watch's row (Play wins when both are on)

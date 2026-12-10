@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find my court · RacketConnect</title>
-<meta name="description" content="Answer a few quick questions (what, which sport, where, what matters) and see a map of just the racket-sport places that fit.">
+<meta name="description" content="Answer a few quick questions (what you are here for, where, which sport, what matters) and see a map of just the racket-sport places that fit.">
 <link rel="canonical" href="https://abov.github.io/courtconnect-ca/start.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
@@ -104,6 +104,8 @@
   .btn.prev { flex: 1; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
   .btn.gold { width: 100%; background: var(--hi); color: var(--on-hi); font-weight: 800; }
   .btn.gold svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .go { border: none; background: var(--accent); color: var(--on-accent); font-weight: 700; border-radius: 8px; min-height: 36px; padding: 0 14px; }
+  .link { border: none; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: inherit; }
   .hint { margin-top: -4px; text-align: center; font-size: 12px; color: var(--muted); }
   [hidden] { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -117,31 +119,24 @@
   </header>
   <ol class="stepper" id="stepper" aria-label="Steps"></ol>
   <main>
-    <!-- Step 1: what and which sport -->
+    <!-- Step 1: what are you here for, and where (ADR 0046) -->
     <section id="s1">
-      <div class="head"><h1 tabindex="-1">What would you like to do?</h1><p class="sub">Pick one, or none to play. You can change it later.</p></div>
-      <div class="acts" role="group" aria-label="Activity">
-        <button type="button" class="act" data-a="play" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--accent)" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 20 20"/><circle cx="18" cy="6" r="2"/></svg><b>Play</b><small>Find a court near me</small></button>
-        <button type="button" class="act" data-a="watch" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--ev)" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>Watch</b><small>Matches and events</small></button>
-        <button type="button" class="act" data-a="new" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--casual)" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><b>Try something new</b><small>Sports I haven't played</small></button>
-        <button type="button" class="act" data-a="people" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--soc)" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 14.3c.6-.2 1.3-.3 2-.3 3.3 0 6 2.7 6 6"/></svg><b>Find people</b><small>Open play and leagues</small></button>
-        <button type="button" class="act wide" data-a="trips" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--ok)" aria-hidden="true"><path d="M3 20h18M6 20V10l6-6 6 6v10"/></svg><span style="display:flex;flex-direction:column"><b>Racket vacation</b><small>Trips and resorts with courts</small></span></button>
+      <div class="head"><h1 tabindex="-1">What are you here for?</h1><p class="sub">Pick one, or none to see every place to play. You can change it later.</p></div>
+      <div class="acts" role="group" aria-label="What are you here for?">
+        <button type="button" class="act" data-a="join" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--accent)" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 20 20"/><circle cx="18" cy="6" r="2"/></svg><b>Join a game or event</b><small>Open play, drop-ins, leagues</small></button>
+        <button type="button" class="act" data-a="players" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--soc)" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 14.3c.6-.2 1.3-.3 2-.3 3.3 0 6 2.7 6 6"/></svg><b>I need players</b><small>Places that run open play</small></button>
+        <button type="button" class="act" data-a="practice" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--casual)" aria-hidden="true"><path d="M4 3v18M4 12h6"/><circle cx="16" cy="12" r="4"/></svg><b>Practice</b><small>A wall to hit, or lessons</small></button>
+        <button type="button" class="act" data-a="watch" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--ev)" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>Watch a match or event</b><small>Matches and events</small></button>
+        <button type="button" class="act" data-a="group" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--accent)" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 12h18"/></svg><b>Court for my group</b><small>Courts to book or play on</small></button>
+        <button type="button" class="act" data-a="trips" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="var(--ok)" aria-hidden="true"><path d="M3 20h18M6 20V10l6-6 6 6v10"/></svg><b>Racket vacation</b><small>Trips and resorts with courts</small></button>
       </div>
-      <p class="q" id="sportQ">Which sport? <span>Pick any, or none for all</span></p>
-      <div class="chips" id="sports" role="group" aria-labelledby="sportQ"></div>
-      <label class="q" for="sq" style="margin-top:14px">Or type your sport</label>
-      <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
-        <input id="sq" type="search" autocomplete="off" enterkeyhint="done" aria-describedby="sqNote" aria-controls="sportSugg" placeholder="e.g. Squash, Racquetball, Pickleball"></div>
-      <ul class="sugg" id="sportSugg" hidden></ul>
-      <p class="note" id="sqNote" aria-live="polite"></p>
-      <div class="legend"><span><span class="td t1"></span>Established</span><span><span class="td t2"></span>Organized</span><span><span class="td t3"></span>Casual</span><span>(inferred from how widely each sport is organized)</span></div>
-      <p class="note" id="newNote" hidden>With no sport picked, Try something new shows the organized and casual sports.</p>
-    </section>
-
-    <!-- Step 2: where -->
-    <section id="s2" hidden>
-      <div class="head"><h1 tabindex="-1" id="whereH">Where do you want to play?</h1><p class="sub" id="sum2"></p></div>
-      <button type="button" class="locbtn" id="useLoc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span id="locTxt">Use my location</span></button>
+      <form id="askF" autocomplete="off">
+        <label class="q" for="tq" style="margin-top:14px">Or ask in your own words</label>
+        <div class="field"><input id="tq" type="search" enterkeyhint="go" aria-describedby="tqNote" placeholder="e.g. Where can I hit against a wall?"><button type="submit" class="go">Go</button></div>
+      </form>
+      <p class="note" id="tqNote" aria-live="polite"></p>
+      <p class="q" id="whereQ" style="margin-top:20px">Where?</p>
+      <button type="button" class="locbtn" id="useLoc" aria-pressed="false" style="margin-top:8px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span id="locTxt">Use my location</span></button>
       <p class="note" style="text-align:center" id="locNote">Used only to center the map. Never stored or sent anywhere.</p>
       <div class="or">OR</div>
       <label class="q" for="wq">City, ZIP or venue name</label>
@@ -149,18 +144,39 @@
         <input id="wq" type="search" autocomplete="off" enterkeyhint="search" aria-describedby="wqNote" aria-controls="sugg" placeholder="e.g. Fresno, 97214, Bay Padel"></div>
       <ul class="sugg" id="sugg" hidden></ul>
       <p class="note" id="wqNote"></p>
-      <div id="distBox">
-        <p class="q" id="distQ">How far will you go?</p>
-        <div class="dist" role="group" aria-labelledby="distQ">
-          <button type="button" class="chip" data-mi="5" aria-pressed="false">5 mi</button><button type="button" class="chip" data-mi="10" aria-pressed="false">10 mi</button><button type="button" class="chip" data-mi="25" aria-pressed="false">25 mi</button><button type="button" class="chip" data-mi="0" aria-pressed="true">Any</button>
-        </div>
-      </div>
-      <p class="note" id="distNote" hidden>Events and vacations are sorted by distance, not limited by it.</p>
     </section>
 
-    <!-- Step 3: what matters -->
+    <!-- Step 2: sport and distance -->
+    <section id="s2" hidden>
+      <div class="head"><h1 tabindex="-1" id="h2">Which sport, and how far?</h1><p class="sub" id="sum2"></p></div>
+      <div id="sportBox">
+        <p class="q" id="sportQ">Which sport? <span>Pick any, or none for all</span></p>
+        <div class="chips" id="sports" role="group" aria-labelledby="sportQ"></div>
+        <label class="q" for="sq" style="margin-top:14px">Or type your sport</label>
+        <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
+          <input id="sq" type="search" autocomplete="off" enterkeyhint="done" aria-describedby="sqNote" aria-controls="sportSugg" placeholder="e.g. Squash, Racquetball, Pickleball"></div>
+        <ul class="sugg" id="sportSugg" hidden></ul>
+        <p class="note" id="sqNote" aria-live="polite"></p>
+        <div class="legend"><span><span class="td t1"></span>Established</span><span><span class="td t2"></span>Organized</span><span><span class="td t3"></span>Casual</span><span>(inferred from how widely each sport is organized)</span></div>
+        <div class="switches"><button type="button" class="row" role="switch" aria-checked="false" id="newTog"><span><b>Not sure which sport?</b><small>Show sports I haven't played: the organized and casual ones</small></span><span class="tog" aria-hidden="true"></span></button></div>
+      </div>
+      <p class="note" id="wallNote" hidden>Hitting a wall works for any sport, so there is no sport to pick. Want lessons instead? Change it on the next step.</p>
+      <p class="q" id="distQ">How far will you go?</p>
+      <div class="dist" role="group" aria-labelledby="distQ">
+        <button type="button" class="chip" data-mi="5" aria-pressed="false">5 mi</button><button type="button" class="chip" data-mi="10" aria-pressed="false">10 mi</button><button type="button" class="chip" data-mi="25" aria-pressed="false">25 mi</button><button type="button" class="chip" data-mi="0" aria-pressed="true">Any</button>
+      </div>
+      <p class="note" id="distNote" hidden></p>
+    </section>
+
+    <!-- Step 3: what matters (join, players, practice, group only) -->
     <section id="s3" hidden>
       <div class="head"><h1 tabindex="-1">Anything that matters?</h1><p class="sub" id="sum3"></p></div>
+      <div id="pracBox" hidden>
+        <p class="q" id="pracQ">What kind of practice?</p>
+        <div class="seg" role="group" aria-labelledby="pracQ"><button type="button" data-pr="wall" aria-pressed="false">A wall to hit against</button><button type="button" data-pr="lessons" aria-pressed="false">Lessons or clinics</button></div>
+        <p class="note">The map shows one at a time. Walls and lessons are only what's listed so far.</p>
+      </div>
+      <p class="note" id="playersNote" hidden>Venues and series that run open play, drop-ins and leagues. We don't list individual games or players.</p>
       <div class="switches">
         <button type="button" class="row" role="switch" aria-checked="false" data-on="opennow"><span><b>Open now</b><small>Only places with posted hours</small></span><span class="tog" aria-hidden="true"></span></button>
         <button type="button" class="row" role="switch" aria-checked="false" data-on="lit"><span><b>Lights for night play</b><small>Only where it's listed</small></span><span class="tog" aria-hidden="true"></span></button>
@@ -193,18 +209,24 @@ const store = {
   set(v) { try { localStorage.setItem("cc.start", JSON.stringify(v)); } catch { /* storage blocked */ } },
 };
 const saved = store.get() || {};
-const A = {a: saved.a || "", s: Array.isArray(saved.s) ? saved.s : [], loc: false, q: saved.q || "", mi: [5, 10, 25].includes(saved.mi) ? saved.mi : 0,
+// ADR 0046 cards; saved answers from the 0045 cards migrate: play -> none, people -> players, new -> none + "Not sure which sport?" on.
+const CARDS = ["join", "players", "practice", "watch", "group", "trips"];
+const MIG = {play: "", people: "players", new: ""};
+const A = {a: CARDS.includes(saved.a) ? saved.a : MIG[saved.a] || "", n: !!saved.n || saved.a === "new", pr: saved.pr === "wall" ? "wall" : "lessons", s: Array.isArray(saved.s) ? saved.s : [], loc: false, q: saved.q || "", mi: [5, 10, 25].includes(saved.mi) ? saved.mi : 0,
            on: new Set(saved.on || []), of: new Set(saved.of || []), fee: saved.fee === "free" ? "free" : ""};
-const save = () => store.set({a: A.a, s: A.s, q: A.q, mi: A.mi, on: [...A.on], of: [...A.of], fee: A.fee});
-const STEPS = ["Activity and sport", "Where", "What matters", "Your map"];
+const save = () => store.set({a: A.a, n: A.n, pr: A.pr, s: A.s, q: A.q, mi: A.mi, on: [...A.on], of: [...A.of], fee: A.fee});
+const STEPS = ["What and where", "Sport and distance", "What matters", "Your map"];
 let step = 1, D = null, sports = [], venues = [], pos = null, centre = null, places = null, zips = null;   // pos: this tab only, never stored or sent
 const mode = () => A.a === "watch" ? "watch" : A.a === "trips" ? "trips" : "play";
-const playOnly = () => mode() === "play";
+const step3 = () => ["join", "players", "practice", "group"].includes(A.a);   // only these have step 3 (ADR 0046)
+const wall = () => A.a === "practice" && A.pr === "wall";   // hitting alone: the map's solo=1 ignores sport
+const offers = () => A.a === "practice" ? (wall() ? new Set() : new Set("CLG")) : step3() ? A.of : new Set();
 const radius = () => A.loc ? pos : centre && centre.kind !== "venue" ? centre : null;   // as on the map: a city or ZIP (or Near me) is a centre; a venue name only zooms there
 
 // ---------- anonymous usage counts (ADR 0013, ADR 0045 phase 4): same GoatCounter site, rules and owner flag as index.html ----------
 // Events: start-open/<first-visit|change|link>, start-step/step-N (first time a step is reached), start-finish/step-N + start-finish-via/<button>,
-// start-skip/step-N, and on finish start-activity/<card> and start-sport/<sport>. Never the place typed, the distance or the location.
+// start-skip/step-N, start-intent/<card|none> once (leaving step 1 or finishing from it; replaces start-activity, ADR 0046), start-typed/<cards|chatbot|none>
+// for the "ask in your own words" field (never the text), and on finish start-sport/<sport>. Never the place typed, the distance or the location.
 const GOATCOUNTER_CODE = "courts";
 const ANALYTICS_ON = !!GOATCOUNTER_CODE && navigator.doNotTrack !== "1" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 let OWNER = false;
@@ -226,25 +248,28 @@ if (ANALYTICS_ON) {
 }
 const reached = new Set([1]);
 function trackStep(n) { if (!reached.has(n)) { reached.add(n); trackD("start-step", "step-" + n); } }
+let intentSent = false;
+function trackIntent() { if (!intentSent) { intentSent = true; trackD("start-intent", A.a || "none"); } }
 function trackEnd(how) {   // how: "show-my-map", "see-results-now" or "skip"
   if (how === "skip") { trackD("start-skip", "step-" + step); return; }
   trackD("start-finish", "step-" + step); trackD("start-finish-via", how);
-  trackD("start-activity", A.a || "none");
-  A.s.forEach(s => trackD("start-sport", s));
+  trackIntent();
+  if (!wall()) A.s.forEach(s => trackD("start-sport", s));
 }
 
 // ---------- the map link: the same hash keys as writeHash/readHash in index.html ----------
 function link() {
   const p = new URLSearchParams();
   if (mode() !== "play") p.set("mode", mode());
-  if (A.s.length) p.set("sport", A.s.join("|"));
-  else if (A.a === "new") p.set("tier", "2,3");
-  if (playOnly()) {
+  if (wall()) p.set("solo", "1");
+  else if (A.s.length) p.set("sport", A.s.join("|"));
+  else if (A.n) p.set("tier", "2,3");
+  if (step3()) {
     const on = [...A.on]; if (A.fee) on.push(A.fee);
     if (on.length) p.set("on", on.join(","));
-    if (A.of.size) p.set("offer", [...A.of].join(""));
-    if (A.mi && (A.loc || radius())) p.set("mi", A.mi);
+    if (offers().size) p.set("offer", [...offers()].join(""));
   }
+  if (A.mi && (A.loc || radius())) p.set("mi", A.mi);   // distance limits every path (ADR 0046)
   if (A.loc) p.set("near", "1"); else if (A.q) p.set("q", A.q);
   if (!p.toString()) return "index.html#all";   // always a hash, so index.html never sends the visitor back here
   p.set("from", "start");   // the map opens its simpler results view (ADR 0045 phase 3); the map never writes this key back, so shared links look as before
@@ -256,27 +281,36 @@ const today = () => { const d = new Date(); return d.getFullYear() + "-" + Strin
 const distKm = (p, c) => Math.hypot((p.x - c.lng) * Math.cos(c.lat * Math.PI / 180) * 111.32, (p.y - c.lat) * 110.57);
 function count() {
   if (!D) return null;
-  const names = A.s.length ? new Set(A.s) : null, tier = !names && A.a === "new" ? new Set([2, 3]) : null;
+  const names = A.s.length && !wall() ? new Set(A.s) : null, tier = !names && A.n && !wall() ? new Set([2, 3]) : null;
+  const c = A.mi ? radius() : null, near = p => !c || distKm(p, c) <= A.mi * 1.609344;   // as inRadius on the map
   const sOk = n => { if (names) return names.has(n); if (!tier) return true; const s = sports.find(x => x.n === n); return !!s && tier.has(s.t); };
-  if (mode() === "trips") return (D.vacations || []).filter(t => !names || t.sp.some(x => names.has(x))).length;
+  if (mode() === "trips") return (D.vacations || []).filter(t => (!names || t.sp.some(x => names.has(x))) && near(t)).length;
   if (mode() === "watch") {
     const t = today();
-    return (D.events || []).filter(e => (!e.e || e.e >= t) && sOk(e.sp)).length + (D.social || []).filter(s => (!s.ll || s.ll >= t) && sOk(s.sp)).length;
+    return (D.events || []).filter(e => (!e.e || e.e >= t) && sOk(e.sp) && near(e)).length + (D.social || []).filter(s => (!s.ll || s.ll >= t) && sOk(s.sp) && near(s)).length;
   }
-  const idx = names ? new Set(sports.map((s, i) => names.has(s.n) ? i : -1)) : null, c = A.mi ? radius() : null;
-  const of = A.of, on = A.on, fee = A.fee, now = new Date();   // every answer the link carries, on every step
+  const idx = names ? new Set(sports.map((s, i) => names.has(s.n) ? i : -1)) : null, s3 = step3();
+  const of = offers(), on = s3 ? A.on : new Set(), fee = s3 && A.fee, now = new Date(), solo = wall();   // every answer the link carries, on every step
   let n = 0;
   for (const v of venues) {
+    if (solo && !soloWallCount(v)) continue;
     if (idx && !v.p.some(p => idx.has(p[0]))) continue;
     if (tier && !v.p.some(p => tier.has(sports[p[0]].t) && !(sports[p[0]].b || []).length)) continue;
     if (of.size && ![...of].some(k => (v.o || "").includes(k))) continue;
     if (on.has("lit") && !(v.f & 1)) continue;
     if (fee && !(v.f & 4)) continue;
     if (on.has("opennow") && !(v.hs !== undefined && D.hours && (OpeningHours.status(D.hours[v.hs], now) || {}).open)) continue;
-    if (c && distKm(v, c) > A.mi * 1.609344) continue;
+    if (!near(v)) continue;
     n++;
   }
   return n;
+}
+// Hitting alone, as soloWallCount in index.html: only walls of a known type one person can hit against count.
+const SOLO_TYPE = new Set(["one_wall", "backboard", "three_wall"]);
+const soloType = types => types.split(";").some(t => SOLO_TYPE.has(t));
+function soloWallCount(v) {
+  if (v.kd === "w") return v.hw && soloType(v.hw.t.join(";")) ? (v.hw.wn || 1) : 0;
+  return (v.wl || []).filter(w => soloType(w[0])).reduce((s, w) => s + w[1], 0);
 }
 const noun = n => mode() === "watch" ? (n === 1 ? "event or group" : "events and groups") : mode() === "trips" ? (n === 1 ? "vacation" : "vacations") : (n === 1 ? "place" : "places");
 const where = () => A.loc ? "near you" : A.q ? (centre && centre.label) || A.q : "";
@@ -299,7 +333,7 @@ function renderSports() {
     const b = document.createElement("button"), on = A.s.includes(s.n);
     b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", on);
     b.innerHTML = '<span class="td t' + s.t + '" aria-hidden="true"></span>'; b.append(s.n);
-    b.addEventListener("click", () => { A.s = on ? A.s.filter(x => x !== s.n) : [...A.s, s.n]; renderSports(); update(); });
+    b.addEventListener("click", () => { A.s = on ? A.s.filter(x => x !== s.n) : [...A.s, s.n]; if (A.s.length) A.n = false; renderSports(); update(); });
     return b;
   }));
   const more = document.createElement("button");
@@ -318,7 +352,7 @@ function sportMatches(raw) {
 }
 function hideSportSugg() { $("sportSugg").hidden = true; $("sportSugg").replaceChildren(); }
 function pickSport(name) {
-  if (!A.s.includes(name)) A.s = [...A.s, name];
+  if (!A.s.includes(name)) A.s = [...A.s, name]; A.n = false;
   if (!shown.some(s => s.n === name)) shown.splice(TOP.length, 0, sports.find(s => s.n === name));   // its chip lands right after Tennis and Padel
   $("sq").value = ""; $("sqNote").textContent = name + " added."; hideSportSugg(); renderSports(); update(); $("sq").focus();
 }
@@ -345,11 +379,41 @@ $("sportSugg").addEventListener("keydown", e => {
   if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? bs[i - 1] : $("sq")).focus(); }
   if (e.key === "Escape") { hideSportSugg(); $("sq").focus(); }
 });
-for (const b of document.querySelectorAll(".act")) b.addEventListener("click", () => {
-  const was = A.a; A.a = A.a === b.dataset.a ? "" : b.dataset.a;
-  if (A.a === "people" && was !== "people") { A.of.add("O"); A.of.add("D"); A.of.add("E"); }   // Find people = open play, drop-in and leagues; shown on step 3, can be turned off
-  if (was === "people" && A.a !== "people") { A.of.delete("O"); A.of.delete("D"); A.of.delete("E"); }
+function pickCard(a) {   // join and players start with open play, drop-in and leagues on (shown on step 3, can be turned off); group and the rest with none
+  const was = A.a; A.a = a;
+  if (a !== was) A.of = new Set(a === "join" || a === "players" ? ["O", "D", "E"] : []);
   update();
+}
+for (const b of document.querySelectorAll(".act")) b.addEventListener("click", () => { $("tqNote").textContent = ""; pickCard(A.a === b.dataset.a ? "" : b.dataset.a); });
+$("newTog").addEventListener("click", () => { A.n = !A.n; if (A.n) { A.s = []; renderSports(); } update(); });
+
+// "Or ask in your own words" (ADR 0046): keyword routing on this page only. The text is never stored; it leaves the page only if the visitor opens the chat.
+const CARD_NAME = {join: "Join a game or event", players: "I need players", practice: "Practice", watch: "Watch a match or event", group: "Court for my group", trips: "Racket vacation"};
+const ROUTES = [   // first match wins
+  ["players", /\b(need|find|finding|looking for|short|short of|missing)\b.*\b(players?|partners?|fourth|4th|subs?|people|opponents?)\b|\bplayers? (wanted|needed)\b/],
+  ["practice", /\b(wall|walls|backboard|rebound\w*|hit(ting)? alone|by myself|on my own|solo|practi[cs]e|drills?|lessons?|clinics?|coach\w*|learn\w*|teach\w*|instruct\w*)\b/],
+  ["watch", /\b(watch\w*|spectat\w*|tickets?|pros?|professional|see a (match|game|tournament))\b/],
+  ["trips", /\b(vacation\w*|resorts?|holiday\w*|getaway|retreat|camps?)\b/],
+  ["join", /\b(join\w*|open play|drop.?ins?|pick.?up|leagues?|ladders?|tournaments?|meetups?|social|someone to play|people to play|find a game|get a game|play with others)\b/],
+  ["group", /\b(friends|my group|our group|family|kids|team|book\w*|reserv\w*|rent\w*|private court|a court for|court for (us|me|my|our|\d+))\b/],
+];
+const RACKET = /\b(rackets?|racquets?|paddles?|courts?|balls?|shuttle\w*|strings?|grips?|shoes?|nets?|rules?|scor\w*|sports?|play\w*|game)\b/;
+$("askF").addEventListener("submit", e => {
+  e.preventDefault();
+  const raw = $("tq").value.trim(), t = fold(raw), note = $("tqNote");
+  if (!raw) { note.textContent = ""; return; }
+  const hit = ROUTES.find(([, re]) => re.test(t));
+  note.replaceChildren();
+  if (hit) {
+    pickCard(hit[0]); trackD("start-typed", "cards");
+    const ch = document.createElement("button"); ch.type = "button"; ch.className = "link"; ch.textContent = "Change?";
+    ch.addEventListener("click", () => document.querySelector('.act[data-a="' + A.a + '"]').focus());
+    note.append("Sounds like: " + CARD_NAME[hit[0]] + ". ", ch);
+  } else if (RACKET.test(t) || sports.some(s => t.includes(fold(s.n))) || Object.keys(ALIASES).some(k => t.includes(k))) {
+    trackD("start-typed", "chatbot");
+    const a = document.createElement("a"); a.href = "ask.html#q=" + encodeURIComponent(raw.slice(0, 300)); a.textContent = "Ask it in the chat";   // the # part never reaches a server
+    note.append("That isn't one of the options above. ", a, " (answers from our own listings).");
+  } else { trackD("start-typed", "none"); note.textContent = "We can't answer that here. Pick one of the options above."; }
 });
 
 // ---------- step 2 ----------
@@ -419,9 +483,10 @@ for (const b of document.querySelectorAll("[data-mi]")) b.addEventListener("clic
 for (const b of document.querySelectorAll("[data-on]")) b.addEventListener("click", () => { const k = b.dataset.on; A.on.has(k) ? A.on.delete(k) : A.on.add(k); update(); });
 for (const b of document.querySelectorAll("[data-of]")) b.addEventListener("click", () => { const ks = [...b.dataset.of], on = ks.every(k => A.of.has(k)); ks.forEach(k => on ? A.of.delete(k) : A.of.add(k)); update(); });
 for (const b of document.querySelectorAll("[data-fee]")) b.addEventListener("click", () => { A.fee = b.dataset.fee; update(); });
+for (const b of document.querySelectorAll("[data-pr]")) b.addEventListener("click", () => { A.pr = b.dataset.pr; update(); });
 
 // ---------- stepper, buttons, count ----------
-const lastStep = () => playOnly() ? 3 : 2;   // Watch and vacations have no step 3 (its filters are for places to play)
+const lastStep = () => step3() ? 3 : 2;   // Watch, vacations and no answer have no step 3 (ADR 0046)
 const ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 const ICON_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
 function renderStepper() {
@@ -438,24 +503,28 @@ function renderStepper() {
   });
 }
 function summary() {
-  const act = {play: "Play", watch: "Watch", new: "Try something new", people: "Find people", trips: "Racket vacation"}[A.a] || "Play";
-  return [A.s.length ? A.s.join(", ") : A.a === "new" ? "Organized and casual sports" : "All sports", act].join(" · ");
+  const act = A.a === "practice" ? (wall() ? "A wall to hit against" : "Lessons or clinics") : CARD_NAME[A.a] || "Places to play";
+  return [act, wall() ? "" : A.s.length ? A.s.join(", ") : A.n ? "Organized and casual sports" : "All sports", where()].filter(Boolean).join(" · ");
 }
 function update() {
   save();
   for (const b of document.querySelectorAll(".act")) b.setAttribute("aria-pressed", b.dataset.a === A.a);
-  $("newNote").hidden = !(A.a === "new" && !A.s.length);
+  $("newTog").setAttribute("aria-checked", A.n && !A.s.length);
+  $("sportBox").hidden = wall(); $("wallNote").hidden = !wall(); $("h2").textContent = wall() ? "How far will you go?" : "Which sport, and how far?";
+  $("pracBox").hidden = A.a !== "practice"; $("playersNote").hidden = A.a !== "players";
+  for (const b of document.querySelectorAll("[data-pr]")) b.setAttribute("aria-pressed", b.dataset.pr === A.pr);
+  for (const b of document.querySelectorAll("[data-of]")) b.hidden = A.a === "practice";
   for (const b of document.querySelectorAll("[data-mi]")) b.setAttribute("aria-pressed", +b.dataset.mi === A.mi);
   for (const b of document.querySelectorAll("[data-on]")) b.setAttribute("aria-checked", A.on.has(b.dataset.on));
   for (const b of document.querySelectorAll("[data-of]")) b.setAttribute("aria-checked", [...b.dataset.of].every(k => A.of.has(k)));
   for (const b of document.querySelectorAll("[data-fee]")) b.setAttribute("aria-pressed", b.dataset.fee === A.fee);
   $("useLoc").setAttribute("aria-pressed", A.loc); $("locTxt").textContent = A.loc ? "Using your location" : "Use my location";
-  $("whereH").textContent = mode() === "watch" ? "Where are you?" : mode() === "trips" ? "Where from?" : "Where do you want to play?";
-  $("distBox").hidden = !playOnly(); $("distNote").hidden = playOnly();
+  $("whereQ").textContent = mode() === "watch" ? "Where are you?" : mode() === "trips" ? "Where from, or where to?" : "Where do you want to play?";
+  $("distNote").hidden = !(A.mi && !radius()); $("distNote").textContent = "The distance limit needs your location or a city or ZIP (step 1).";
   const w = where();
-  $("wqNote").textContent = !A.q || A.loc || !playOnly() || !A.mi || radius() ? "" : centre ? "A venue opens on the map; the distance limit needs a city, ZIP or your location." : "Pick a city or ZIP to use the distance limit; otherwise the map zooms to what you typed.";
+  $("wqNote").textContent = !A.q || A.loc || !A.mi || radius() ? "" : centre ? "A venue opens on the map; the distance limit needs a city, ZIP or your location." : "Pick a city or ZIP to use the distance limit; otherwise the map zooms to what you typed.";
   $("sum2").textContent = summary();
-  $("sum3").textContent = "All optional. " + summary() + (w ? " · " + w : "") + (A.mi && radius() ? " · " + A.mi + " mi" : "");
+  $("sum3").textContent = "All optional. " + summary() + (A.mi && radius() ? " · " + A.mi + " mi" : "");
   for (let i = 1; i <= 3; i++) $("s" + i).hidden = i !== step;
   renderStepper();
   const n = count(), last = step >= lastStep();
@@ -464,10 +533,10 @@ function update() {
   $("prev").hidden = step === 1;
   $("next").textContent = last ? "Show my map" : "Next";
   $("next").href = last ? link() : "#";
-  $("now").hidden = step < 2; $("now").href = link();   // the gold "See results now" on steps 2 and 3
-  $("nowTxt").textContent = n === null ? "See results now" : step === 3 ? "See " + n.toLocaleString("en-US") + " " + noun(n) + " now" : "See results now: " + n.toLocaleString("en-US") + " " + noun(n) + (A.mi && playOnly() && radius() ? " within " + A.mi + " mi" : w ? " · " + w : ", anywhere");
+  $("now").hidden = step === 1 && !A.a && !A.loc && !A.q; $("now").href = link();   // the gold "See results now": step 1 once something is answered, then always
+  $("nowTxt").textContent = n === null ? "See results now" : step === 3 ? "See " + n.toLocaleString("en-US") + " " + noun(n) + " now" : "See results now: " + n.toLocaleString("en-US") + " " + noun(n) + (A.mi && radius() ? " within " + A.mi + " mi" : w ? " · " + w : ", anywhere");
 }
-function go(n) { step = n; trackStep(n); hideSugg(); hideSportSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
+function go(n) { if (step === 1 && n > 1) trackIntent(); step = n; trackStep(n); hideSugg(); hideSportSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
 $("next").addEventListener("click", e => { if (step < lastStep()) { e.preventDefault(); go(step + 1); } else trackEnd("show-my-map"); });
 $("now").addEventListener("click", () => trackEnd("see-results-now"));
 $("skip").addEventListener("click", () => trackEnd("skip"));
