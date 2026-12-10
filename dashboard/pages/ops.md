@@ -192,6 +192,8 @@ Every workflow is succeeding on schedule.
 
 {/if}
 
+{#if open_prs_all.length > 0}
+
 <DataTable data={open_prs_all} rows=10 link=pr_url>
   <Column id=pr title="All open PRs" />
   <Column id=branch_kind title="Branch" />
@@ -201,6 +203,12 @@ Every workflow is succeeding on schedule.
   <Column id=age_hours title="Age (h)" fmt=num1 />
   <Column id=idle_hours title="Idle (h)" fmt=num1 />
 </DataTable>
+
+{:else}
+
+No open PRs.
+
+{/if}
 
 ## How work flows
 
