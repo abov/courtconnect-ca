@@ -6,8 +6,9 @@ PreToolUse (Read/Edit/Write/Grep, shell tools incl. PowerShell, browser tools):
   - deny  : whole-file reads of bulky generated files (app/data/venues.json, *.duckdb, transform/target, transform/logs)
             and of app/index.html (178 KB) without a line range (`limit`)
   - ask   : reading images (screenshots stay in context and are re-read every turn) and taking browser screenshots
-UserPromptSubmit:
-  - warns once when the session transcript gets large, so the model offers a fresh session (CLAUDE.md: ~150-300k context)
+UserPromptSubmit and PostToolUse (so it also fires mid-turn):
+  - warns once when the session transcript gets large (repeats every CC_GUARD_REPEAT_KB): cloud sessions start a successor
+    session themselves, local ones tell the owner to start fresh (CLAUDE.md: ~150k context)
 
 Fails open: any error prints nothing and exits 0, so a bug here can never block work.
 Docs: docs/token_efficiency.md. Tune the warning with CC_GUARD_WARN_KB (default 800) and CC_GUARD_REPEAT_KB (default 400).
@@ -84,7 +85,7 @@ def pre_tool_use(data):
                 respond("ask", "This batch takes a screenshot. CLAUDE.md: read pages as text unless the owner asked.")
 
 
-def user_prompt_submit(data):
+def size_warning(data, event):
     transcript = data.get("transcript_path")
     if not transcript or not os.path.exists(transcript):
         return
@@ -108,7 +109,7 @@ def user_prompt_submit(data):
     else:
         msg = size + ("Finish the current step, put the hand-off (what changed, what is next) in the PR description, "
                       "and tell the owner to start a fresh session (CLAUDE.md, 'Keeping usage low').")
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": msg}}))
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": msg}}))
 
 
 def main():
@@ -116,8 +117,8 @@ def main():
     event = data.get("hook_event_name")
     if event == "PreToolUse":
         pre_tool_use(data)
-    elif event == "UserPromptSubmit":
-        user_prompt_submit(data)
+    elif event in ("UserPromptSubmit", "PostToolUse"):
+        size_warning(data, event)
 
 
 if __name__ == "__main__":

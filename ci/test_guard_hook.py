@@ -77,6 +77,11 @@ with tempfile.TemporaryDirectory() as d:
     for suffix in ("c", "l"):
         (Path(tempfile.gettempdir()) / f"cc_guard_{sid}{suffix}.txt").unlink(missing_ok=True)
     CASES += [("create_session" in cloud, True), ("create_session" in local, False)]
+    # Mid-turn: PostToolUse warns too, and shares the once-per-step state with UserPromptSubmit.
+    mid = run({"hook_event_name": "PostToolUse", "tool_name": "Bash", "transcript_path": str(big), "session_id": sid + "m"})
+    after = run({"hook_event_name": "UserPromptSubmit", "transcript_path": str(big), "session_id": sid + "m"})
+    (Path(tempfile.gettempdir()) / f"cc_guard_{sid}m.txt").unlink(missing_ok=True)
+    CASES += [(mid, "context"), (after, "allow")]
     CASES.append((run({"hook_event_name": "UserPromptSubmit", "transcript_path": "missing.jsonl"}), "allow"))
 CASES.append((run({"hook_event_name": "PreToolUse"}), "allow"))
 
