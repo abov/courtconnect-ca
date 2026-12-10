@@ -136,7 +136,7 @@
     <text x="287" y="489">Scheduled: refresh-checks,</text>
     <text x="287" y="503">venue-recheck, event-source-watch,</text>
     <text x="287" y="517">live-events-watch, usage-refresh,</text>
-    <text x="287" y="531">refresh-watchdog, weekly-audit</text>
+    <text x="287" y="531">weekly-audit (+ chain watchdog)</text>
     <text x="287" y="545">Agents: issue-to-pr, pr-unstick</text>
     <text x="287" y="559">Claude Code: PRs, merges when green</text>
   </g>

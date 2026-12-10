@@ -3,9 +3,13 @@ name: Weekly audit
 # ADR 0019 safety net, rule-based (docs/merge_gate_threat_model.md gap 4; the R0 merge gate itself was retired 2026-12-01). Mondays: opens one issue listing last
 # week's merged PRs that touched guarded paths or merged without a green dbt-build, plus a reproducible 10% sample
 # to spot-check. Also the "no scheduled-chain PR in 20 days" alert: the run fails (and GitHub emails the owner) when it fires.
+# Second schedule (merged in from refresh-watchdog, 2026-12-10): the dead-man's switch for the twice-monthly cloud-routine chain
+# (docs/cloud_routines.md). The chain runs on the 1st and 15th; on the 2nd and 16th the `watchdog` job checks that a "Tournaments ..."
+# PR was opened in the last 3 days. If not, it fails and GitHub emails the failure.
 on:
   schedule:
     - cron: '0 16 * * 1'
+    - cron: '0 18 2,16 * *'
   workflow_dispatch:
 
 permissions:
@@ -15,6 +19,7 @@ permissions:
 
 jobs:
   audit:
+    if: github.event.schedule != '0 18 2,16 * *'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,3 +37,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python ci/check_outdated.py --post
+
+  watchdog:
+    if: github.event.schedule == '0 18 2,16 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look for this cycle's tournament PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '3 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          # Search instead of scanning the newest N PRs: 100+ PRs can open in
+          # 3 days, which pushed the tournament PRs past a --limit 30 window.
+          n=$(gh pr list --repo "$GITHUB_REPOSITORY" --state all --limit 100 \
+            --search "Tournaments in:title created:>=$since" \
+            --json title,createdAt \
+            --jq "[.[] | select(.createdAt >= \"$since\" and (.title | startswith(\"Tournaments\")))] | length")
+          echo "Tournament PRs since $since: $n"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::No 'Tournaments' PR in the last 3 days: the scheduled chain did not run or stopped early. Check the routines at https://claude.ai/code/routines (enabled? last run?) and docs/cloud_routines.md."
+            exit 1
+          fi
