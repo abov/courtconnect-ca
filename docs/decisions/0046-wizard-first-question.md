@@ -1,6 +1,6 @@
 # 0046. "Find my court" first question: what are you here for?
 
-Date: 2026-12-08. Status: proposed (owner asked for this to be written down for a later rebuild; nothing built). Amends step 1 of 0045; the rest of 0045 stands. Dates are moved to a separate ADR (owner 2026-12-09).
+Date: 2026-12-08. Status: accepted (owner 2026-12-10: "finish up the wizard updates"; open questions taken as the recommended defaults below, which the owner can overrule); build in progress (plan below). Amends step 1 of 0045; the rest of 0045 stands. Dates are moved to a separate ADR (owner 2026-12-09).
 
 ## Context
 Step 1 of the question flow (0045) asks "what" on one screen with five cards: Play ("Find a court near me"), Watch, Try something new, Find people, Racket vacation. The owner's review on 2026-12-08:
@@ -71,3 +71,20 @@ Measurement: `start-intent/<answer>` on the first question, plus the step events
 2. Rebuild the first page in `app/start.html` (intent, where, text field) and its link mapping, then add a line to the 0045 header that points here.
 3. Write the separate ADR for dates on all paths (date picker, what dates can promise, vacations with no dates), then build it.
 4. Add the `start-intent` events to the usage dashboard (`dashboard` skill).
+
+## Rulings (2026-12-10, recommended defaults the owner can overrule)
+1. Try something new moves to step 2 as "Not sure which sport? Show sports I haven't played" (`tier=2,3` with no sport picked).
+2. Racket vacation stays a first-screen card (six cards in all).
+3. Join and I need players stay two cards.
+4. Travel goes to places near the destination (the where answer), not to Racket vacation.
+5. Text field: keyword match on the page first; only a racket question that fits no card opens the chatbot (`ask.html`, the question passed in the `#` part, so it never reaches a server).
+
+## Build plan (2026-12-10)
+One PR, files `app/start.html`, `app/index.html`, `app/ask.html`, `dashboard/pages/usage.md`, `docs/goat_analysis.md`, the 0045 header. No seed or `venues.json` change.
+- **start.html step 1**: "What are you here for?" with six single-choice cards (`join`, `players`, `practice`, `watch`, `group`, `trips`), the text field "Or ask in your own words", then where (Use my location, or city, ZIP or venue). Saved answers in `cc.start` migrate: `play` to none, `people` to `players`, `new` to none plus the step 2 toggle.
+- **Step 2**: sport chips and typed sport as today, the Try something new toggle, and the distance for every path.
+- **Step 3** (join, players, practice, group only): join and players start with open play, drop-in and leagues on; group starts with none. Practice has a two-way choice, "A wall to hit against" (link `solo=1`, no sport) or "Lessons or clinics" (`offer=CLG`), because the map ANDs its filters and cannot show walls OR lessons in one view.
+- **Map**: the distance limit (`mi`) also applies to events, social series and vacations (`inRadius` in `eventsFiltered`, `socialFiltered`, `tripsFiltered`; the city centre lookup in `runSearch` for every mode; the "Within N mi" chip shown in every mode). This reverses 0045's Play-only rule; update the 0045 header.
+- **Measure**: `start-intent/<answer>` once (leaving step 1 or finishing from it) and `start-typed/<cards|chatbot|none>`; add both to the usage dashboard's "Find my court" section (keep `start-activity` for old data) and `docs/goat_analysis.md`.
+- **Checks**: `node --check` on the inline scripts, a Playwright text read of start.html steps 1-3 for each card (no screenshots), `ci/check_docs_hub.py`, full build before the PR.
+
