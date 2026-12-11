@@ -50,3 +50,7 @@ The map's Ask box (`ask.js`, opened with `./?ask`) answers plain-English questio
 - Link to the venue website `w` or its `ac` link-outs; never invent hours, prices or booking details.
 - Phone numbers and Google IDs are deliberately not in the file.
 - Attribution: OpenStreetMap contributors (ODbL), Overture Maps Foundation, plus hand-curated entries.
+
+## Colorado coverage
+
+Colorado is partial: clubs and facilities from Overture only; public park courts and walls pending the OSM extract.
