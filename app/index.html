@@ -812,7 +812,7 @@ const STATE_NAMES = {AZ: "Arizona", NM: "New Mexico", CA: "California", HI: "Haw
 const STATE_BOUNDS = {AZ: [[-114.9, 31.3], [-109.0, 37.0]], NM: [[-109.1, 31.3], [-103.0, 37.0]], CA: [[-124.5, 32.5], [-114.1, 42.0]], HI: [[-160.3, 18.9], [-154.8, 22.3]],
   NV: [[-120.0, 35.0], [-114.0, 42.0]], OR: [[-124.6, 42.0], [-116.4, 46.3]], TX: [[-106.7, 25.8], [-93.5, 36.6]], WA: [[-124.8, 45.5], [-116.9, 49.0]],
   ID: [[-117.3, 41.9], [-111.0, 49.1]], UT: [[-114.1, 36.9], [-109.0, 42.1]], CO: [[-109.1, 36.9], [-102.0, 41.1]]};
-const HOME_BOUNDS = [[-160.6, 18.0], [-85.0, 49.3]];   // the map's starting view and the "show everything" view: every venue we have, Hawaii and Mexico included (ADR 0028; owner 2026-11-02, so Places to play and Events frame the same area; owner 2026-11-05: open on all venues, not just the U.S.; east edge reaches Cancún, -86.8)
+const HOME_BOUNDS = [[-170.0, 14.0], [-52.0, 62.0]];   // the map's starting view and the "show everything" view: every U.S. state (Alaska and Hawaii included), all of Canada's south and all of Mexico (owner 2026-12-11: always open on the whole US + Canada + Mexico; before that -160.6..-85, which cut off the eastern states and Canada north of 49.3). Places to play and Events frame the same area
 const US_BOUNDS = [[-160.6, 18.5], [-108.4, 49.3]];   // the "United States" country pick: every state we cover
 let textOff = false, searchCentre = null, zips = null, places = null, hasMx = false, hasCa = false;   // search: textOff = the typed text is a ZIP or matched nothing, so pins follow the other filters only
 
