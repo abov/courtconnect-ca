@@ -26,8 +26,9 @@ from sklearn.feature_extraction import DictVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import LeaveOneOut, cross_val_predict
+from dbfile import db_path
 
-DB = Path("courtconnect.duckdb")
+DB = db_path()
 OUT = Path("docs/review_priority.csv")
 METRICS = Path("docs/ml_metrics.csv")
 METRIC_COLS = ["date", "labels", "confirms", "rejects", "loo_accuracy", "loo_auc", "likely_calls", "likely_right", "queue_rows",

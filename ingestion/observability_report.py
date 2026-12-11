@@ -2,7 +2,7 @@
 
     python ingestion/observability_report.py        (or: make observability)
 
-Reads the tables dbt build writes into the `elementary` schema of courtconnect.duckdb (test results, run history, row-count and schema
+Reads the tables dbt build writes into the `elementary` schema of racketconnect.duckdb (test results, run history, row-count and schema
 snapshots: aggregates and column names, no venue rows) and writes observability/elementary_report.html (git-ignored). Uses the separate
 .venv-edr (next to the main .venv, so its path stays short: Windows' 260-character limit breaks the CLI's own dbt packages inside a deep
 worktree path) because the CLI pins its own dbt version; set it up once with:
@@ -15,6 +15,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from dbfile import db_path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "observability" / "elementary_report.html"
@@ -28,7 +29,7 @@ def main() -> None:
     OUT.parent.mkdir(exist_ok=True)
     subprocess.run([str(exe), "report", "--project-dir", "transform", "--profiles-dir", "transform", "--config-dir", "transform/edr_config",
                     "--target-path", "observability/edr_target", "--file-path", str(OUT), "--open-browser", "false"], cwd=ROOT, check=True,
-                   env={**os.environ, "COURTCONNECT_DB": str(ROOT / "courtconnect.duckdb")})
+                   env={**os.environ, "RACKETCONNECT_DB": str(db_path())})
     print(f"wrote {OUT.relative_to(ROOT)}")
 
 

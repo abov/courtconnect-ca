@@ -27,7 +27,7 @@ fetch-data:        ## download the public raw-data bundle (GitHub Release) into 
 push-data:       ## refresh the raw-data release of this repo from data/raw after extract + load; dry run lists changes, ARGS=--push pushes (refuses files that shrank >10%)
 	$(PY) ingestion/push_data_bundle.py $(ARGS)
 
-fresh-db:         ## new worktree (or a stale/broken db): rebuild courtconnect.duckdb here from the shared raw CSVs + this branch's seeds (~1 min)
+fresh-db:         ## new worktree (or a stale/broken db): rebuild racketconnect.duckdb here from the shared raw CSVs + this branch's seeds (~1 min)
 	$(PY) ingestion/fresh_db.py
 
 extract-boundaries: ## Census place + county boundaries for CA/NV into data/raw (~13 MB download; yearly at most), then make load
@@ -92,7 +92,7 @@ agent-activity:   ## live local page of what every Claude Code session is doing 
 	$(PY) ingestion/agent_activity.py $(ARGS)
 
 demo: extract load build  ## the one-command demo
-	@echo "Done. Try: duckdb courtconnect.duckdb 'select * from marts.mart_sport_coverage'"
+	@echo "Done. Try: duckdb racketconnect.duckdb 'select * from marts.mart_sport_coverage'"
 
 refresh:          ## after make extract (docs/monthly_refresh.md steps 4, 6-8a): load, build, address fill, rebuild, scorecard, stats, reports, export, change feed; stops at the first failure
 	$(MAKE) load

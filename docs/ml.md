@@ -139,7 +139,7 @@ Raw CSVs live in the main checkout's `data/raw` and an extract takes about 15 mi
 
 | Option | Pro | Con |
 |---|---|---|
-| **Local scheduled task** (the Claude app's scheduled tasks or Windows Task Scheduler running `claude -p` / a script) | Works today; sees `data/raw` and `courtconnect.duckdb`; no secrets in the cloud | Needs the machine on; one bad night means a missed run (hence the "no refresh PR in 20 days" alert) |
+| **Local scheduled task** (the Claude app's scheduled tasks or Windows Task Scheduler running `claude -p` / a script) | Works today; sees `data/raw` and `racketconnect.duckdb`; no secrets in the cloud | Needs the machine on; one bad night means a missed run (hence the "no refresh PR in 20 days" alert) |
 | **GitHub Actions** (cron + Anthropic API) | Always on; the PR, CI and merge gate live there already; secrets in repo settings | No `data/raw` or built DuckDB; seed PRs also need `venues.json` regenerated |
 | **Claude cloud routines** | No infrastructure to run | Same data problem as Actions; another system to trust |
 

@@ -3,7 +3,7 @@
     python ingestion/bench_scale.py 1 3 10            # scales to try (multiples of today's CA + NV raw data)
     python ingestion/bench_scale.py 10 --keep         # keep the scratch database afterwards
 
-For each scale it copies courtconnect.duckdb to a scratch folder, replicates the OSM and Overture raw tables N times
+For each scale it copies racketconnect.duckdb to a scratch folder, replicates the OSM and Overture raw tables N times
 (replica k is shifted on a lat/lon grid so replicas never overlap, ids get a per-replica offset), runs `dbt run` against
 the copy and records the wall time, the slowest models, the peak memory of the dbt process and the size of the venue
 export. Nothing in the real database or in app/ is touched. Seeds and manual CSVs stay at 1x (they are hand-curated
@@ -23,9 +23,10 @@ import time
 from pathlib import Path
 
 import duckdb
+from dbfile import db_path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_DB = ROOT / "courtconnect.duckdb"
+SRC_DB = db_path()
 # table -> (id column, id kind, [(lat col, lon col), ...])
 REPLICATE = {
     "osm_courts": ("osm_id", "int", [("lat", "lon")]),
@@ -66,7 +67,7 @@ def run_dbt(work: Path, db: Path) -> tuple[float, list[tuple[str, float]], float
     prof = work / "profiles"
     prof.mkdir(exist_ok=True)
     (prof / "profiles.yml").write_text(
-        f"courtconnect:\n  target: duckdb\n  outputs:\n    duckdb:\n      type: duckdb\n      path: {db.as_posix()}\n      threads: 4\n")
+        f"racketconnect:\n  target: duckdb\n  outputs:\n    duckdb:\n      type: duckdb\n      path: {db.as_posix()}\n      threads: 4\n")
     exe = Path(sys.executable).parent / ("dbt.exe" if sys.platform == "win32" else "dbt")
     cmd = [str(exe), "run", "--project-dir", "transform", "--profiles-dir", str(prof), "--target-path", str(work / "target")]
     t0 = time.perf_counter()

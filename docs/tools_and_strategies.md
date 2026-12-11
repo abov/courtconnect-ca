@@ -13,7 +13,7 @@ The long version is the owner's Google Sheet [RacketConnect tool dictionary](htt
 - Not used: Google Places (ADR 0005), owner logins (ADR 0007), directory sites whose terms forbid reuse.
 
 ## Back end
-- Python extract/load scripts in `ingestion/`; one shared raw-CSV folder across worktrees (`rawdir.py`); `load_raw.py` shrink guard.
+- Python extract/load scripts in `ingestion/`; one shared raw-CSV folder across worktrees (`rawdir.py`), one DuckDB file locator `dbfile.py` (`racketconnect.duckdb`, old name as fallback, ADR 0052); `load_raw.py` shrink guard.
 - DuckDB as the only warehouse (ADR 0018); `fresh_db.py` rebuilds a worktree database in about a minute.
 
 ## Transformation (dbt)

@@ -11,8 +11,9 @@ from datetime import date
 from pathlib import Path
 
 import duckdb
+from dbfile import db_path
 
-DB = "courtconnect.duckdb"
+DB = str(db_path())
 TREND = Path(__file__).resolve().parents[1] / "docs" / "setting_buckets_trend.csv"
 COLS = ["date", "region", "venues", "indoor_confirmed", "indoor_inferred", "outdoor_confirmed", "outdoor_likely",
         "unknown", "confirmed_pct", "unknown_pct"]

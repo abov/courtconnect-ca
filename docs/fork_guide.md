@@ -40,7 +40,7 @@ Keep the mapping seeds (`osm_sport_map`, `overture_category_map`, `sport_aliases
 
 ## 4. Identity and keys
 
-- `COURTCONNECT_USER_AGENT` (env): your project name and public URL, sent to outside services. Never use a personal email in it. The default is this project's.
+- `RACKETCONNECT_USER_AGENT` (env; the old `COURTCONNECT_USER_AGENT` still works): your project name and public URL, sent to outside services. Never use a personal email in it. The default is this project's.
 - `.env` (copy `.env.example`, never commit it): everything is optional. `GOATCOUNTER_API_TOKEN` is only for usage numbers, `ANTHROPIC_API_KEY` only for the page-reader pilot, `REPORTS_CSV_URL` only for the community report form.
 - `app/index.html`: title, social tags, logo and the analytics site code (`GOATCOUNTER_CODE`; leave it empty to run with no analytics).
 - `.github/workflows/pages.yml`: set up GitHub Pages for your repo.

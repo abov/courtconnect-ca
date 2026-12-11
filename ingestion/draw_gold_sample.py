@@ -21,7 +21,8 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLD = ROOT / "ci" / "gold" / "place_osm_pairs.csv"
-DB = ROOT / "courtconnect.duckdb"
+from dbfile import db_path
+DB = db_path()
 
 SQL = """
 with pl as (

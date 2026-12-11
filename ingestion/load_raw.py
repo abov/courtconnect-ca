@@ -10,6 +10,7 @@ import argparse
 from pathlib import Path
 
 from rawdir import raw_path
+from dbfile import db_path
 
 # landing table -> source csv name, and the numeric columns to cast
 TABLES = {
@@ -79,7 +80,7 @@ def main() -> None:
     import duckdb
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--duckdb-path", default="courtconnect.duckdb")
+    ap.add_argument("--duckdb-path", default=str(db_path()))
     ap.add_argument("--data-dir", default=raw_path(""), help="folder holding the extracted CSVs (CI uses ci/fixtures)")
     ap.add_argument("--force", action="store_true", help="load even if a table would shrink by more than 10%")
     args = ap.parse_args()

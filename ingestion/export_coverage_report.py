@@ -15,6 +15,7 @@ from pathlib import Path
 import duckdb
 
 import overpass
+from dbfile import db_path
 
 # Hand-written notes for sports whose NAME may need a human check. Keyed by the name on the sheet.
 NAME_NOTES = {
@@ -67,7 +68,7 @@ def venues_by_region_section(path: Path = Path("app/data/venues.json")) -> list[
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    con = duckdb.connect("courtconnect.duckdb", read_only=True)
+    con = duckdb.connect(str(db_path()), read_only=True)
     today = date.today().isoformat()
 
     rows = con.sql("""

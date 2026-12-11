@@ -1,7 +1,7 @@
-name: courtconnect
+name: racketconnect
 version: "0.1.0"
 config-version: 2
-profile: courtconnect
+profile: racketconnect
 
 model-paths: ["models"]
 seed-paths: ["seeds"]
@@ -9,7 +9,7 @@ macro-paths: ["macros"]
 test-paths: ["tests"]
 
 seeds:
-  courtconnect:
+  racketconnect:
     +schema: raw
     all_racquet:   # master sports list, synced from the Google Sheet (tab 'All Raquet')
       +column_types:
@@ -431,7 +431,7 @@ seeds:
         verified_on: varchar
 
 models:
-  courtconnect:
+  racketconnect:
     staging:
       +materialized: view
       +schema: staging

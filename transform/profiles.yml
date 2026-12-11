@@ -1,19 +1,19 @@
 # DuckDB is the only warehouse (ADR 0018; Snowflake retired 2026-10-14).
-courtconnect:
+racketconnect:
   target: duckdb
   outputs:
     duckdb:
       type: duckdb
-      path: courtconnect.duckdb   # relative to where you run dbt (repo root)
+      path: "{{ env_var('RACKETCONNECT_DB', env_var('COURTCONNECT_DB', 'racketconnect.duckdb')) }}"   # relative to where you run dbt (repo root)
       threads: 4
 
 
-# Read by the Elementary CLI (edr, .venv-edr) to find the observability tables dbt writes into the elementary schema; dbt itself uses `courtconnect` above.
+# Read by the Elementary CLI (edr, .venv-edr) to find the observability tables dbt writes into the elementary schema; dbt itself uses `racketconnect` above.
 elementary:
   target: default
   outputs:
     default:
       type: duckdb
-      path: "{{ env_var('COURTCONNECT_DB', 'courtconnect.duckdb') }}"   # edr runs dbt from its own folder: ingestion/observability_report.py passes an absolute path
+      path: "{{ env_var('RACKETCONNECT_DB', env_var('COURTCONNECT_DB', 'racketconnect.duckdb')) }}"   # edr runs dbt from its own folder: ingestion/observability_report.py passes an absolute path
       schema: elementary
       threads: 1

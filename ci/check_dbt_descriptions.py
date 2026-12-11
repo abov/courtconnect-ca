@@ -11,8 +11,8 @@ manifest = json.loads(Path("transform/target/manifest.json").read_text(encoding=
 missing = sorted(
     f"{n['resource_type']} {n['name']}"
     for n in manifest["nodes"].values()
-    if n["resource_type"] in ("model", "seed") and n.get("package_name") == "courtconnect" and not (n.get("description") or "").strip()
+    if n["resource_type"] in ("model", "seed") and n.get("package_name") == "racketconnect" and not (n.get("description") or "").strip()
 )
 if missing:
     sys.exit("No description in transform/models/schema.yml for:\n  " + "\n  ".join(missing))
-print(f"dbt descriptions ok: every model and seed is documented ({sum(1 for n in manifest['nodes'].values() if n['resource_type'] in ('model', 'seed') and n.get('package_name') == 'courtconnect')} checked)")
+print(f"dbt descriptions ok: every model and seed is documented ({sum(1 for n in manifest['nodes'].values() if n['resource_type'] in ('model', 'seed') and n.get('package_name') == 'racketconnect')} checked)")

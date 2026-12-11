@@ -31,9 +31,10 @@ from pathlib import Path
 
 import duckdb
 from rawdir import raw_path
+from dbfile import db_path
 
 ROOT = Path(__file__).resolve().parents[1]
-DB = ROOT / "courtconnect.duckdb"
+DB = db_path()
 EVENTS = ROOT / "docs" / "usage_events.csv"
 OUT = ROOT / "docs" / "recheck_queue.csv"
 

@@ -4,7 +4,7 @@
     python ingestion/goat_report.py             # last 28 days, markdown on stdout
     python ingestion/goat_report.py --days 7 --csv some.csv
 
-Read-only. Demand versus coverage joins the sport picks to `marts.mart_sport_gaps` in courtconnect.duckdb when that file exists.
+Read-only. Demand versus coverage joins the sport picks to `marts.mart_sport_gaps` in racketconnect.duckdb when that file exists.
 Counts are approximate (ad blockers and Do Not Track hide some visits) and directional only: docs/goat_analysis.md.
 """
 from __future__ import annotations
@@ -18,8 +18,9 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rawdir import raw_path  # noqa: E402
+from dbfile import db_path
 
-DB = Path(__file__).resolve().parent.parent / "courtconnect.duckdb"
+DB = db_path()
 SLUG = "regexp_replace(regexp_replace(lower({c}), '[^a-z0-9.]+', '-', 'g'), '^-+|-+$', '', 'g')"
 
 
@@ -90,7 +91,7 @@ def main() -> None:
             left join empties e on replace(e.path, 'event/empty-play/', '') = replace(p.path, 'event/sport-pick/', '')
             order by p.picks desc limit 20"""))
     else:
-        print("(courtconnect.duckdb not found: run `python ingestion/fresh_db.py` to add the coverage comparison.)")
+        print("(racketconnect.duckdb not found: run `python ingestion/fresh_db.py` to add the coverage comparison.)")
 
 
 if __name__ == "__main__":
