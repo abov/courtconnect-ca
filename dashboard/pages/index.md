@@ -8,7 +8,7 @@ select env, built_at, "commit", strftime(cast(usage_through as date), '%Y-%m-%d'
 
 > **{build[0].env} build** · built {build[0].built_at} · commit {build[0].commit} · usage data through {build[0].usage_through}
 
-[Map](https://abov.github.io/courtconnect-ca/) · **All dashboards** · [Data quality](https://abov.github.io/courtconnect-ca/dashboard/quality) · [Usage](https://abov.github.io/courtconnect-ca/dashboard/usage) · [Operations](https://abov.github.io/courtconnect-ca/dashboard/ops) · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Source](https://github.com/abov/courtconnect-ca)
+[Map](https://abov.github.io/racketconnect/) · **All dashboards** · [Data quality](https://abov.github.io/racketconnect/dashboard/quality) · [Usage](https://abov.github.io/racketconnect/dashboard/usage) · [Operations](https://abov.github.io/racketconnect/dashboard/ops) · [Hub](https://abov.github.io/racketconnect/hub.html) · [Source](https://github.com/abov/racketconnect)
 
 Three dashboards, each answering a different question.
 

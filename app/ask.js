@@ -33,7 +33,7 @@
   // Questions about the page the visitor is looking at (needs the map's context from the widget; without it they fall through to the normal routing).
   const VIEW = / (this view|in view|on screen|on the screen|on the map|am i looking at|i m looking at|you re looking at|this pin|this court|this place|this venue|this spot|this one|selected|around here|nearby|near me|close to me|closest to me|visible) /;
   const VIEW_THIS = / (am i looking at|i m looking at|this pin|this court|this place|this venue|this spot|this one|selected|open) /;
-  const PRODUCT_URL = {change: "https://github.com/abov/courtconnect-ca/issues/new?template=suggest-a-change.yml", event: "https://github.com/abov/courtconnect-ca/issues/new?template=report-an-event.yml", code: "https://github.com/abov/courtconnect-ca", ask: "https://github.com/abov/courtconnect-ca/issues/new"};
+  const PRODUCT_URL = {change: "https://github.com/abov/racketconnect/issues/new?template=suggest-a-change.yml", event: "https://github.com/abov/racketconnect/issues/new?template=report-an-event.yml", code: "https://github.com/abov/racketconnect", ask: "https://github.com/abov/racketconnect/issues/new"};
   const PRODUCT_CHIPS = ["What does confirmed mean?", "How do I add my club?", "Where does your data come from?", "Which states do you cover?"];
   // About RacketConnect itself. Every line repeats what the About card, README and llms.txt already say; nothing here is new policy.
   // [pattern, lines, link items, chips]

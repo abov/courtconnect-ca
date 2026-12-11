@@ -3,7 +3,7 @@
 RacketConnect is a static map of racket-sport venues (`app/`) built from public data by a Python and dbt pipeline. It has no accounts, no bookings or payments, and stores no personal data. What a flaw could do: put a wrong or hostile link or fact on the public map, leak a credential, or let an automated agent change data without the checks that should stop it.
 
 ## Reporting a vulnerability
-Use GitHub's private report: **Security tab, "Report a vulnerability"** (https://github.com/abov/courtconnect-ca/security/advisories/new). Please do not open a public issue or PR for a security problem, and do not put personal contact details in a report you want kept private beyond what GitHub already holds.
+Use GitHub's private report: **Security tab, "Report a vulnerability"** (https://github.com/abov/racketconnect/security/advisories/new). Please do not open a public issue or PR for a security problem, and do not put personal contact details in a report you want kept private beyond what GitHub already holds.
 
 This is a one-person project run partly by AI agents, so there is no bug bounty and no guaranteed response time. The aim is to acknowledge a report within 7 days and fix or explain within 30. Reports are credited unless you ask otherwise.
 

@@ -173,7 +173,7 @@ select sum(facts) as facts, sum(facts) filter (where outcome = 'agree') as agree
 from courtconnect.reader_outcomes
 ```
 
-[Map](https://abov.github.io/courtconnect-ca/) · [How it's built](https://abov.github.io/courtconnect-ca/how-its-built.html) · **Data quality** · [All dashboards](https://abov.github.io/courtconnect-ca/dashboard/) · [Usage](https://abov.github.io/courtconnect-ca/dashboard/usage) · [Operations](https://abov.github.io/courtconnect-ca/dashboard/ops) · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Run history](https://abov.github.io/courtconnect-ca/run-history.html) · [Ask](https://abov.github.io/courtconnect-ca/?ask) · [Source](https://github.com/abov/courtconnect-ca)
+[Map](https://abov.github.io/racketconnect/) · [How it's built](https://abov.github.io/racketconnect/how-its-built.html) · **Data quality** · [All dashboards](https://abov.github.io/racketconnect/dashboard/) · [Usage](https://abov.github.io/racketconnect/dashboard/usage) · [Operations](https://abov.github.io/racketconnect/dashboard/ops) · [Hub](https://abov.github.io/racketconnect/hub.html) · [Run history](https://abov.github.io/racketconnect/run-history.html) · [Ask](https://abov.github.io/racketconnect/?ask) · [Source](https://github.com/abov/racketconnect)
 
 How complete the RacketConnect data is. Counts only; no venue details are shown.
 
@@ -388,4 +388,4 @@ Some sports share one number because they are assumed to be playable on tennis c
 
 ## How it is made
 
-Built with Evidence.dev from the project's own checks. See [How it's built](https://abov.github.io/courtconnect-ca/how-its-built.html) and the [source code](https://github.com/abov/courtconnect-ca).
+Built with Evidence.dev from the project's own checks. See [How it's built](https://abov.github.io/racketconnect/how-its-built.html) and the [source code](https://github.com/abov/racketconnect).

@@ -93,7 +93,7 @@
         row.replaceChildren(el("span", {class: "askfb"}, sent
           ? "Sent, thank you. We read these to improve answers, but we can't reply. Want a reply? Ask on GitHub below."
           : "Couldn't send from here (analytics is off or blocked). Ask us on GitHub instead."));
-        if (!sent) { const a = el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new", target: "_blank", rel: "noopener noreferrer"}, " Ask on GitHub"); row.appendChild(a); }
+        if (!sent) { const a = el("a", {href: "https://github.com/abov/racketconnect/issues/new", target: "_blank", rel: "noopener noreferrer"}, " Ask on GitHub"); row.appendChild(a); }
       });
       row.appendChild(b);
       add(row);

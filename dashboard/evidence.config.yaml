@@ -1,6 +1,6 @@
 # Served from the project Pages site under /dashboard/ (.github/workflows/pages.yml).
 deployment:
-  basePath: /courtconnect-ca/dashboard
+  basePath: /racketconnect/dashboard
 
 appearance:
   default: system

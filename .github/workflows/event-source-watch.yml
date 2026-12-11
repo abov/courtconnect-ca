@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   watch:
-    if: github.repository == 'abov/courtconnect-ca'
+    if: github.repository == 'abov/racketconnect'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

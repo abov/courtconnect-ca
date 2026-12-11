@@ -1,5 +1,7 @@
 # Cloudflare Pages move (parked backup)
 
+
+Note 2026-12-11: the repo and Pages path become `racketconnect` (ADR 0052); every `/courtconnect-ca/` path below would read `/racketconnect/`.
 Status: **parked 2026-12-08, not in use.** Owner decision 2026-12-08: the move was too cumbersome. The repo stays public and GitHub Pages (<https://abov.github.io/courtconnect-ca/>) is the one live site. This page keeps what is needed to bring Cloudflare back if we ever switch again.
 
 ## Why we looked at it

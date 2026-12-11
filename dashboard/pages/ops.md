@@ -41,14 +41,14 @@ select
 ```
 
 ```sql prs_attention
-select '#' || cast(number as integer) as pr, 'https://github.com/abov/courtconnect-ca/pull/' || cast(number as integer) as pr_url, kind as branch_kind, author_type as by, checks,
+select '#' || cast(number as integer) as pr, 'https://github.com/abov/racketconnect/pull/' || cast(number as integer) as pr_url, kind as branch_kind, author_type as by, checks,
   failing_checks, mergeable_state as merge_state, round(cast(age_hours as double), 1) as age_hours, round(cast(idle_hours as double), 1) as idle_hours
 from ${open_prs} where cast(needs_attention as integer) = 1
 order by case checks when 'failing' then 0 else 1 end, cast(age_hours as double) desc
 ```
 
 ```sql open_prs_all
-select '#' || cast(number as integer) as pr, 'https://github.com/abov/courtconnect-ca/pull/' || cast(number as integer) as pr_url, kind as branch_kind, author_type as by, checks,
+select '#' || cast(number as integer) as pr, 'https://github.com/abov/racketconnect/pull/' || cast(number as integer) as pr_url, kind as branch_kind, author_type as by, checks,
   mergeable_state as merge_state, round(cast(age_hours as double), 1) as age_hours, round(cast(idle_hours as double), 1) as idle_hours
 from ${open_prs} order by cast(age_hours as double) desc
 ```
@@ -121,7 +121,7 @@ select label, count(*) as issues from (
 ```
 
 ```sql oldest_issues
-select '#' || cast(number as integer) as issue, 'https://github.com/abov/courtconnect-ca/issues/' || cast(number as integer) as issue_url, labels,
+select '#' || cast(number as integer) as issue, 'https://github.com/abov/racketconnect/issues/' || cast(number as integer) as issue_url, labels,
   round(cast(age_days as double), 1) as age_days, round(cast(idle_days as double), 1) as idle_days, comments
 from ${open_issues} order by cast(age_days as double) desc limit 10
 ```
@@ -195,7 +195,7 @@ from ${sla_rows}
 
 > **{build[0].env} build** · built {build[0].built_at} · commit {build[0].commit} · GitHub data read {meta[0].generated_at}
 
-[Map](https://abov.github.io/courtconnect-ca/) · [Data quality](https://abov.github.io/courtconnect-ca/dashboard/quality) · [All dashboards](https://abov.github.io/courtconnect-ca/dashboard/) · [Usage](https://abov.github.io/courtconnect-ca/dashboard/usage) · **Operations** · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Source](https://github.com/abov/courtconnect-ca)
+[Map](https://abov.github.io/racketconnect/) · [Data quality](https://abov.github.io/racketconnect/dashboard/quality) · [All dashboards](https://abov.github.io/racketconnect/dashboard/) · [Usage](https://abov.github.io/racketconnect/dashboard/usage) · **Operations** · [Hub](https://abov.github.io/racketconnect/hub.html) · [Source](https://github.com/abov/racketconnect)
 
 How the project is run, not what it holds: open pull requests and issues, workflow health, and how fast work flows through. It is read from GitHub when the page is built (every push to main that touches the dashboard, and daily), so "now" means "at the build time above". Only numbers, ages, labels and check names appear; no titles, bodies or people.
 
@@ -318,7 +318,7 @@ No open PRs.
 <BigValue data={flow_totals} value=venues_json_share title="Touched venues.json" fmt=pct0 />
 <BigValue data={flow_totals} value=conflict_share title="Merge or rebase commits" fmt=pct0 />
 
-Over the {meta[0].window_days} days read ({flow_totals[0].days} days with a merge). Bots opened {flow_totals[0].bot} of the {flow_totals[0].merged}. "Merge or rebase commits" is inferred from commit headlines because GitHub does not record conflicts. `venues.json` is the one generated file every PR can collide on, so a high share of both is the collision bottleneck ([ops_metrics.md](https://github.com/abov/courtconnect-ca/blob/main/docs/ops_metrics.md)).
+Over the {meta[0].window_days} days read ({flow_totals[0].days} days with a merge). Bots opened {flow_totals[0].bot} of the {flow_totals[0].merged}. "Merge or rebase commits" is inferred from commit headlines because GitHub does not record conflicts. `venues.json` is the one generated file every PR can collide on, so a high share of both is the collision bottleneck ([ops_metrics.md](https://github.com/abov/racketconnect/blob/main/docs/ops_metrics.md)).
 
 <BarChart data={flow_daily} x=day y=merged series=by type=stacked title="PRs merged per day" />
 
@@ -394,11 +394,11 @@ No open issues.
 ## Planning from this page
 
 - **Blocked now:** the first two tables. Anything there is the next thing to unblock.
-- **Chronic friction:** a rising `venues.json` share or merge-commit share means more time lost to conflicts; the fix is fewer PRs touching the generated file (the export-release change in [export_workflow.md](https://github.com/abov/courtconnect-ca/blob/main/docs/export_workflow.md)).
+- **Chronic friction:** a rising `venues.json` share or merge-commit share means more time lost to conflicts; the fix is fewer PRs touching the generated file (the export-release change in [export_workflow.md](https://github.com/abov/racketconnect/blob/main/docs/export_workflow.md)).
 - **Slow or flaky workflows:** compare median and p90 minutes and the failure rate on main; a workflow that fails in a row on main blocks everything behind it.
 - **Reliability of unattended jobs:** "stale" means a scheduled job missed its window; the refresh watchdog and weekly audit are meant to catch this, but nothing pages you.
 
 ## About these numbers
 
 - Source: GitHub REST API via `ingestion/export_ops_data.py`; definitions and limits in `docs/ops_metrics.md` and `dashboard/README.md`.
-- Not covered: Claude token cost and session activity (local logs only, `make agent-activity`), build-step timings inside dbt (`make ops-metrics`), and data health ([data quality page](https://abov.github.io/courtconnect-ca/dashboard/quality), Elementary).
+- Not covered: Claude token cost and session activity (local logs only, `make agent-activity`), build-step timings inside dbt (`make ops-metrics`), and data health ([data quality page](https://abov.github.io/racketconnect/dashboard/quality), Elementary).

@@ -25,7 +25,7 @@ EXTRACT_MAX_DAYS = 30      # 35-day freshness SLA: warn before it breaches
 EVENT_CHECK_MAX_DAYS = 14  # "oldest upcoming-event check" SLA
 PR_WAIT_HOURS = 24
 ISSUE_WAIT_DAYS = 14
-DATA_REPO = "abov/courtconnect-ca raw-data release"
+DATA_REPO = "abov/racketconnect raw-data release"
 DATA_REPO_SLACK_HOURS = 1  # ignore a data-repo push made just before the files were last touched
 CHAIN_MAX_DAYS = 20        # ADR 0019: alert if no scheduled-chain PR in 20 days
 OWNER_CALL = re.compile(r"owner (call|decision|ruling)\b|ask the owner|owner to (give|decide|confirm)", re.I)
@@ -204,7 +204,7 @@ def data_repo_items():
         return []
     newest = max(files, key=lambda f: f.stat().st_mtime)
     local = datetime.fromtimestamp(newest.stat().st_mtime, timezone.utc)
-    data = gh_json(["api", "repos/abov/courtconnect-ca/releases/tags/raw-data"])
+    data = gh_json(["api", "repos/abov/racketconnect/releases/tags/raw-data"])
     try:
         pushed = datetime.fromisoformat(max(a["updated_at"] for a in data["assets"]).replace("Z", "+00:00"))
     except (TypeError, KeyError, ValueError):

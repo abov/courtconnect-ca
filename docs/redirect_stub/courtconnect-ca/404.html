@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found</title>
+<link rel="canonical" href="https://abov.github.io/racketconnect/">
+<script>
+// Keep the sub-path, query string and #hash: /courtconnect-ca/a/b?x=1#y -> /racketconnect/a/b?x=1#y
+(function () {
+  if (!/^\/courtconnect-ca(\/|$)/.test(location.pathname)) return;
+  var rest = location.pathname.replace(/^\/courtconnect-ca\/?/, "");
+  location.replace("https://abov.github.io/racketconnect/" + rest + location.search + location.hash);
+})();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 16px">
+<h1>Page not found</h1>
+<p>If you followed an old CourtConnect link: the map now lives at <a href="https://abov.github.io/racketconnect/">abov.github.io/racketconnect</a>. You should be taken there in a moment.</p>
+</body>
+</html>

@@ -9,12 +9,12 @@ Decisions are in `docs/decisions/` (numbered ADRs, one file each, status in its 
 - `make build-changed`   only what changed since the last good build, plus downstream (`ingestion/build_changed.py`; no `make` in Git Bash: run the script; `--full` or `--dry-run`). For seed, model, macro and test edits. After loading raw data it cannot see the change: run `--full`. CI and the last check before a PR are the full build.
 - `make app-data`   export `app/data/venues.json` and its uncommitted split `map.json` + `details.json`, which the map loads; `make app` serves it at localhost:8765. Commit `venues.json` for a new region/sport, a new watch event, social series, racket vacation or `sport_also_played` row (CI `ci/check_export_fresh.py` fails without it), or when it must be live today. Other seed/model PRs skip it: `export-venues.yml` re-exports twice a day and opens a PR, so the map can trail main by up to 12 h (`docs/export_workflow.md`).
 - `make extract` / `make load`   refresh raw data (extract ~15 min; don't run unless asked)
-- `dashboard` skill: usage and data-quality dashboards, production links and the local run (`cd dashboard && npm run dev`, then `localhost:3000/courtconnect-ca/dashboard/usage`)
+- `dashboard` skill: usage and data-quality dashboards, production links and the local run (`cd dashboard && npm run dev`, then `localhost:3000/racketconnect/dashboard/usage`)
 - `make check-pages`   verified pages that changed or vanished since the last look (no model); recheck only those
 
 ## Rules
 - NEVER read, print or commit `.env` (credentials; a hook blocks it). `.env.example` shows the keys.
-- Never put the owner's email or any personal contact in request headers, query strings or forms sent to outside services (geocoders, APIs, scrapers). Identify requests with the project contact only: `User-Agent: racketconnect/0.1 (+https://github.com/abov/courtconnect-ca)`.
+- Never put the owner's email or any personal contact in request headers, query strings or forms sent to outside services (geocoders, APIs, scrapers). Identify requests with the project contact only: `User-Agent: racketconnect/0.1 (+https://github.com/abov/racketconnect)`.
 - Never hand-edit `transform/seeds/all_racquet.csv`: the Google Sheet is the source, `make sync-sports` overwrites it. Run `make sync-sports` at every project sync (twice a month, `docs/monthly_refresh.md` step 2) and carry renames/new sports through seeds, scripts and the app.
 - Data edits go in seeds, then `make build`. Rows that assert a fact keep `evidence` + `verified_on`; the seed list and per-seed keys (`manual_venues`, `venue_actions`, `watch_events` (https only), `place_sport_overrides`, `sport_aliases`, `closed_places`, `venue_court_counts`, `venue_setting`, `venue_surface`, ...) are in `docs/working_practices.md`.
 - DuckDB only (ADR 0018): keep the existing `adapter.dispatch` macros, don't add engine-specific SQL without need.

@@ -2,5 +2,5 @@
 A fork sets RACKETCONNECT_USER_AGENT (the old COURTCONNECT_USER_AGENT still works) to its own project name and public URL (docs/fork_guide.md)."""
 import os
 
-USER_AGENT = os.environ.get("RACKETCONNECT_USER_AGENT") or os.environ.get("COURTCONNECT_USER_AGENT") or "racketconnect/0.1 (+https://github.com/abov/courtconnect-ca)"
+USER_AGENT = os.environ.get("RACKETCONNECT_USER_AGENT") or os.environ.get("COURTCONNECT_USER_AGENT") or "racketconnect/0.1 (+https://github.com/abov/racketconnect)"
 HEADERS = {"User-Agent": USER_AGENT}
