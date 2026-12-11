@@ -32,7 +32,7 @@ The owner wants RacketConnect to lean social: besides finding a court or an even
 - Leagues need a new seed kind and a research pass; days on existing series need a fill pass. Both are data work, not app work.
 
 ## Phases (later builds)
-1. Leagues pass and weekday fill on social series (separate session).
+1. Leagues pass and weekday fill on social series (separate session). Leagues partly done (2026-12-11): CA, WA, OR and MX rows exist; Texas pickleball added 2 (Pickle Lab, The Woodlands). Remaining: other Texas, AZ, NV and western-state leagues; Pickleball Social (Houston) leagues; recheck Pickle Mania and Falls Town Courts.
 2. Dashboard "Most viewed" section (built 2026-12-11: usage page, city and sport-in-city, 30 days, 20-open threshold flag).
 3. Question flow: social-first ordering and the "Popular" tag (with ADR 0046/0047 builds).
 4. Invitations: A is the rule now (no work). B ("Start one" kit) after the beta or next year, not before. C not planned.
