@@ -273,7 +273,7 @@
   },
   {
    "date": "2026-12-11",
-   "pr": null,
+   "pr": 1391,
    "class": "R3",
    "gates": "scorecard 4/8 SLAs; coverage report script error (duckdb fetchone); regression check skipped; refresh_diff allowlist (setting_buckets_trend.csv); others pass",
    "outcome": "open",
