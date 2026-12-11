@@ -61,7 +61,15 @@ POINTS = [
     (32.70, -103.14, "NM"),       # Hobbs, near the Texas line
     (35.17, -103.72, "NM"),       # Tucumcari
     (33.81, -109.31, "AZ"),       # near Springerville, Arizona (NM line)
-    (37.17, -104.50, None),       # Trinidad, Colorado
+    (37.17, -104.50, "CO"),       # Trinidad, Colorado
+    (39.74, -104.99, "CO"),       # Denver
+    (40.01, -105.27, "CO"),       # Boulder
+    (38.83, -104.82, "CO"),       # Colorado Springs
+    (40.59, -105.08, "CO"),       # Fort Collins, near the Wyoming line
+    (39.06, -108.55, "CO"),       # Grand Junction, near the Utah line
+    (37.28, -107.88, "CO"),       # Durango, near the New Mexico line
+    (41.14, -104.82, None),       # Cheyenne, Wyoming
+    (40.52, -101.65, None),       # Imperial, Nebraska, east of the Colorado line
     (36.80, -114.07, "NV"),       # Mesquite, Nevada, on the Arizona line
     (34.85, -114.61, "CA"),       # Needles, California, across the river from Arizona
     (32.5150, -117.0382, "MX"),   # Tijuana
