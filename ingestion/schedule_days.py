@@ -26,7 +26,7 @@ _ALL = 0b1111111
 _DAILY = re.compile(r"\b(daily|every day|every night|seven days a week|7 days a week|7 days)\b", re.I)
 _MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
 _BAD = re.compile(r"\b(closed|starting|beginning|until|season|summer|winter|peak|mid-|e\.g\.|garbled|vary|varies|changes|most|almost|calendar|inferred|reported)\b|\bdays?\b[^;.]{0,30}\bnot\b|\blisted\b|\bexcept\b(?!\s+(?:" + "|".join(p for _, p in _NAMES) + r")\b)|\b" + _MONTH + r"\b(?!\s*$)", re.I)
-_START = re.compile(r"^\s*(?:(?:" + "|".join(p for _, p in _NAMES) + r")\b|daily\b|every (?:day|night)\b)", re.I)
+_START = re.compile(r"^\s*(?:weekdays?\b|weekends?\b|(?:" + "|".join(p for _, p in _NAMES) + r")\b|daily\b|every (?:day|night)\b)", re.I)
 
 
 _ABBR = re.compile(r"\b[MTWFS]\s*/\s*[MTWFSh]\b")   # "M/W/F": initials are not read, so the whole text is unknown
@@ -34,6 +34,8 @@ _ABBR = re.compile(r"\b[MTWFS]\s*/\s*[MTWFSh]\b")   # "M/W/F": initials are not 
 
 def _clean(text: str) -> str:
     t = re.sub(r"\(fall \d{4} schedule; changes by season\)", "", text, flags=re.I)   # the standard seasonal footnote is not a rule change
+    t = re.sub(r"\bweekdays\b", "Mon-Fri", t, flags=re.I)   # "Weekdays" = Monday to Friday, "weekends" = Saturday and Sunday
+    t = re.sub(r"\bweekends\b", "Sat-Sun", t, flags=re.I)
     return re.sub(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\s*-\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:,? \d{4})?,?( subject to change:)?", "", t, flags=re.I)   # "Aug 24 - Dec 31 2026" season prefix
 
 
@@ -43,8 +45,6 @@ def weekday_mask(text: str | None) -> int | None:
     t = _clean(text)
     if not _START.match(t) or _ABBR.search(t) or _BAD.search(t) or ";" in t and _DAILY.search(t):
         return None   # only a listing that opens with its days, free of dates, seasons and hedges, is read; anything else is "day not listed"
-    if re.search(r"\bweekdays?\b", t, re.I) or re.search(r"\bweekends?\b", t, re.I):
-        return None   # grouped words are not expanded: unknown beats a guess
     hits = [(m.start(), m.end(), next(i for i in range(7) if m.group(f"d{i}"))) for m in _TOKEN.finditer(t)]
     if _DAILY.search(t):
         m = re.search(r"\bexcept\s+(\w+)", t, re.I)
