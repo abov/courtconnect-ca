@@ -1915,6 +1915,7 @@ function renderList() {
         link ? el("a", {class: "btn", href: link, target: "_blank", rel: "noopener noreferrer", "data-kind": s.g ? "signup" : "details", text: s.g ? "Sign up (organiser's site)" : "Details (organiser's site)"}) : null)));
     }
     if (games.length > 3) { const more = el("button", {type: "button", text: "All " + games.length + " games and leagues in view"}); more.addEventListener("click", () => setMode("watch")); ul.append(el("li", {class: "empty"}, more)); }
+    if (!games.length) ul.append(el("li", {class: "empty"}, el("p", {class: "meta", text: "No games or leagues listed here yet; venues below."})));   // honest empty state: say so, still list venues
   }
   for (const v of top) {
     const wall = isWall(v);
