@@ -93,12 +93,11 @@ const FILTERS = {
   free:{t:"Cost", chips:["Free only"], multi:true},
   opennow:{t:"Open now", chips:["Only posted hours"], multi:true}
 };
-// Side blurbs (proposal): small, optional, one per spot. "n" in the first one is the count of rows in all_racquet.csv (84 on 2026-12-11); the real build reads it, never hardcodes it.
+// Side blurbs (proposal): small, optional, one per spot. The first says "80+" (owner 2026-12-11): all_racquet.csv lists 84, there may be more, and we have no record of their rules, so we round down.
 // Every blurb states only what we can back; none claims availability, counts of players or game times.
-const SPORT_COUNT = 84;
 const BLURBS = {
-  welcome:{t:"Did you know?", x:"There are " + SPORT_COUNT + " registered racket and paddle sports. Want to see which ones you can play in your area, or browse them all?",
-    acts:[["What can I play near me?", "opens the map on sports that have a listed venue near your location (asks for location or a city first)"], ["Show me all " + SPORT_COUNT, "opens the sports list with a one-line description of each (the Blurb column of the sports sheet)"]]},
+  welcome:{t:"Did you know?", x:"There are 80+ racket and paddle sports. Want to see which ones you can play in your area, or browse them all?",
+    acts:[["What can I play near me?", "opens the map on sports that have a listed venue near your location (asks for location or a city first)"], ["Show me them all", "opens the sports list with a one-line description of each (the Blurb column of the sports sheet)"]]},
   practice:{t:"Good to know", x:"Lessons and clinics are listed only where the venue's own page says so. If your sport is missing, try the venue's page or call: we link out and take no bookings."},
   "practice.wall":{t:"Did you know?", x:"A hitting wall lets you practise alone with no partner and no court booking. Tennis, squash and pickleball all use them."},
   "set.size":{t:"Did you know?", x:"A tennis court is large enough to be lined for two pickleball courts. That is why so many pickleball players start on tennis courts."},
