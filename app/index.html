@@ -396,6 +396,10 @@ try { if (!location.hash.slice(1) && !location.search && localStorage.getItem("c
 // Start the pin data download now, alongside the map library, not after it. map.json holds what pins, list, search and filters need;
 // details.json (addresses, links, notes) follows once the map shows (ingestion/split_app_data.py). null = not there: fall back to venues.json.
 window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+// "Popular on RacketConnect" (ADR 0048): city / sport-in-city venue-open counts over the last 30 days, written by ingestion/popular_views.py with only the
+// entries at or above its threshold, rounded down. Empty or missing = no tag anywhere. Views of a place, not play and not "busy".
+window.CC_POPULAR = null;
+fetch("data/popular.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(j => { window.CC_POPULAR = j; }).catch(() => null);
 </script>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 </head>
@@ -695,6 +699,17 @@ function track(name, title) {
 function trackD(name, detail) { track(name + "/" + String(detail).toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40), detail); }
 // Demand signal for docs/court_usage_plan.md: WHEN (weekday + part of day on the visitor's own clock), WHERE (the opened venue's city, never the venue
 // or the visitor) and which sport filter was on. These count looks at a place, not play: they say when and where interest peaks, nothing about who.
+// Tag text for a venue's city (or the active sport in that city), or "" below the threshold. Same keys as the demand events above.
+function popularTip(v) {
+  const p = window.CC_POPULAR;
+  if (!p || !v.c) return "";
+  const sp = state.sport >= 0 && sports[state.sport] ? sports[state.sport] : null;
+  const ns = sp ? p.sport_cities && p.sport_cities[(sp.n + " " + v.c).toLowerCase()] : 0;
+  const nc = p.cities && p.cities[(v.c + " " + (v.r || "")).toLowerCase()];
+  const n = ns || nc;
+  if (!n) return "";
+  return "Popular on RacketConnect: " + n + "+ venue views" + (ns ? " for " + sp.n : "") + " in " + v.c + " in the last " + p.days + " days (views, not players or how busy it is; some visits are hidden by ad blockers).";
+}
 function trackDemand(v) {
   try {
     const d = new Date(), h = d.getHours();
@@ -1531,6 +1546,7 @@ function venueNode(v) {
     more.push(CONFIRM[v.cf] + (v.cd ? " (" + v.cd + ")" : "") + (v.cn ? " · " + (v.cf === "r" ? v.cn + (v.cn === 1 ? " confirmation" : " confirmations") + " waiting for review" : "confirmed by " + v.cn + (v.cn === 1 ? " person" : " people")) : "") + (v.rn ? " · reported by " + v.rn + (v.rn === 1 ? " person" : " people") : "") + ".");
   }
   if (v.up) badges.push(el("span", {class: "badge warn", text: v.up}));
+  if (popularTip(v)) badges.push(el("span", {class: "badge c", text: "Popular on RacketConnect", title: popularTip(v)}));
   if (v.xu) badges.push(el("span", {class: "badge warn", text: "Public access not confirmed"}));
   head.append(el("div", {}, ...badges));
   if (v.up) {
@@ -1894,7 +1910,7 @@ function renderList() {
         metaLine([tag("ev", v.hw.t.map(t => wallTypeLabel(v.hw, t)).join(", ")), wallAccess(v.hw) === "restricted" ? tag("warn", "Restricted access") : tag("", wallAccess(v.hw) === "public" ? "Public" : "Access not known")], [distLabel(v), v.c, v.hw.sp.join(", ")]))
       : el("button", {type: "button", class: "q" + v.q},
         el("div", {class: "nm", translate: v.n ? "no" : "yes"}, venueIcons(v), document.createTextNode(v.n || "Unnamed courts" + (v.c ? " in " + v.c : ""))),
-        metaLine([tag(v.q, QSHORT[v.q], QTIP[v.q]), v.up ? tag("warn", v.up) : null, dayOn() ? tag("", accessWord(v)) : null, dayOn() && !listsDays(v, state.sport) ? tag("warn", "Days not listed") : null], [distLabel(v), v.c, noPrograms() ? "" : v.ac && v.ac.some(a => a[0] !== "social") ? "Join online" : v.o ? "Offers lessons/play" : "", sportLine(v)]));
+        metaLine([tag(v.q, QSHORT[v.q], QTIP[v.q]), v.up ? tag("warn", v.up) : null, popularTip(v) ? tag("p", "Popular on RacketConnect", popularTip(v)) : null, dayOn() ? tag("", accessWord(v)) : null, dayOn() && !listsDays(v, state.sport) ? tag("warn", "Days not listed") : null], [distLabel(v), v.c, noPrograms() ? "" : v.ac && v.ac.some(a => a[0] !== "social") ? "Join online" : v.o ? "Offers lessons/play" : "", sportLine(v)]));
     btn.addEventListener("click", () => showVenue(v, true));
     ul.append(el("li", {}, btn));
   }

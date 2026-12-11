@@ -34,5 +34,5 @@ The owner wants RacketConnect to lean social: besides finding a court or an even
 ## Phases (later builds)
 1. Leagues pass and weekday fill on social series (separate session).
 2. Dashboard "Most viewed" section (built 2026-12-11: usage page, city and sport-in-city, 30 days, 20-open threshold flag).
-3. Question flow: social-first ordering and the "Popular" tag (with ADR 0046/0047 builds).
+3. Popular tag built 2026-12-11: `ingestion/popular_views.py` writes `app/data/popular.json` (city and sport-in-city, 30 days, 20+ opens, rounded down; refreshed weekly by `usage-refresh.yml`); the map shows "Popular on RacketConnect" on list rows and the venue panel. City level only, no per-venue count. Remaining: question-flow social-first ordering (with ADR 0046/0047 builds).
 4. Invitations: A is the rule now (no work). B ("Start one" kit) after the beta or next year, not before. C not planned.

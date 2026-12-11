@@ -3,7 +3,7 @@ name: usage-refresh
 # docs/usage_daily.csv and docs/usage_events.csv, which mart_usage_metrics and the dashboard read.
 #   - schedule / by hand: opens a PR for dbt-build to check and the session or a person to merge. Nothing here pushes to main or merges.
 #   - needs the GOATCOUNTER_API_TOKEN repo secret; without it the run stops with a notice.
-# Counts and dates only (ADR 0013). Only the two usage CSVs may change; a guard fails the run otherwise.
+# Counts and dates only (ADR 0013). Only the two usage CSVs and app/data/popular.json may change; a guard fails the run otherwise.
 on:
   schedule:
     - cron: '0 15 * * 1'   # Mondays 15:00 UTC; clear of the 1st/15th refresh chain
@@ -35,21 +35,22 @@ jobs:
           export COURTCONNECT_DATA_DIR="$RUNNER_TEMP"   # the runner context is not available in job-level env
           python ingestion/extract_goatcounter.py --days 60
           python ingestion/usage_daily.py
+          python ingestion/popular_views.py
       - name: Guard - only the two usage CSVs changed
         run: |
-          other=$(git status --porcelain | grep -v -E ' docs/usage_(daily|events)\.csv$' || true)
+          other=$(git status --porcelain | grep -v -E ' (docs/usage_(daily|events)\.csv|app/data/popular\.json)$' || true)
           if [ -n "$other" ]; then echo "::error::unexpected changes: $other"; exit 1; fi
       - name: Open the pull request
         if: github.event_name != 'pull_request'
         run: |
-          if git diff --quiet -- docs/usage_daily.csv docs/usage_events.csv; then echo "No new counts; no PR."; exit 0; fi
+          if git diff --quiet -- docs/usage_daily.csv docs/usage_events.csv app/data/popular.json; then echo "No new counts; no PR."; exit 0; fi
           day=$(date -u +%Y-%m-%d)
           branch="usage/refresh-$day-$GITHUB_RUN_ID"
           last=$(tail -1 docs/usage_daily.csv | cut -d, -f1)
           git config user.name "courtconnect-bot"
           git config user.email "actions@users.noreply.github.com"
           git checkout -b "$branch"
-          git add docs/usage_daily.csv docs/usage_events.csv
+          git add docs/usage_daily.csv docs/usage_events.csv app/data/popular.json
           git commit -m "Usage counts refreshed through $last (weekly)"
           git push origin "$branch"
           # An older usage PR still open is superseded: this run re-pulled the same window.

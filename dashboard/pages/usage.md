@@ -305,7 +305,7 @@ Which venue cities visitors opened, and the visitor's weekday and part of day. T
 
 ## Most viewed (last 30 days)
 
-Venue cities, and sport-in-city pairs, whose venues visitors opened most in the 30 days to the latest counted day (ADR 0048). These are **views, not play and not "busy"**: aggregate GoatCounter counts only, nothing about individual visitors, and ad blockers hide some visits. "Popular" is yes only at 20 or more opens in the window, the threshold the map would use for a "Popular on RacketConnect" tag (not built yet); below it a few clicks must not make a place look busy.
+Venue cities, and sport-in-city pairs, whose venues visitors opened most in the 30 days to the latest counted day (ADR 0048). These are **views, not play and not "busy"**: aggregate GoatCounter counts only, nothing about individual visitors, and ad blockers hide some visits. "Popular" is yes only at 20 or more opens in the window, the threshold the map uses for its "Popular on RacketConnect" tag (`ingestion/popular_views.py`); below it a few clicks must not make a place look busy.
 
 {#if most_viewed_city.length > 0}
 
