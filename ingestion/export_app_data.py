@@ -58,6 +58,7 @@ from overpass import region_at
 from schedule_days import weekday_mask, weekly_slots
 
 OUT = Path("app/data/venues.json")
+HOLDBACK = Path(__file__).resolve().parent / "link_holdback.txt"   # domains whose website link is not published yet (batched by ci/check_new_links.py's 50-domain limit)
 QUALITY = {"court_name": "c", "operator": "c", "manual": "c", "places_directory": "p", "enclosing_feature": "i", "unnamed": "u"}
 SOURCE = {"osm": "o", "osm+places": "b", "places_only": "p", "manual": "m"}
 OFFER_CODES = {"open_play": "O", "clinics": "C", "private_lessons": "L", "group_classes": "G", "drop_in": "D", "tournaments": "T",
@@ -387,6 +388,10 @@ def main() -> None:
             if opening[vid][0].startswith("Reported"):
                 v["ul"] = 1                      # only a directory / press listing says it is coming: lighter pin, softer caveat
         out_venues.append(v)
+    held = {l.split("#")[0].strip().lower() for l in HOLDBACK.read_text(encoding="utf-8").splitlines()} - {""} if HOLDBACK.exists() else set()
+    for v in out_venues:   # last step, so nothing derived from the site (lesson-likely, confidence) changes; the pin stays, only the link waits
+        if v["w"] and re.sub(r"^www\.", "", re.sub(r"^\w+://", "", v["w"].strip().lower()).split("/")[0].split("?")[0]) in held:
+            v["w"] = ""
     out_venues.sort(key=lambda v: (v["y"], v["x"], v["i"]))   # id last: pins on the same spot keep one stable order, so the diff stays small
 
     def zone_at(lat, lon):

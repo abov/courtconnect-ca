@@ -1,6 +1,6 @@
 # RacketConnect
 
-A free map of places to play every racket sport: tennis, pickleball, padel, squash, badminton, table tennis and more. It covers California, Nevada, Oregon, Washington, Idaho, Utah, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico.
+A free map of places to play every racket sport: tennis, pickleball, padel, squash, badminton, table tennis and more. It covers California, Nevada, Oregon, Washington, Idaho, Utah, Colorado, Arizona, New Mexico, Texas, Hawaii, British Columbia and parts of Mexico.
 
 **[Open the live map](https://abov.github.io/courtconnect-ca/)**
 
