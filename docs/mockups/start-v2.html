@@ -68,7 +68,7 @@ const TREE = {
       group:{label:"Group lessons, clinics & camps", f:["sport","where","date"], note:"Only what venues list; dates only where the venue gives them."},
       wall:{label:"Solo: find hitting walls", f:["sport","where","free","lit"], note:"Walls are venues (ADR 0032)."}}},
   set:      {label:"Play a set game", sub:"You already have the group or the game", f:["sport","where"], opts:{
-      players:{label:"Find players for my set game", f:["sport","where","day","series"], note:"We list venues, groups and series that run open play. We do not list individual players."},
+      players:{label:"Find players for my set game", f:["sport","where","day","series"], note:"Shows every find-players app we list for the sport (the same ones as Find people to play on the map), then player groups, series and venues. We list no individual players."},
       games:{label:"Find set games that need players", f:["sport","where","day","date","series"], note:"We list series and leagues with a link to the organiser. We do not list individual games."},
       book:{label:"Book my own court", f:["sport","where","setting","surface","lit","free","opennow"], note:"Booking links out. No live availability."},
       size:{label:"Find court sizes for personal games", f:["sport","where","size","setting"], note:"Uses the existing Find by court size (what fits inside the court)."}}},
@@ -97,14 +97,14 @@ const FILTERS = {
 // Every blurb states only what we can back; none claims availability, counts of players or game times.
 const BLURBS = {
   welcome:{t:"Did you know?", x:"There are 80+ racket and paddle sports. Want to see which ones you can play in your area, or browse them all?",
-    acts:[["What can I play near me?", "opens the map on sports that have a listed venue near your location (asks for location or a city first)"], ["Show me them all", "opens the sports list with a one-line description of each (the Blurb column of the sports sheet)"]]},
+    acts:[["What can I play near me?", "", "near"], ["Show me them all", "", "sports"]]},
   practice:{t:"Good to know", x:"Lessons and clinics are listed only where the venue's own page says so. If your sport is missing, try the venue's page or call: we link out and take no bookings."},
   "practice.wall":{t:"Did you know?", x:"A hitting wall lets you practise alone with no partner and no court booking. Tennis, squash and pickleball all use them."},
   "set.size":{t:"Did you know?", x:"A tennis court is large enough to be lined for two pickleball courts. That is why so many pickleball players start on tennis courts."},
   new:{t:"Not sure which sport?", x:"Switch on \"Not sure which sport?\" in the sport filter to see sports you have not tried, the organized ones and the casual ones.", acts:[["Try a new sport", "turns on the Not sure which sport? switch (ADR 0046) and opens the sport filter"]]},
   watch:{t:"Good to know", x:"We list a match or tournament only with a date we have checked on the organiser's page. If a date has nothing listed, we say so rather than show other days."}
 };
-let path = [], vals = {};
+let path = [], vals = {}, view = null;   // view: null | "near" | "sports" (the two page-1 blurb buttons)
 const $ = s => document.querySelector(s);
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
@@ -122,12 +122,14 @@ function render() {
     const back = h("button", "", "← Back"); back.onclick = () => { path = path[0] === "spectate" ? [] : path.slice(0, -1); vals = {}; render(); }; cr.append(back);
     cr.append(document.createTextNode("  ·  " + names().join(" › ")));
   }
+  if (view) { renderView(s, cr); return; }
   const [a, b, c] = path;
   if (!a) {
     s.append(h("h1", "", "Welcome to RacketConnect."), h("p", "sub", "Do you want to play or spectate?"));
     const g = h("div", "cards two");
     [["play", "Play", "Practice, set games, new games and events"], ["spectate", "Spectate", "Watch tournaments and matches"]].forEach(([k, t, d]) => g.append(card(k, t, d, () => { path = [k]; if (k === "spectate") path.push("watch"); vals = {}; render(); })));
     s.append(g);
+    const trip = h("button", "link", "Planning a trip? Find racket vacations"); trip.style.cssText = "display:block;margin:10px auto 0"; trip.onclick = () => alert("Real build: opens the map on the existing racket-vacation list"); s.append(trip);
   } else if (a === "play" && !b) {
     s.append(h("h1", "", "What do you want to do?"), h("p", "sub", "Pick one. The map can show everything under Play at any time."));
     const g = h("div", "cards"); TREE.play.kids.forEach(k => g.append(card(k, TREE[k].label, CARD_TXT[k], () => { path = ["play", k]; vals = {}; render(); }))); s.append(g);
@@ -149,11 +151,28 @@ function render() {
   const bl = blurb(); if (bl) s.append(bl);
   s.append(mapBox()); map();
 }
+// The two page-1 blurb buttons. Real build: both read the existing `sports` block of the map data (name, sheet blurb, facts, learn/rules/court/gear links); no new data.
+const SAMPLE = ["Pickleball", "Padel", "Squash", "Badminton", "Racquetball", "Table Tennis"];
+function renderView(s, cr) {
+  const back = h("button", "", "← Back"); back.onclick = () => { view = null; render(); }; cr.append(back);
+  if (view === "near") {
+    s.append(h("h1", "", "What can I play near me?"), h("p", "sub", "Tell us where. The map shows every sport with a listed venue nearby."), filter("where"));
+    const go = h("button", "go", "Show sports near here on the map"); go.type = "button";
+    go.onclick = () => alert("Real build: opens the map with near=1 (or where=<place>), no sport filter and a radius; the map and its sport list show only sports with a venue in range."); s.append(go);
+    s.append(h("p", "note", "A place is required: location permission, a ZIP or a city. Sports with no venue in range are not listed; we say so."));
+  } else {
+    s.append(h("h1", "", "All the sports"), h("p", "sub", "Pick one to learn about it or to find the closest venue."));
+    SAMPLE.forEach(n => { const r = h("div", "card"); r.style.minHeight = "0"; r.append(h("b", "", n), h("small", "", "One-line description from the sports sheet."));
+      const acts = h("div", "acts"); [["Learn more", "opens the existing About this sport panel: our blurb, facts, links out to rules, court and gear pages"], ["Closest venue", "asks for a place if none is set, then opens the map on the nearest venue for " + n + "; says so if none is listed"]].forEach(([t, w]) => { const b = h("button", "", t); b.type = "button"; b.onclick = () => alert("Real build: " + w); acts.append(b); });
+      r.append(acts); s.append(r); });
+    s.append(h("p", "note", "Mockup shows 6. The real list is every row of the sports sheet (84 today, shown as 80+ in the blurb). Sports with no venue yet say \"No venue listed yet\"."));
+  }
+}
 function blurb() {
   const n = node(), B = BLURBS[n ? n.id : "welcome"]; if (!B) return null;
   const e = h("aside", "aside"); e.setAttribute("aria-label", "Side note");
   e.append(h("b", "", B.t), h("span", "", B.x));
-  if (B.acts) { const a = h("div", "acts"); B.acts.forEach(([t, what]) => { const b = h("button", "", t); b.type = "button"; b.onclick = () => alert("Real build: " + what); a.append(b); }); e.append(a); }
+  if (B.acts) { const a = h("div", "acts"); B.acts.forEach(([t, what, v]) => { const b = h("button", "", t); b.type = "button"; b.onclick = v ? () => { view = v; render(); } : () => alert("Real build: " + what); a.append(b); }); e.append(a); }
   return e;
 }
 function names() {
@@ -191,7 +210,7 @@ function map() {
   el.innerHTML = (n ? "Map shows: <b>" + names().join(" › ") + "</b>" : "Map shows: <b>everything</b> (main map, no filter)") +
     "<code>index.html" + (qs() ? "?" + qs() : "") + "</code>";
 }
-$("#all").onclick = () => { path = []; vals = {}; render(); alert("Real build: opens the main map with nothing filtered (index.html)."); };
+$("#all").onclick = () => { path = []; vals = {}; view = null; render(); alert("Real build: opens the main map with nothing filtered (index.html)."); };
 render();
 </script>
 </body>
