@@ -1,6 +1,6 @@
 # 0046. "Find my court" first question: what are you here for?
 
-Date: 2026-12-08. Status: accepted (owner 2026-12-10: "finish up the wizard updates"; open questions taken as the recommended defaults below, which the owner can overrule); build in progress (plan below). Amends step 1 of 0045; the rest of 0045 stands. Dates are moved to a separate ADR (owner 2026-12-09).
+Date: 2026-12-08. Status: accepted (owner 2026-12-10: "finish up the wizard updates"; open questions taken as the recommended defaults below, which the owner can overrule); built 2026-12-10 (#1369 plan, then the start page, map radius, ask.html and dashboard work; dates came in via ADR 0047). Amends step 1 of 0045; the rest of 0045 stands. Dates are moved to a separate ADR (owner 2026-12-09).
 
 ## Context
 Step 1 of the question flow (0045) asks "what" on one screen with five cards: Play ("Find a court near me"), Watch, Try something new, Find people, Racket vacation. The owner's review on 2026-12-08:
