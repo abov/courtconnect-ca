@@ -25,7 +25,7 @@ from pathlib import Path
 from make_data_bundle import SKIP, bundle_file
 from rawdir import raw_dir
 
-REPO = "abov/courtconnect-ca"
+REPO = "abov/racketconnect"
 TAG = "raw-data"
 CHUNK = 80 * 1024 * 1024  # GitHub allows 2 GB per release asset; chunks keep each upload small and retryable
 NOTES = ("Raw extract CSVs for cloud builds (ingestion/cloud_bootstrap.py). OSM data (c) OpenStreetMap contributors, ODbL; "

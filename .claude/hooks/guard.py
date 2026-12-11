@@ -105,7 +105,7 @@ def size_warning(data, event):
         # Cloud session: hand off to a successor session automatically (docs/token_efficiency.md).
         msg = size + ("Auto hand-off: finish the current step, commit and push the branch, and put the hand-off "
                       "(what changed, what is next) in the PR description. Then call mcp__claude-code-remote__create_session "
-                      "with source_url https://github.com/abov/courtconnect-ca, source_revision = this branch, "
+                      "with source_url https://github.com/abov/racketconnect, source_revision = this branch, "
                       "title '<task> (cont.)' and a prompt that stands alone: the task, the branch, the PR link, the next steps "
                       "and any owner rulings from this chat. Then tell the owner the new session's title in one line and stop. "
                       "If create_session is unavailable or refused, tell the owner to start a fresh session instead.")

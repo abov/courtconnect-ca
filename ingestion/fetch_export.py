@@ -28,7 +28,7 @@ from pathlib import Path
 from useragent import HEADERS
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = os.environ.get("GITHUB_REPOSITORY", "abov/courtconnect-ca")
+REPO = os.environ.get("GITHUB_REPOSITORY", "abov/racketconnect")
 ASSETS = ("venues.json.gz", "changes.json")
 
 

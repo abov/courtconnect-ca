@@ -12,20 +12,20 @@
 <meta name="theme-color" content="#10151c" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Find where to play racket sports in the western and central US, British Columbia and parts of Mexico: tennis, pickleball, padel, beach tennis and more, with honest notes on how complete the data is.">
 <!-- Pages URL appears here and in og:url / og:image: update all three when the repo is renamed (roadmap item 1). -->
-<link rel="canonical" href="https://abov.github.io/courtconnect-ca/">
+<link rel="canonical" href="https://abov.github.io/racketconnect/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RacketConnect">
 <meta property="og:title" content="RacketConnect: where to play racket sports in the western and central US, British Columbia and parts of Mexico">
 <meta property="og:description" content="Tennis, pickleball, padel, squash, badminton and more on one map, with honest notes on how complete the data is. Links out; no bookings or payments.">
-<meta property="og:url" content="https://abov.github.io/courtconnect-ca/">
-<meta property="og:image" content="https://abov.github.io/courtconnect-ca/share-card.png">
+<meta property="og:url" content="https://abov.github.io/racketconnect/">
+<meta property="og:image" content="https://abov.github.io/racketconnect/share-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="RacketConnect logo: a racket with a map pin. Where to play racket sports in the western and central US, British Columbia and parts of Mexico.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RacketConnect: where to play racket sports in the western and central US, British Columbia and parts of Mexico">
 <meta name="twitter:description" content="Tennis, pickleball, padel, squash, badminton and more on one map, with honest notes on how complete the data is.">
-<meta name="twitter:image" content="https://abov.github.io/courtconnect-ca/share-card.png">
+<meta name="twitter:image" content="https://abov.github.io/racketconnect/share-card.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css" integrity="sha384-S+OnE5M4U3Qc2nR0RgljGrVs06xqfRg8L7uFk/pOF5+sRuSDG4oKkqKZmFrx7w09" crossorigin="anonymous">
 <style>
   /* Plus Jakarta Sans (SIL OFL 1.1, fonts/OFL.txt) is the font for headings and body text alike, hosted here so no visitor data goes to a font service. The system font is the fallback while it loads and for characters it lacks. */
@@ -1275,7 +1275,7 @@ function wallNode(v) {
   src.append(el("p", {class: "meta", text: w.cf === "tagged" ? "Sport is as tagged in OpenStreetMap. OpenStreetMap does not say how many walls a handball court has, so we assume one wall until a source or visit report says otherwise; condition and public access were not checked." : "Sports listed are what the wall is thought to suit."}));
   if (w.ev) src.append(el("p", {class: "meta", text: w.ev}));
   const q = new URLSearchParams({template: "suggest-a-change.yml", title: "Change: " + (v.n || "Hitting wall") + (v.c ? " (" + v.c + ")" : ""), venue: v.n || "", city: v.c || "", map_id: v.i});
-  src.append(el("p", {class: "meta"}, el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new?" + q, target: "_blank", rel: "noopener noreferrer", text: "Or suggest it on GitHub"}), document.createTextNode(" (needs a GitHub account)")));
+  src.append(el("p", {class: "meta"}, el("a", {href: "https://github.com/abov/racketconnect/issues/new?" + q, target: "_blank", rel: "noopener noreferrer", text: "Or suggest it on GitHub"}), document.createTextNode(" (needs a GitHub account)")));
   const rq = new URLSearchParams({usp: "pp_url", "entry.643805557": v.n || "", "entry.251841484": v.c || "", "entry.401515442": v.i});   // same prefill as the court popup
   box.append(el("p", {class: "meta"}, document.createTextNode("Gone or wrong? "), el("a", {href: REPORT_FORM + "?" + rq, target: "_blank", rel: "noopener noreferrer", text: "Tell us"}), document.createTextNode(" (no account needed).")), src);
   return box;
@@ -1529,7 +1529,7 @@ function settingReportBox(v) {
     if (!pick) return;
     const sp = spOf();
     const q = new URLSearchParams({template: "report-a-setting.yml", title: "Setting: " + (v.n || "Unnamed courts") + (v.c ? " (" + v.c + ")" : ""), venue: v.n || "", city: v.c || "", map_id: v.i, sport: sp, setting: pick, note: note.value.trim().slice(0, 200)});
-    window.open("https://github.com/abov/courtconnect-ca/issues/new?" + q, "_blank", "noopener,noreferrer");
+    window.open("https://github.com/abov/racketconnect/issues/new?" + q, "_blank", "noopener,noreferrer");
     trackD("setting-report", pick);
     done();
   });
@@ -1640,7 +1640,7 @@ function venueNode(v) {
   const q = new URLSearchParams({template: "suggest-a-change.yml", title: "Change: " + (v.n || "Unnamed courts") + (v.c ? " (" + v.c + ")" : ""), venue: v.n || "", city: v.c || "", map_id: v.i});
   const rq = new URLSearchParams({usp: "pp_url", "entry.643805557": v.n || "", "entry.251841484": v.c || "", "entry.401515442": v.i});   // Venue name, City, Map ID of the report form
   src.append(el("p", {class: "meta"}, el("a", {href: REPORT_FORM + "?" + rq, target: "_blank", rel: "noopener noreferrer", text: "Report a problem or add info"}), document.createTextNode(" (short form, no account)")));
-  src.append(el("p", {class: "meta"}, el("a", {href: "https://github.com/abov/courtconnect-ca/issues/new?" + q, target: "_blank", rel: "noopener noreferrer", text: "Or suggest it on GitHub"}), document.createTextNode(" (needs a GitHub account)")));
+  src.append(el("p", {class: "meta"}, el("a", {href: "https://github.com/abov/racketconnect/issues/new?" + q, target: "_blank", rel: "noopener noreferrer", text: "Or suggest it on GitHub"}), document.createTextNode(" (needs a GitHub account)")));
   src.append(el("p", {class: "meta", text: "A reviewer checks every suggested change. RacketConnect takes no registrations or payments; the provider does."}));
   box.append(el("p", {class: "meta"}, document.createTextNode("Closed or wrong? "), el("a", {href: REPORT_FORM + "?" + rq, target: "_blank", rel: "noopener noreferrer", text: "Tell us"}), document.createTextNode(" (no account needed).")), src);   // always in view, not inside Details: a closure report is the cheapest staleness signal
   return box;
@@ -2802,7 +2802,7 @@ function initCoverage() {
   $("closeAbout").addEventListener("click", () => $("about").close());
   $("aboutUse").addEventListener("click", () => $("about").close());
   $("attr").replaceChildren(document.createTextNode(m.attribution + " Map: OpenFreeMap, © OpenMapTiles. "),
-    el("a", {href: "https://github.com/abov/courtconnect-ca", target: "_blank", rel: "noopener noreferrer", text: "Source code"}),
+    el("a", {href: "https://github.com/abov/racketconnect", target: "_blank", rel: "noopener noreferrer", text: "Source code"}),
     document.createTextNode(ANALYTICS_ON ? " Anonymous visit counts via GoatCounter (no cookies, no personal data)." : ""));
 }
 

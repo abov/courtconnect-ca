@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dashboard" / "sources" / "courtconnect"
-REPO = os.environ.get("GITHUB_REPOSITORY", "abov/courtconnect-ca")
+REPO = os.environ.get("GITHUB_REPOSITORY", "abov/racketconnect")
 DAYS = int(os.environ.get("OPS_DAYS", "30"))
 DEFAULT_BRANCH = "main"
 GENERATED = "app/data/venues.json"

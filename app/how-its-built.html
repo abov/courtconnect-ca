@@ -10,13 +10,13 @@
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10151c" media="(prefers-color-scheme: dark)">
 <meta name="description" content="How RacketConnect is built: open data in, a tested dbt warehouse on DuckDB, one static JSON file out, and gates that decide what ships. Measured numbers, decisions and limits.">
-<link rel="canonical" href="https://abov.github.io/courtconnect-ca/how-its-built.html">
+<link rel="canonical" href="https://abov.github.io/racketconnect/how-its-built.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="RacketConnect">
 <meta property="og:title" content="How RacketConnect is built">
 <meta property="og:description" content="Open data in, a tested dbt warehouse on DuckDB, one static file out. Measured numbers, decisions and limits.">
-<meta property="og:url" content="https://abov.github.io/courtconnect-ca/how-its-built.html">
-<meta property="og:image" content="https://abov.github.io/courtconnect-ca/share-card.png">
+<meta property="og:url" content="https://abov.github.io/racketconnect/how-its-built.html">
+<meta property="og:image" content="https://abov.github.io/racketconnect/share-card.png">
 <style>
   /* Same tokens and fonts as index.html so the two pages read as one site. No cookies, no third-party requests. */
   @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin.woff2) format("woff2"); }
@@ -89,7 +89,7 @@
       <a href="dashboard/quality">Data quality</a>
       <a href="hub.html">Hub</a>
       <a href="run-history.html">Run history</a>
-      <a href="https://github.com/abov/courtconnect-ca">Source</a>
+      <a href="https://github.com/abov/racketconnect">Source</a>
     </nav>
     <h1>How RacketConnect is built</h1>
     <p class="lede">Open data in, a tested warehouse in the middle, one static file out, and gates that decide what ships. Everything here is measured or marked as not yet measured.</p>
@@ -149,11 +149,11 @@
 
   <h2 id="decisions">Decisions worth reading</h2>
   <ul class="plain">
-    <li><a href="https://github.com/abov/courtconnect-ca/blob/main/docs/decisions/0003-venue-clustering-by-proximity.md">ADR 0003</a>: turn individual courts into venues by distance, and accept some wrong merges and splits.</li>
-    <li><a href="https://github.com/abov/courtconnect-ca/blob/main/docs/decisions/0007-confirmation-levels-and-leads.md">ADR 0007</a>: honesty over polish. Every claim says how we know it, and inferred means inferred.</li>
-    <li><a href="https://github.com/abov/courtconnect-ca/blob/main/docs/decisions/0005-overture-places-and-google-terms.md">ADR 0005</a>: what was left out on purpose (Google Places) and why.</li>
-    <li><a href="https://github.com/abov/courtconnect-ca/blob/main/docs/decisions/0018-duckdb-only.md">ADR 0018</a>: kept SQL portable across two engines, then retired the second when nothing ran on it.</li>
-    <li><a href="https://github.com/abov/courtconnect-ca/blob/main/docs/decisions/0017-llm-page-reader.md">ADR 0017</a> and <a href="https://github.com/abov/courtconnect-ca/blob/main/docs/decisions/0019-unattended-agent-merges.md">ADR 0019</a>: models suggest, code and people decide, and when an agent may merge.</li>
+    <li><a href="https://github.com/abov/racketconnect/blob/main/docs/decisions/0003-venue-clustering-by-proximity.md">ADR 0003</a>: turn individual courts into venues by distance, and accept some wrong merges and splits.</li>
+    <li><a href="https://github.com/abov/racketconnect/blob/main/docs/decisions/0007-confirmation-levels-and-leads.md">ADR 0007</a>: honesty over polish. Every claim says how we know it, and inferred means inferred.</li>
+    <li><a href="https://github.com/abov/racketconnect/blob/main/docs/decisions/0005-overture-places-and-google-terms.md">ADR 0005</a>: what was left out on purpose (Google Places) and why.</li>
+    <li><a href="https://github.com/abov/racketconnect/blob/main/docs/decisions/0018-duckdb-only.md">ADR 0018</a>: kept SQL portable across two engines, then retired the second when nothing ran on it.</li>
+    <li><a href="https://github.com/abov/racketconnect/blob/main/docs/decisions/0017-llm-page-reader.md">ADR 0017</a> and <a href="https://github.com/abov/racketconnect/blob/main/docs/decisions/0019-unattended-agent-merges.md">ADR 0019</a>: models suggest, code and people decide, and when an agent may merge.</li>
   </ul>
 
   <div class="note">
@@ -170,7 +170,7 @@
 </main>
 
 <footer>
-  <div class="wrap">Map data &copy; OpenStreetMap contributors and Overture Maps Foundation; see the <a href="https://github.com/abov/courtconnect-ca/blob/main/NOTICE.md">notice</a>. This page sets no cookies and requests nothing from other sites; one small script reads <code>data/build_stats.json</code> from this site to fill in the numbers.</div>
+  <div class="wrap">Map data &copy; OpenStreetMap contributors and Overture Maps Foundation; see the <a href="https://github.com/abov/racketconnect/blob/main/NOTICE.md">notice</a>. This page sets no cookies and requests nothing from other sites; one small script reads <code>data/build_stats.json</code> from this site to fill in the numbers.</div>
 </footer>
 <script>
 // Numbers come from data/build_stats.json (ingestion/build_stats.py). The dated numbers already in the HTML are the fallback if the fetch fails.

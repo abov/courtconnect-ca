@@ -26,7 +26,7 @@ jobs:
   # to app/data/venues.json (an export PR, or a PR that committed it) and the main sha in the `export` release notes (also written when
   # the export ran but found no change). A raw-data release newer than the export release also counts as a change. ~1 billed min.
   check:
-    if: github.repository == 'abov/courtconnect-ca'
+    if: github.repository == 'abov/racketconnect'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

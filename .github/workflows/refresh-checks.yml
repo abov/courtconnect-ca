@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   checks:
-    if: github.repository == 'abov/courtconnect-ca' && vars.AGENTS_ENABLED == 'true'
+    if: github.repository == 'abov/racketconnect' && vars.AGENTS_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:

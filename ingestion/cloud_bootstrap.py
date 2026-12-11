@@ -40,7 +40,7 @@ def find_data_repo(arg: str | None) -> Path:
 def download_release() -> Path:
     """Fetch the `raw-data` release of this repo into a temp folder (needs `gh`, logged in or GH_TOKEN)."""
     import tempfile
-    repo = os.environ.get("GITHUB_REPOSITORY", "abov/courtconnect-ca")
+    repo = os.environ.get("GITHUB_REPOSITORY", "abov/racketconnect")
     dest = Path(tempfile.mkdtemp(prefix="raw-data-"))
     print(f"downloading the raw-data release of {repo} -> {dest}")
     # REST only: `gh release download` goes through GraphQL, which Claude Code sessions block (403). Assets come with the release
@@ -89,7 +89,7 @@ PKG_DIR = ROOT / "transform" / "dbt_packages"
 def _get(url: str, tries: int = 3) -> bytes:
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "racketconnect/0.1 (+https://github.com/abov/courtconnect-ca)"})
+            req = urllib.request.Request(url, headers={"User-Agent": "racketconnect/0.1 (+https://github.com/abov/racketconnect)"})
             with urllib.request.urlopen(req, timeout=60) as r:  # honours HTTPS_PROXY and SSL_CERT_FILE; TLS stays verified
                 return r.read()
         except Exception as e:  # noqa: BLE001

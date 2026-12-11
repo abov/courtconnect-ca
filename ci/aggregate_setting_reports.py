@@ -30,7 +30,7 @@ SEED = "venue_setting_reports.csv"
 HEADER = ["venue_id", "lat", "lon", "sport", "setting", "reports", "first_report_on", "last_report_on", "evidence", "verified_on"]
 FORM_TYPE = "the setting of the courts"   # start of the form's "What are you reporting?" option for this report
 STATED = 1 | 256 | 2048   # export sport bits: indoor, outdoor confirmed (tag / page / hand entry), covered
-REPO = "abov/courtconnect-ca"
+REPO = "abov/racketconnect"
 
 
 def reports_from_issues(issues):

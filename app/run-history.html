@@ -10,13 +10,13 @@
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10151c" media="(prefers-color-scheme: dark)">
 <meta name="description" content="The data-quality scorecard after each refresh, and what the refresh agent has done so far: dated numbers read from the project's own logs.">
-<link rel="canonical" href="https://abov.github.io/courtconnect-ca/run-history.html">
+<link rel="canonical" href="https://abov.github.io/racketconnect/run-history.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="RacketConnect">
 <meta property="og:title" content="RacketConnect run history">
 <meta property="og:description" content="Scorecard history and refresh-agent runs, from the repository's own logs.">
-<meta property="og:url" content="https://abov.github.io/courtconnect-ca/run-history.html">
-<meta property="og:image" content="https://abov.github.io/courtconnect-ca/share-card.png">
+<meta property="og:url" content="https://abov.github.io/racketconnect/run-history.html">
+<meta property="og:image" content="https://abov.github.io/racketconnect/share-card.png">
 <style>
   /* Same tokens and fonts as index.html so the two pages read as one site. No cookies, no third-party requests. */
   @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin.woff2) format("woff2"); }
@@ -98,7 +98,7 @@
       <a href="dashboard/quality">Data quality</a>
       <a href="hub.html">Hub</a>
       <a href="run-history.html" aria-current="page">Run history</a>
-      <a href="https://github.com/abov/courtconnect-ca">Source</a>
+      <a href="https://github.com/abov/racketconnect">Source</a>
     </nav>
     <h1>Run history</h1>
     <p class="lede">The data-quality scorecard after each refresh, and what the refresh agent has done so far. Read straight from the project&rsquo;s own logs, not typed in.</p>
@@ -109,7 +109,7 @@
   <p class="meta" id="status">Loading the logs&hellip;</p>
 
   <h2 id="scorecard">Scorecard, refresh by refresh</h2>
-  <p class="meta">Source: <a href="https://github.com/abov/courtconnect-ca/blob/main/docs/data_quality_trend.csv"><code>docs/data_quality_trend.csv</code></a>, one row each time <code>make quality</code> runs at a refresh. The runs are unevenly spaced, so each chart places points by date.</p>
+  <p class="meta">Source: <a href="https://github.com/abov/racketconnect/blob/main/docs/data_quality_trend.csv"><code>docs/data_quality_trend.csv</code></a>, one row each time <code>make quality</code> runs at a refresh. The runs are unevenly spaced, so each chart places points by date.</p>
   <div class="spark" id="spark"></div>
   <div class="tablewrap"><table id="trend">
     <thead><tr><th>Date</th><th>Venues</th><th>Real names</th><th>Sports with venues</th><th>Service levels met</th><th>dbt tests passing</th><th>Failing</th></tr></thead>
@@ -117,7 +117,7 @@
   </table></div>
 
   <h2 id="agent">Refresh-agent runs</h2>
-  <p class="meta">Source: <a href="https://github.com/abov/courtconnect-ca/blob/main/docs/agent_log.csv"><code>docs/agent_log.csv</code></a>. The agent opens a pull request; a deterministic gate script decides whether a routine one may merge itself (<a href="https://github.com/abov/courtconnect-ca/blob/main/docs/merge_gate_threat_model.md">threat model</a>).</p>
+  <p class="meta">Source: <a href="https://github.com/abov/racketconnect/blob/main/docs/agent_log.csv"><code>docs/agent_log.csv</code></a>. The agent opens a pull request; a deterministic gate script decides whether a routine one may merge itself (<a href="https://github.com/abov/racketconnect/blob/main/docs/merge_gate_threat_model.md">threat model</a>).</p>
   <div class="tablewrap"><table id="runs">
     <thead><tr><th>Date</th><th>Pull request</th><th class="l">Class</th><th class="l">Gates</th><th class="l">Outcome</th><th>Est. cost</th></tr></thead>
     <tbody></tbody>

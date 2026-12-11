@@ -16,9 +16,9 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LIVE_URL = "https://abov.github.io/courtconnect-ca/data/venues.json"
+LIVE_URL = "https://abov.github.io/racketconnect/data/venues.json"
 ISSUE_TITLE = "Live map is missing upcoming events from the seeds"
-UA = "racketconnect/0.1 (+https://github.com/abov/courtconnect-ca)"
+UA = "racketconnect/0.1 (+https://github.com/abov/racketconnect)"
 
 
 def upcoming_seed_rows(seed_path, today):
