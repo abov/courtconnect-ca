@@ -54,3 +54,7 @@ The map's Ask box (`ask.js`, opened with `./?ask`) answers plain-English questio
 ## Colorado coverage
 
 Colorado is partial: clubs and facilities from Overture only; public park courts and walls pending the OSM extract.
+
+## Stage-1 states
+
+Minnesota, Iowa, Missouri, Arkansas, Kansas, Nebraska, Oklahoma, South Dakota, North Dakota, Montana and Wyoming are in the region list and search, with automatic pins only and research not done; no pins load until their extract runs.

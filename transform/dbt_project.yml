@@ -456,6 +456,17 @@ vars:
     ID: {south: 41.99, west: -117.24, north: 49.00, east: -111.04}
     UT: {south: 37.00, west: -114.05, north: 42.00, east: -109.04}
     CO: {south: 36.99, west: -109.06, north: 41.00, east: -102.04}
+    MN: {south: 43.49, west: -97.23, north: 49.39, east: -89.48}
+    IA: {south: 40.37, west: -96.63, north: 43.51, east: -90.14}
+    MO: {south: 35.99, west: -95.77, north: 40.62, east: -89.09}
+    AR: {south: 33.0, west: -94.62, north: 36.5, east: -89.64}
+    KS: {south: 36.99, west: -102.06, north: 40.01, east: -94.59}
+    NE: {south: 39.99, west: -104.06, north: 43.01, east: -95.3}
+    OK: {south: 33.62, west: -103.01, north: 37.01, east: -94.43}
+    SD: {south: 42.48, west: -104.06, north: 45.95, east: -96.43}
+    ND: {south: 45.93, west: -104.05, north: 49.01, east: -96.55}
+    MT: {south: 44.38, west: -116.05, north: 49.01, east: -104.03}
+    WY: {south: 40.99, west: -111.06, north: 45.01, east: -104.05}
     HI: {south: 18.85, west: -160.3, north: 22.35, east: -154.75}
     AZ: {south: 31.33, west: -114.82, north: 37.01, east: -109.04}
     NM: {south: 31.33, west: -109.06, north: 37.01, east: -103.0}

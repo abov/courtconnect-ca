@@ -6,6 +6,7 @@ placed through the border polygon (data/raw/*_border.wkt, fetched on first use);
 Run: python ci/region_parity.py                 (matrix for every region, zeros marked)
      python ci/region_parity.py --region AZ     (one region, with the "state is done" verdict)
      python ci/region_parity.py --region AZ --strict   (exit 1 if a required item is zero; use before calling a state done)
+     python ci/region_parity.py --stage1 [--region MN]  (ADR 0050: only the data-layer items of a state's first stage, default every state with no OSM relation ID yet; exit 1 on any miss. NOT "done": --strict stays the gate for that)
 A required zero that was searched and found empty goes in ci/parity_logged_empty.csv (region, item, evidence, verified_on) and no longer fails --strict.
 Checklist and recipe: docs/new_region_checklist.md
 """
@@ -85,6 +86,47 @@ def home_view_fits(cfg, margin=0.25):
     return int(w - west >= margin and s - south >= margin and east - e >= margin and north - n >= margin)
 
 
+# Stage 1 (ADR 0050): the files that carry the region sentence. Each must use REGION_PHRASE and must not go back to listing every state.
+REGION_PHRASE = "the western and central US"
+REGION_FILES = ["app/index.html", "app/llms.txt", "app/manifest.webmanifest", "app/ask.js", "chatbot/run.py", "README.md", ".github/ISSUE_TEMPLATE/report-an-event.yml",
+                "transform/models/schema.yml", "transform/models/overview.md", "transform/models/exposures.yml"]
+
+
+def stage1_audit(codes):
+    """{code: {item: 1 or 0}} for the data-layer items only (no venues, seeds or research): config, outline, home view, region text, picker, About note, ZIPs, places, fixtures, border tests."""
+    import yaml
+    sys.path.insert(0, str(ROOT / "ci"))
+    import check_regions
+    html = (APP / "index.html").read_text(encoding="utf-8")
+    dbt = yaml.safe_load((ROOT / "transform" / "dbt_project.yml").read_text(encoding="utf-8"))["vars"]["regions"]
+    outline = {f["properties"]["name"].lower() for f in json.loads((APP / "data" / "state_outline.json").read_text(encoding="utf-8"))["features"]}
+    zips = Counter(region_of(*ll) for ll in json.loads((APP / "data" / "zips.json").read_text(encoding="utf-8")).values())
+    places = Counter(p[1] for p in json.loads((APP / "data" / "places.json").read_text(encoding="utf-8")))
+    overture = (ROOT / "ci" / "fixtures" / "overture_places.csv").read_text(encoding="utf-8")
+    text_ok = int(all(REGION_PHRASE in (ROOT / f).read_text(encoding="utf-8") and "Oregon, Washington, Idaho" not in (ROOT / f).read_text(encoding="utf-8") for f in REGION_FILES))
+    out = {}
+    for code in codes:
+        cfg = REGIONS[code]
+        s, w, n, e = cfg["bbox"]
+        fx = ROOT / "ci" / "fixtures" / f"osm_courts_{code.lower()}.csv"
+        fixture = (fx.exists() and f",{code}\n" in fx.read_text(encoding="utf-8").replace("\r", "")) or bool(re.search(rf",US-{code},.*,{code}\s*$", overture, re.M))
+        near = lambda lat, lon: s - 1.5 <= lat <= n + 1.5 and w - 1.5 <= lon <= e + 1.5
+        out[code] = {
+            "config (dbt var = regions.json)": int(dbt.get(code) == dict(zip(("south", "west", "north", "east"), cfg["bbox"]))),
+            "outline": int(cfg["name"].replace("_", " ") in outline),
+            "home view fits": home_view_fits(cfg),
+            "region text (no state list)": text_ok,
+            "state picker (STATE_NAMES, STATE_BOUNDS)": int(bool(re.search(rf'\b{code}: "', html)) and bool(re.search(rf"\b{code}: \[\[", html))),
+            "About stage-1 note": 1 if cfg.get("relation") else int(f'id="about{code}"' in html),
+            "zip codes": int(zips[code] > 0),
+            "places": int(places[code] > 0),
+            "CI fixture row": int(fixture),
+            "border test: city inside": int(any(want == code for _, _, want in check_regions.POINTS)),
+            "border test: neighbour or foreign city across a line": int(any(want != code and near(lat, lon) for lat, lon, want in check_regions.POINTS)),
+        }
+    return out
+
+
 def audit():
     export = json.loads((APP / "data" / "venues.json").read_text(encoding="utf-8"))
     sport_idx = {s["n"]: i for i, s in enumerate(export["sports"])}
@@ -150,7 +192,21 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--region")
     ap.add_argument("--strict", action="store_true")
+    ap.add_argument("--stage1", action="store_true", help="data-layer items only (ADR 0050); never says a state is done")
     a = ap.parse_args()
+    if a.stage1:
+        codes = [a.region.upper()] if a.region else [c for c, cfg in REGIONS.items() if not cfg.get("relation")]   # default: the stage-1 states (no OSM relation recorded yet)
+        m = stage1_audit(codes)
+        items = list(next(iter(m.values())))
+        w = max(len(i) for i in items)
+        print(f"{'':{w}}  " + "  ".join(f"{c:>3}" for c in codes))
+        for item in items:
+            print(f"{item:{w}}  " + "  ".join(f"{m[c][item]:>3}" for c in codes))
+        bad = {c: [i for i in items if not m[c][i]] for c in codes}
+        for c in codes:
+            print(f"{c}: stage 1 data layer misses: {bad[c] or 'none'}")
+        print("\nStage 1 only: this is not 'done'. Parity needs `--region XX --strict` (ADR 0050). Real OSM borders and relation IDs are checked elsewhere.")
+        sys.exit(1 if any(bad.values()) else 0)
     m = audit()
     codes = [a.region.upper()] if a.region else list(m)
     items = list(next(iter(m.values())))

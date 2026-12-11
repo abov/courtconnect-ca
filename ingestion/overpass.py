@@ -198,6 +198,9 @@ def border(region: str):
     if path.exists():
         poly = wkt.loads(path.read_text(encoding="utf-8"))
     else:
+        if not cfg["relation"]:
+            raise RuntimeError(f"{region} is a stage-1 region (ADR 0050): no OSM relation ID is recorded yet, so there is no real border. "
+                               "Record the ID from the owner's Overpass session in regions.json before any extract.")
         # A mirror can serve a stale copy of the relation (the .fr one returned 248 of Arizona's 255 border ways), so the ways
         # leave a gap and polygonize gives nothing: never cache an empty border, ask the next mirror.
         for url in URLS:

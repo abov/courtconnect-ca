@@ -5,6 +5,7 @@ Owner 2026-11-03: every new state (and country, ADR 0034) gets the same work the
 **Rule:** a region is not "done" until `python ci/region_parity.py --region XX --strict` exits 0 and every other zero in its column is either filled or logged below its section in `docs/event_group_search.md` / `docs/public_facility_scan.md` as "searched, empty". A required item that is truly empty (e.g. no three-wall court found) goes in `ci/parity_logged_empty.csv` (region, item, evidence, verified_on) so `--strict` passes. Put the printed column in the PR description.
 
 ## 1. Data layer (one PR, mostly configuration)
+Stage 1 (ADR 0050): `python ci/region_parity.py --stage1 [--region XX]` checks only the items below that need no extract or research. It never says "done".
 - [ ] `ingestion/regions.json` entry (bbox, OSM relation checked against Overpass, `fips`, cache file) and the `regions` var in `transform/dbt_project.yml`; test points in `ci/check_regions.py` (cities inside, neighbours across each border, and a nearby foreign city as `None`).
 - [ ] Extract: OSM courts + parents (`--area <name>`), Overture places + addresses, `load`, `build`, `reverse_geocode_blanks.py`, `make city-boundaries`, `make extract-boundaries` (Census places), `make app-data`.
 - [ ] `app/data/state_outline.json` via `python ingestion/add_state_outline.py`, ZIPs (`zips.json`) and places (`places.json`): in the app and drawn.

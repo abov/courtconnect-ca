@@ -1,6 +1,6 @@
 # 0050. Pins first for the remaining western states
 
-Date: 2026-12-11. Status: accepted (owner, 2026-12-11: "approve the split, keep ADR 0049's order"; items 3-5 below still open). Amends ADR 0049 ("Order") and the "done" rule in `docs/new_region_checklist.md`; ADR 0049's scope (the 14 states, all of each) is unchanged.
+Date: 2026-12-11. Status: accepted; stage 1 data layer built for 11 states (this PR, 2026-12-11; no data extracted) (owner, 2026-12-11: "approve the split, keep ADR 0049's order"; items 3-5 below still open). Amends ADR 0049 ("Order") and the "done" rule in `docs/new_region_checklist.md`; ADR 0049's scope (the 14 states, all of each) is unchanged.
 
 ## Problem
 ADR 0049 builds 14 states one at a time, each to full parity (est. 35-55 sessions). Until a state is finished, it is not on the map at all, although its automatic pins (OSM + Overture) cost almost nothing once the data layer exists. Most of the cost is local research (park and rec pages, walls, groups, courts coming soon).
@@ -50,4 +50,6 @@ Split each state into two stages and run stage 1 for all 14 states first.
 5. A date for the Overpass session on the owner's PC.
 
 ## Hand-off
-Next: the Overpass session on the owner's PC (relation IDs and bboxes for all 14 states), then the stage 1 data-layer PR. `ci/region_parity.py` needs a `--stage1` mode first. No data has been pulled.
+Built (2026-12-11, stage 1 data layer only, no data extracted) for MN, IA, MO, AR, KS, NE, OK, SD, ND, MT, WY: `regions.json` (bbox, fips, cache name; `relation` null, `defer` true), dbt `regions` var, border test points in `ci/check_regions.py`, state outlines, ZIPs and places (Census), CI fixture rows, the region sentence ("the western and central US, British Columbia and parts of Mexico"), picker and About notes in `app/index.html`, and `ci/region_parity.py --stage1`. Owner defaults used: short region sentence; home view: main now opens on the whole US, Canada and Mexico (#1424), so it already holds all 11 states; "automatic pins only: research not done" About line per state.
+Borders are bbox plus Census 2023 cartographic lines (local, not committed), not OSM: no relation ID was guessed.
+Open: (1) Overpass session on the owner's PC: relation IDs and real borders for these 11 and the rest; (2) extract/load/parents/reverse-geocode for the 11 (`make extract` is not run without the owner's go; drop `defer` then); (3) link-domain batching under `ci/check_new_links.py`'s 50-domain limit (`ingestion/link_holdback.txt`); (4) Louisiana and Alaska, own PRs; (5) stage 2 per state. `python ci/region_parity.py --stage1` is the check for stage 1.
