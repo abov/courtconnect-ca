@@ -21,3 +21,6 @@ A standard web search found no open reservation, permit or attendance dataset fo
 ## 4. Prediction: what is realistic
 - Now: demand vs coverage (which sport and city needs courts next): demand counts + `make usage` + `make interest` (Google Trends). Planning signal, not a forecast.
 - Later, only after weeks of busy reports per venue: hour-of-week average plus weather (Open-Meteo, free). Nothing per venue is predictable at beta traffic.
+
+## Popular tag (ADR 0048, built 2026-12-11)
+`ingestion/popular_views.py` turns the `demand-where` and `demand-sport-where` counts of the last 30 days into `app/data/popular.json`, only for cities / sport-in-city pairs at 20+ opens (one constant, `MIN_VIEWS`), rounded down to tens. The map tags list rows and the venue panel "Popular on RacketConnect" with a tooltip worded as views (not players, not busy; ad blockers hide some visits). City level only: there is no per-venue count, and none is planned without an owner ruling. `usage-refresh.yml` regenerates the file weekly with the usage CSVs.

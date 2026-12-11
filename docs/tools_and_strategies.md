@@ -52,6 +52,7 @@ The long version is the owner's Google Sheet [RacketConnect tool dictionary](htt
 
 ## Front end
 - Static MapLibre page (`app/index.html`) over one `venues.json`; Play / Watch / Social modes; filters in the URL; link-outs; suggest-a-change form; GoatCounter analytics (ADR 0013); GitHub Pages hosting.
+- `ingestion/popular_views.py`: usage events CSV -> `app/data/popular.json` for the "Popular on RacketConnect" tag (20+ city opens in 30 days, rounded down, views only; ADR 0048). Dictionary Sheet row to add by the owner.
 
 ## Workflow and agentic strategies
 - Twice-monthly runbook; git worktrees per session; one task per session with hand-off in the PR description (`docs/sessions/` is only for the automated routines); `CLAUDE.md` and memory files as persistent guidance.
