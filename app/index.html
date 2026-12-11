@@ -616,7 +616,7 @@ fetch("data/popular.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null
     <h3>For clubs and facilities</h3>
     <p>Missing or wrong? Send your public page; we update when it backs it up. <a id="aboutClub" href="#" target="_blank" rel="noopener noreferrer">Fix or add your listing</a> (no sign-in)</p>
     <h3>For companies and organizers</h3>
-    <p>Tournament, league or open play? Send the dates and your public page. <a id="aboutEvent" href="#" target="_blank" rel="noopener noreferrer">Add an event</a> (no sign-in)</p>
+    <p>Tournament, league or club event? Send the dates and your public page. <a id="aboutEvent" href="#" target="_blank" rel="noopener noreferrer">Add an event</a> (no sign-in)</p>
     <h3>Can you trust it?</h3>
     <p><button class="link" id="openCoverage" type="button">How complete is this data?</button> · <a href="dashboard/quality">Data scorecard</a> · <a href="run-history.html">Run history</a> · <a href="./?ask">Ask the data</a></p>
     <h3>For builders</h3>
@@ -1115,9 +1115,11 @@ const SOCIAL_AUD = {women: "Women's session", men: "Men's night", mixed: "Mixed"
 const SOCIAL_SRC = {official_site: "the organizer's own site", instagram: "the organizer's Instagram", partiful: "a public Partiful page", meetup: "a public Meetup page",
                     whatsapp: "a public WhatsApp link", email: "an organizer email", owner_report: "a player report"};
 const isCurrentSocial = s => !s.ll || s.ll >= todayIso();                // recomputed in the browser, like watch events
-function socialFiltered() {
+// The Events view lists tournaments and club or organiser events only: open play sessions stay on the Play view (the "Open play" offer filter) and in "Join a game".
+const isEventSocial = s => isCurrentSocial(s) && s.k !== "open_play";
+function socialFiltered(withOpenPlay) {
   const names = pickedNames();
-  return socials.filter(s => isCurrentSocial(s) && (!names || names.has(s.sp)) && evTierOk(s) && ageOk(s) && textHit(evText(s)) && todayOk(socialStatus(s)) && inRadius(s)).sort((a, b) => nearCmp(a, b) || a.c.localeCompare(b.c) || a.v.localeCompare(b.v) || a.n.localeCompare(b.n));
+  return socials.filter(s => (withOpenPlay ? isCurrentSocial(s) : isEventSocial(s)) && (!names || names.has(s.sp)) && evTierOk(s) && ageOk(s) && textHit(evText(s)) && todayOk(socialStatus(s)) && inRadius(s)).sort((a, b) => nearCmp(a, b) || a.c.localeCompare(b.c) || a.v.localeCompare(b.v) || a.n.localeCompare(b.n));
 }
 function socialGroups(list) {                                            // one pin per venue; every series there shares its popup
   const g = new Map();
@@ -1776,7 +1778,7 @@ async function runSearch(zoom, open) {
   textOff = false; searchCentre = null; setSearchNote("");
   const tr = state.mode === "trips";
   const pins = () => play ? filtered() : tr ? tripsFiltered() : [...eventsFiltered(), ...socialFiltered()];
-  const all = play ? venues : tr ? trips : [...upcomingEvents(), ...socials.filter(isCurrentSocial)], textOf = play ? (v => v.t) : evText;
+  const all = play ? venues : tr ? trips : [...upcomingEvents(), ...socials.filter(isEventSocial)], textOf = play ? (v => v.t) : evText;
   let pts = null, maxZoom = 15, note = "";
   const zq = isZip(q) ? q : zipToken(q), rest = zq ? q.replace(zq, "").replace(/\s+/g, " ").trim() : "";   // "94105 padel": the ZIP sets the centre, "padel" still filters
   if (zq) {
@@ -1921,7 +1923,7 @@ function renderList() {
   const top = all.slice(0, listShown);
   ul.replaceChildren();
   if (leadGames) {   // "Join a game" / "I need players" (ADR 0048): leagues, open play and social series first, each linking out to its organiser; venues follow
-    const games = socialFiltered().filter(s => b.contains([s.x, s.y])).sort((p, q) => (q.k === "league") - (p.k === "league") || nearCmp(p, q) || p.n.localeCompare(q.n));
+    const games = socialFiltered(true).filter(s => b.contains([s.x, s.y])).sort((p, q) => (q.k === "league") - (p.k === "league") || nearCmp(p, q) || p.n.localeCompare(q.n));
     for (const s of games.slice(0, 3)) {
       const link = safeUrl(s.g || s.u || "");
       ul.append(el("li", {}, el("div", {class: "qgame"},
@@ -2179,7 +2181,7 @@ function listedCount(p) {   // how many listings (this tab, this sport) state th
   const keep = pick, kept = new Map(whenDays); pick = p; let n = 0;
   try {
     if (state.mode === "trips") n = trips.filter(t => tripStatus(t) === "yes").length;
-    else if (state.mode === "watch") n = upcomingEvents().filter(ev => eventAt(ev) === "yes").length + socials.filter(s => isCurrentSocial(s) && socialAt(s) === "yes").length;
+    else if (state.mode === "watch") n = upcomingEvents().filter(ev => eventAt(ev) === "yes").length + socials.filter(s => isEventSocial(s) && socialAt(s) === "yes").length;
     else {
       const key = state.sport + "|" + venues.length;
       if (key !== dayVenuesKey) { dayVenuesKey = key; dayVenues = venues.filter(v => (state.sport < 0 || v.p.some(q => q[0] === state.sport)) && listsDays(v, state.sport)); }
@@ -2236,7 +2238,7 @@ function populateSports() {
     sports.map((s, i) => [s, i]).sort((x, y) => x[0].n.localeCompare(y[0].n, undefined, {sensitivity: "base"})).forEach(([s, i]) => { if (counts[s.n] && tierOk(s)) sel.append(el("option", {value: String(i), text: s.n})); });
     if (state.sport >= 0 && !(counts[sports[state.sport].n] && tierOk(sports[state.sport]))) state.sport = -1;
   } else if (state.mode === "watch") {
-    const up = [...upcomingEvents(), ...socials.filter(isCurrentSocial)], counts = {};
+    const up = [...upcomingEvents(), ...socials.filter(isEventSocial)], counts = {};
     up.forEach(ev => counts[ev.sp] = (counts[ev.sp] || 0) + 1);
     sel.append(el("option", {value: "-1", text: "All sports"}));
     sports.map((s, i) => [s, i]).sort((x, y) => x[0].n.localeCompare(y[0].n, undefined, {sensitivity: "base"})).forEach(([s, i]) => { if (counts[s.n] && tierOk(s)) sel.append(el("option", {value: String(i), text: s.n})); });
