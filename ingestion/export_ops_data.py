@@ -33,15 +33,21 @@ GENERATED = "app/data/venues.json"
 # Same signal as ingestion/ops_metrics.py: GitHub does not record conflicts, so infer them from commit headlines.
 CONFLICT_RE = re.compile(r"^merge (branch|remote|main|origin)|rebase|conflict|(regenerate|rebuild|re-?run)\W+(the\W+)?venues", re.I)
 NOW = datetime.now(timezone.utc)
+# Service-level targets shown on the ops page (ops_meta carries them, so the page and this file cannot disagree). Proposed defaults, 2026-12-11.
+SLA_PR_MINUTES = 240      # a PR should merge within 4 h of opening ...
+SLA_PR_SHARE = 0.90       # ... for at least 90% of merged PRs
+SLA_GREEN = 0.95          # at least 95% of completed runs on main must not fail (cancelled runs excluded)
+SLA_MIN_RUNS = 5          # fewer counted runs than this and a workflow gets no verdict
 
 HEADERS = {
-    "ops_prs_daily.csv": ["day", "merged", "bot", "human", "venues_json", "conflict_signal", "flags_unknown", "median_open_min", "p90_open_min"],
+    "ops_prs_daily.csv": ["day", "merged", "bot", "human", "venues_json", "conflict_signal", "flags_unknown", "median_open_min", "p90_open_min", "within_target"],
     "ops_open_prs.csv": ["number", "kind", "author_type", "draft", "age_hours", "idle_hours", "mergeable_state", "checks", "failing_checks", "needs_attention"],
     "ops_open_issues.csv": ["number", "age_days", "idle_days", "comments", "labels"],
     "ops_runs_daily.csv": ["day", "workflow", "scope", "runs", "failed", "cancelled", "median_min", "p90_min"],
     "ops_workflows.csv": ["workflow", "file", "scope", "last_run_at", "last_conclusion", "last_success_at", "hours_since_success",
                           "failure_streak", "runs_recent", "failed_recent", "median_min", "p90_min", "schedule", "expected_hours", "status"],
-    "ops_meta.csv": ["generated_at", "repo", "window_days", "prs_merged", "prs_truncated", "runs_seen", "error"],
+    "ops_meta.csv": ["generated_at", "repo", "window_days", "prs_merged", "prs_truncated", "runs_seen", "error",
+                      "sla_pr_minutes", "sla_pr_share", "sla_green", "sla_min_runs"],
 }
 
 
@@ -80,7 +86,7 @@ def pct(values: list[float], q: float) -> float:
 # Evidence's CSV source cannot read a header-only file, and an empty table is normal (no open issues) or happens when GitHub could not
 # be read. An empty table is written as one sentinel row; dashboard/pages/ops.md filters it out (number 0, day 1970-01-01, workflow "(none)").
 SENTINEL = {
-    "ops_prs_daily.csv": ["1970-01-01", 0, 0, 0, 0, 0, 0, 0, 0],
+    "ops_prs_daily.csv": ["1970-01-01", 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "ops_open_prs.csv": [0, "other", "human", 0, 0, 0, "unknown", "none", "", 0],
     "ops_open_issues.csv": [0, 0, 0, 0, "(none)"],
     "ops_runs_daily.csv": ["1970-01-01", "(none)", "main", 0, 0, 0, 0, 0],
@@ -168,7 +174,8 @@ def pr_rows(prs: list[dict]) -> list[list]:
         rows.append([day, len(items), bots, len(items) - bots,
                      sum(1 for _, f in items if f and f[0]), sum(1 for _, f in items if f and f[1]),
                      sum(1 for _, f in items if f is None),
-                     round(statistics.median(open_min), 1), round(pct(open_min, 0.9), 1)])
+                     round(statistics.median(open_min), 1), round(pct(open_min, 0.9), 1),
+                     sum(1 for m in open_min if m <= SLA_PR_MINUTES)])
     return rows
 
 
@@ -314,7 +321,8 @@ def main() -> None:
         print("ops export incomplete:", meta["error"])
     for name, rows in out.items():
         write(name, rows)
-    write("ops_meta.csv", [[NOW.strftime("%Y-%m-%d %H:%M UTC"), REPO, DAYS, meta["prs_merged"], meta["prs_truncated"], meta["runs_seen"], meta["error"]]])
+    write("ops_meta.csv", [[NOW.strftime("%Y-%m-%d %H:%M UTC"), REPO, DAYS, meta["prs_merged"], meta["prs_truncated"], meta["runs_seen"], meta["error"],
+                            SLA_PR_MINUTES, SLA_PR_SHARE, SLA_GREEN, SLA_MIN_RUNS]])
 
 
 if __name__ == "__main__":
