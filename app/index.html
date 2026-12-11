@@ -516,6 +516,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
           <button class="chip" data-o="G" aria-pressed="false">Group classes</button>
           <button class="chip" data-o="T" aria-pressed="false">Tournaments</button>
           <button class="chip" data-o="E" aria-pressed="false">Leagues</button>
+          <button class="chip" data-k="likelyL" aria-pressed="false" title="Also show venues where private lessons are likely but not confirmed: inferred from a club, academy or centre name with a website, never read from the venue's page. Works with Private lessons.">+ likely lessons (inferred)</button>
         </div>
         <p class="meta" id="noprog" hidden></p>
       </div>
@@ -907,7 +908,7 @@ function matches(v, sm, tm, vf, sport = state.sport) {
   if (state.on.has("named") && v.q === "u") return false;
   if (state.on.has("opennow") && !(hoursNow(v) || {}).open) return false;
   if (dayOn()) { if (listsDays(v, sport)) { if (!whenAt(v, sport)) return false; } else if (state.dayKnown) return false; }   // whatever the access: public, members or private stay, labelled
-  if (state.offers.size && (noPrograms(sport) || ![...state.offers].some(c => v.o.includes(c)))) return false;
+  if (state.offers.size && (noPrograms(sport) || ![...state.offers].some(c => v.o.includes(c) || (c === "L" && v.lk && state.on.has("likelyL"))))) return false;
   if (state.text && !textOff && !textMatch(v.t)) return false;
   return true;
 }
@@ -1577,6 +1578,7 @@ function venueNode(v) {
     plays.append(el("p", {}, el("b", {text: "Hitting walls on site: "}), document.createTextNode(wallLinkText(v.wl))));
     more.push("Hitting walls: " + (v.wl.some(w => w[2] === "tagged" || w[2] === "inferred") ? "the tagged or inferred ones are not checked (condition, count and public access unknown). " : "") + "They are solo-practice walls, not courts: the wall sports they suit are listed under Plays as inferred from the wall type. Turn on hitting alone (find by court size, under the sport menu) to see every hitting wall.");
   }
+  if (v.lk && !(v.o || "").includes("L") && !noPrograms()) plays.append(el("p", {}, el("b", {text: "Private lessons: "}), document.createTextNode("likely (inferred from the name; not confirmed). Ask the venue" + (v.w ? " or check its website." : "."))));
   if (v.o && !noPrograms()) plays.append(el("p", {}, el("b", {text: "Offers: "}), document.createTextNode([...v.o].sort((a, b) => "OCLGDTES".indexOf(a) - "OCLGDTES".indexOf(b)).map(c => OFFER[c]).join(", "))));
   if (v.ru) plays.append(el("p", {}, el("b", {text: "Notes: "}), document.createTextNode(v.ru)));
   const url = v.w ? safeUrl(v.w) : "";
@@ -2093,7 +2095,7 @@ const closeFilters = refocus => { if ($("filtersBox").hidden) return; setFilters
 const filtersOn = () => state.on.size + state.offers.size + (state.mi ? 1 : 0);
 // Segmented controls (Lights, Cost): one pick per group, "Any" clears it. They still write the same state.on keys, so links, presets and counts are unchanged.
 const SEGS = {lights: ["lit", "litinf", "unlit", "litunk"], fee: ["free", "paid", "feeunk"]};
-const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members: "Private / members", opennow: "Open now", atwhen: "Open at a time", sand: "Sand / beach", clay: "Clay", grass: "Grass", hard: "Hard", lit: "Lit (tagged)", litinf: "Lit (inferred, indoor)", unlit: "Unlit (tagged)", litunk: "Lights not stated", free: "Free", paid: "Paid", feeunk: "Cost not stated", web: "Has website", named: "Named only", setunk: "Indoor/outdoor not stated"};
+const FLABEL = {indoor: "Indoor", outdoor: "Outdoor", public: "Public", members: "Private / members", opennow: "Open now", atwhen: "Open at a time", sand: "Sand / beach", clay: "Clay", grass: "Grass", hard: "Hard", lit: "Lit (tagged)", litinf: "Lit (inferred, indoor)", unlit: "Unlit (tagged)", litunk: "Lights not stated", free: "Free", paid: "Paid", feeunk: "Cost not stated", web: "Has website", named: "Named only", likelyL: "Likely lessons (inferred)", setunk: "Indoor/outdoor not stated"};
 // The filters that are on, as one removable chip each, shown even while the Filters box is folded. Sport and search text already show in their own boxes.
 function renderActiveRow() {
   const row = $("activeRow"); if (!row) return;

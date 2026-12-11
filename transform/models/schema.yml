@@ -519,6 +519,21 @@ seeds:
       `same_table` = yes: the two sports share one piece of equipment and are equally valid there (Teqpong / Teqis on a Teqboard), so the map
       lists them together in the Plays line (one shared court count) instead of as an optional note.
 
+  - name: lesson_likely_rules
+    description: >
+      ADR 0044 (owner go 2026-12-11): which named venues get the INFERRED "private lessons: likely" tag (export key `lk`, never the confirmed `L`
+      offering). One rule set for every region (ADR 0034). A venue qualifies when it has a name, a website, is not home-like, lists the `sport`,
+      and its name matches `name_pattern` (case-insensitive regex) and not `name_exclude`. Confirmed lesson rows always win; the tag links to the
+      venue's own website, never a booking flow. Inferred, not read from the venue's page.
+    columns:
+      - name: sport
+        tests:
+          - not_null
+      - name: name_pattern
+        tests:
+          - not_null
+      - name: note
+
   - name: sport_related
     description: >
       Hand-curated "if you like `sport`, try `suggest`" pairs for the sport suggestion card (docs/sport_recommendation_plan.md). Not a ranker and

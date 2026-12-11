@@ -1,6 +1,6 @@
 # 0044. Private lessons coverage: most venues offer them, the map shows almost none
 
-Date: 2026-12-04. Status: proposed (owner asked for this to be written down for later work; nothing built).
+Date: 2026-12-04. Status: accepted, option 3 first slice built 2026-12-11 (owner: "go with those defaults"). Built: seed `lesson_likely_rules.csv`, export key `lk`, popup line, "+ likely lessons (inferred)" chip next to Private lessons. Not built yet: per-region coverage line in `make quality`, confirmed-row passes (option 2).
 
 ## Context
 The "Private lessons" offering (`L` in `venues.json`, chip in Filters) shows on only 10 of ~29,800 venues in the 2026-12-04 export: 6 in CA, 3 in NV, 1 in MX, none in OR, WA, AZ, TX, UT, NM, ID, HI or BC. Owner's observation: most clubs, tennis centres, academies and padel/pickleball facilities offer private lessons, so the filter and the venue popup understate them badly.
@@ -21,7 +21,10 @@ Option 3, with these rules when accepted:
 - Confirmed rows are added per region with `verified_on` and evidence as today; a coverage line per region (confirmed, likely, none) goes in `make quality`.
 - Coaches without a court address stay rejected (ADR 0016); a coach who names a venue is a lead for that venue, and can confirm lessons there.
 
-## Open questions for the owner
+## Defaults taken (owner 2026-12-11)
+- "Likely" is acceptable, labelled inferred. Venue kinds: a named venue with a website, not home-like, whose name says club, academy or centre (or the sport's own name for padel, badminton, squash, table tennis). Park courts and school names are excluded by `name_exclude`. Sports: tennis, pickleball, padel, badminton, squash, table tennis. Resorts and hotels stay out until a rule row names them.
+
+## Open questions (answered by the defaults above)
 - Is "likely" acceptable at all, or only confirmed rows (option 2)?
 - Which venue kinds count as near-universal (clubs and academies yes; public park courts no; gyms, resorts, hotels case by case, ADR 0028)?
 - Should the popup show likely lessons for every sport, or only sports where coaching is the norm (tennis, pickleball, padel, badminton, squash, table tennis)?

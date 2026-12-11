@@ -1,0 +1,7 @@
+sport,name_pattern,name_exclude,note
+Tennis,\b(club|academy|tennis cent(er|re)|racquet|racket|tennis ranch|athletic)\b,\b(park|elementary|middle school|high school|apartments?|condos?|hoa|mobile home)\b,Named clubs academies and tennis centres almost always have a pro or coach (inferred; ADR 0044)
+Pickleball,\b(club|academy|pickleball cent(er|re)|racquet|racket|athletic)\b,\b(park|elementary|middle school|high school|apartments?|condos?|hoa|mobile home)\b,Named clubs academies and pickleball centres usually have a coach (inferred; ADR 0044)
+Padel,\b(club|academy|padel|racquet|racket|athletic)\b,\b(park|elementary|middle school|high school|apartments?|condos?|hoa)\b,Padel venues and clubs almost always run lessons (inferred; ADR 0044)
+Badminton,\b(club|academy|badminton|racquet|racket)\b,\b(park|elementary|middle school|high school|apartments?|condos?|hoa)\b,Named badminton clubs and academies usually coach (inferred; ADR 0044)
+Squash,\b(club|academy|squash|racquet|racket)\b,\b(park|elementary|middle school|high school|apartments?|condos?|hoa)\b,Squash clubs usually have a pro (inferred; ADR 0044)
+Table Tennis,\b(club|academy|table tennis|ping pong|pingpong)\b,\b(park|elementary|middle school|high school|apartments?|condos?|hoa)\b,Table tennis clubs and academies usually coach (inferred; ADR 0044)
