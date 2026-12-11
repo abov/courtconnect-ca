@@ -1,6 +1,6 @@
 # 0044. Private lessons coverage: most venues offer them, the map shows almost none
 
-Date: 2026-12-04. Status: accepted, option 3 first slice built 2026-12-11 (owner: "go with those defaults"). Built: seed `lesson_likely_rules.csv`, export key `lk`, popup line, "+ likely lessons (inferred)" chip next to Private lessons. Not built yet: per-region coverage line in `make quality`, confirmed-row passes (option 2).
+Date: 2026-12-04. Status: accepted (owner, 2026-12-11); option 3 first slice built. Built: seed `lesson_likely_rules.csv`, export key `lk`, popup line, "+ likely lessons (inferred)" chip next to Private lessons. Coverage line built (`make quality`, per region: confirmed, likely, none). Not built yet: confirmed-row passes (option 2).
 
 ## Context
 The "Private lessons" offering (`L` in `venues.json`, chip in Filters) shows on only 10 of ~29,800 venues in the 2026-12-04 export: 6 in CA, 3 in NV, 1 in MX, none in OR, WA, AZ, TX, UT, NM, ID, HI or BC. Owner's observation: most clubs, tennis centres, academies and padel/pickleball facilities offer private lessons, so the filter and the venue popup understate them badly.
