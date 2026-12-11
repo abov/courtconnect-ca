@@ -42,6 +42,7 @@ File shape (kept small on purpose; ~2 MB for ~10,000 venues):
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -261,6 +262,10 @@ def main() -> None:
         if nrep:
             reporters[vid] = int(nrep)
 
+    # ADR 0044: inferred "private lessons likely" rules (seed lesson_likely_rules.csv), one rule set for every region
+    lesson_rules = [(sp, re.compile(pat, re.I), re.compile(exc, re.I) if exc else None)
+                    for sp, pat, exc in con.execute("select trim(sport), name_pattern, name_exclude from raw.lesson_likely_rules").fetchall()]
+
     venues: dict[str, dict] = {}
     entries: dict[str, list] = defaultdict(list)
     for (vid, name, nsrc, vsrc, kind, in_courts, sport, courts, lat, lon, city, region, addr, web, offers, asrc, adist, indoor, outdoor, outdoor_tagged, covered, indoor_inf, indoor_why, sand, clay, grass, hard, turf,
@@ -357,6 +362,9 @@ def main() -> None:
             v["f"] |= 64   # lit INFERRED: indoor courts (stated or inferred) are almost always lit; never set over a lit=yes / lit=no tag
         codes = set(v.pop("_o", set())) | {ACTION_OFFER[a[0]] for a in actions.get(vid, []) if a[0] in ACTION_OFFER}
         v["o"] = "".join(sorted(codes))
+        if "L" not in codes and v["n"] and v["w"] and not v.get("h") and any(
+                r[0] in {sports[e[0]]["n"] for e in entries[vid] if e[2] != 128} and r[1].search(v["n"]) and not (r[2] and r[2].search(v["n"])) for r in lesson_rules):
+            v["lk"] = 1   # INFERRED: a named club / academy / centre with a website in a coaching sport (seeds/lesson_likely_rules.csv, ADR 0044); never sets L
         if actions.get(vid):
             v["ac"] = actions[vid]               # link-outs: [type, title, url, provider, start, end, price]
         if vid in manual:
