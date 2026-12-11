@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOCKUP · RacketConnect start v2 (ADR 0051)</title>
+<!-- Clickable mockup for ADR 0051. Not deployed (docs/, not app/). No data, no map: the map panel only shows what the real map would be told. -->
+<style>
+  :root { --bg:#fbfaf7; --panel:#fff; --text:#1f2328; --muted:#59636e; --line:#d6d1c4; --soft:#ece8de; --accent:#1F5FA8; --tint:#e6eefa; --on:#fff; --ok:#1a7f37; --warn:#855700; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10151c; --panel:#171e27; --text:#e6edf3; --muted:#9aa3ad; --line:#3a424d; --soft:#232b35; --accent:#6aa5ee; --tint:#1b3556; --on:#0d1117; --ok:#3fb950; --warn:#d29922; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text); background:var(--bg); }
+  .wrap { max-width:560px; margin:0 auto; padding:0 16px 40px; }
+  .ribbon { background:#F2B134; color:#3a2a00; font-size:12px; font-weight:700; text-align:center; padding:6px 10px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:10px 0; }
+  .brand { font-weight:800; font-size:17px; }
+  button, select { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  .link { background:none; border:0; color:var(--accent); font-weight:600; font-size:13px; padding:10px 0; }
+  .crumbs { font-size:13px; color:var(--muted); min-height:20px; }
+  .crumbs button { background:none; border:0; color:var(--accent); padding:0; font-size:13px; }
+  h1 { margin:14px 0 0; font-size:26px; font-weight:800; letter-spacing:-.3px; text-align:center; }
+  .sub { margin:6px 0 0; text-align:center; color:var(--muted); font-size:14px; }
+  .cards { display:grid; gap:10px; margin-top:18px; }
+  .cards.two { grid-template-columns:1fr 1fr; }
+  .card { text-align:left; padding:16px 14px; border-radius:12px; border:1px solid var(--line); background:var(--panel); min-height:96px; display:flex; flex-direction:column; gap:3px; }
+  .card:hover, .card:focus-visible { border:2px solid var(--accent); padding:15px 13px; outline:0; }
+  .card b { font-size:17px; } .card small { color:var(--muted); font-size:12.5px; }
+  label.f { display:block; margin:16px 0 6px; font-weight:700; font-size:14px; }
+  select, input[type=text] { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:var(--panel); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { min-height:38px; padding:0 14px; border-radius:20px; border:1px solid var(--line); background:var(--panel); font-size:14px; }
+  .chip[aria-pressed=true] { background:var(--tint); border:2px solid var(--accent); font-weight:700; }
+  .filters { margin-top:4px; padding:2px 14px 14px; border:1px dashed var(--line); border-radius:12px; }
+  .filters h2 { font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:12px 0 0; }
+  .note { font-size:12.5px; color:var(--warn); margin-top:10px; }
+  .go { width:100%; margin-top:18px; min-height:48px; border:0; border-radius:12px; background:var(--accent); color:var(--on); font-weight:800; font-size:16px; }
+  .map { margin-top:16px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
+  .map .art { height:150px; background:repeating-linear-gradient(0deg,transparent 0 29px,var(--soft) 29px 30px),repeating-linear-gradient(90deg,transparent 0 29px,var(--soft) 29px 30px); position:relative; }
+  .map .art i { position:absolute; width:14px; height:14px; border-radius:7px 7px 7px 0; transform:rotate(-45deg); background:var(--accent); }
+  .map .info { padding:10px 12px; font-size:13px; }
+  .map code { display:block; margin-top:6px; padding:6px 8px; border-radius:8px; background:var(--soft); font-size:12px; word-break:break-all; }
+  .hide { display:none !important; }
+  .legend { margin-top:30px; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; }
+</style>
+</head>
+<body>
+<div class="ribbon">MOCKUP for ADR 0051: wording, order and filters are proposals. Nothing here is live.</div>
+<div class="wrap">
+  <header><span class="brand">RacketConnect</span><button class="link" id="all">Skip, show me everything</button></header>
+  <div class="crumbs" id="crumbs"></div>
+  <main id="screen"></main>
+  <div class="legend">Rule shown by the map box: the map is told <b>only the last choice</b> (<code style="display:inline;padding:0 4px">scope</code>) plus the filters shown for it. Going back and picking a wider choice widens the map; picking nothing shows everything.</div>
+</div>
+<script>
+// ---- Proposed tree (ADR 0051). "f" lists the filters relevant to that node only. ----
+const TREE = {
+  play:     {label:"Play", kids:["practice","set","new"]},
+  spectate: {label:"Spectate", kids:["watch"]},
+  practice: {label:"Practice", sub:"Lessons, clinics or hitting walls", f:["sport","where"], opts:{
+      private:{label:"Private lessons", f:["sport","where"], note:"Only venues whose own page lists lessons (ADR 0044). Coverage is thin."},
+      group:{label:"Group lessons, clinics & camps", f:["sport","where","date"], note:"Only what venues list; dates only where the venue gives them."},
+      wall:{label:"Solo: find hitting walls", f:["sport","where","free","lit"], note:"Walls are venues (ADR 0032)."}}},
+  set:      {label:"Play a set game", sub:"You already have the group or the game", f:["sport","where"], opts:{
+      players:{label:"Find players for my set game", f:["sport","where","day","series"], note:"We list venues, groups and series that run open play. We do not list individual players."},
+      games:{label:"Find set games that need players", f:["sport","where","day","date","series"], note:"We list series and leagues with a link to the organiser. We do not list individual games."},
+      book:{label:"Book my own court", f:["sport","where","setting","surface","lit","free","opennow"], note:"Booking links out. No live availability."},
+      size:{label:"Find court sizes for personal games", f:["sport","where","size","setting"], note:"Uses the existing Find by court size (what fits inside the court)."}}},
+  new:      {label:"Find new games & events", sub:"Meet people, try something, join in", f:["sport","where","date"], opts:{
+      meetup:{label:"Meetup activities", f:["sport","where","day"], note:"Meetups, social nights and mixers."},
+      events:{label:"Events to participate in", f:["sport","where","date"], note:"Only events with a date we have verified."},
+      circuit:{label:"Open play, leagues, tournaments", f:["sport","where","kind","date"], note:"Leagues show season dates only where the organiser states them."}}},
+  watch:    {label:"Watch tournaments", sub:"Matches and events to watch", f:["sport","where","date"], opts:null, note:"Watch & Social results."}
+};
+const CARD_TXT = {practice:"Lessons, clinics, hitting walls", set:"Players, games and courts for a group you have", new:"Meetups, events, open play, leagues", watch:"Matches and events to attend"};
+const FILTERS = {
+  sport:{t:"Sport", chips:["Any","Pickleball","Tennis","Padel","Squash","Badminton"]},
+  where:{t:"Where", text:"City, ZIP or venue (or use my location)"},
+  date:{t:"When", text:"Any date (a date with nothing listed says so)"},
+  day:{t:"Day of week", chips:["Any","Weekdays","Weekends","Evenings"]},
+  kind:{t:"Kind", chips:["Open play","Drop-in","Leagues","Tournaments"], multi:true},
+  series:{t:"Show", chips:["Games and series","Player groups","Venues"], multi:true},
+  setting:{t:"Indoor or outdoor", chips:["Any","Indoor","Outdoor"]},
+  surface:{t:"Surface", chips:["Any","Hard","Clay","Grass","Synthetic"]},
+  size:{t:"Court size", chips:["Fits my sport","Fits inside my court"]},
+  lit:{t:"Lights for night play", chips:["Only lit"], multi:true},
+  free:{t:"Cost", chips:["Free only"], multi:true},
+  opennow:{t:"Open now", chips:["Only posted hours"], multi:true}
+};
+let path = [], vals = {};
+const $ = s => document.querySelector(s);
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+function node() { // the LAST choice made: this alone drives the map and the filters
+  if (!path.length) return null;
+  const [a, b, c] = path;
+  if (c) return {id:b + "." + c, ...TREE[b].opts[c]};
+  if (b) return {id:b, ...TREE[b]};
+  return {id:a, ...TREE[a]};
+}
+function render() {
+  const s = $("#screen"); s.innerHTML = "";
+  const cr = $("#crumbs"); cr.innerHTML = "";
+  if (path.length) {
+    const back = h("button", "", "← Back"); back.onclick = () => { path = path[0] === "spectate" ? [] : path.slice(0, -1); vals = {}; render(); }; cr.append(back);
+    cr.append(document.createTextNode("  ·  " + names().join(" › ")));
+  }
+  const [a, b, c] = path;
+  if (!a) {
+    s.append(h("h1", "", "Welcome to RacketConnect."), h("p", "sub", "Do you want to play or spectate?"));
+    const g = h("div", "cards two");
+    [["play", "Play", "Practice, set games, new games and events"], ["spectate", "Spectate", "Watch tournaments and matches"]].forEach(([k, t, d]) => g.append(card(k, t, d, () => { path = [k]; if (k === "spectate") path.push("watch"); vals = {}; render(); })));
+    s.append(g);
+  } else if (a === "play" && !b) {
+    s.append(h("h1", "", "What do you want to do?"), h("p", "sub", "Pick one. The map can show everything under Play at any time."));
+    const g = h("div", "cards"); TREE.play.kids.forEach(k => g.append(card(k, TREE[k].label, CARD_TXT[k], () => { path = ["play", k]; vals = {}; render(); }))); s.append(g);
+  } else {
+    const grp = TREE[b];
+    s.append(h("h1", "", grp.label), h("p", "sub", grp.sub));
+    if (grp.opts) {
+      s.append(h("label", "f", "Choose one (optional)"));
+      const sel = h("select"); sel.id = "opt"; sel.setAttribute("aria-label", grp.label + " options");
+      sel.append(new Option("All " + grp.label.toLowerCase() + " options", ""));
+      Object.entries(grp.opts).forEach(([k, o]) => sel.append(new Option(o.label, k)));
+      sel.value = c || ""; sel.onchange = () => { path = sel.value ? ["play", b, sel.value] : ["play", b]; vals = {}; render(); };
+      s.append(sel);
+    }
+    const n = node(); const fb = h("div", "filters"); fb.append(h("h2", "", "Filters for: " + n.label));
+    (n.f || []).forEach(k => fb.append(filter(k))); s.append(fb);
+    if (n.note) s.append(h("p", "note", n.note));
+  }
+  s.append(mapBox()); map();
+}
+function names() {
+  const [a, b, c] = path, o = [TREE[a].label];
+  if (b && a === "play") o.push(TREE[b].label); if (b && a === "spectate") o.push(TREE[b].label);
+  if (c) o.push(TREE[b].opts[c].label); return o;
+}
+function card(k, t, d, fn) { const e = h("button", "card", "<b>" + t + "</b><small>" + d + "</small>"); e.onclick = fn; return e; }
+function filter(k) {
+  const F = FILTERS[k], w = h("div"); w.append(h("label", "f", F.t));
+  if (F.text) { const i = h("input"); i.type = "text"; i.placeholder = F.text; i.oninput = () => { vals[k] = i.value; map(); }; w.append(i); return w; }
+  const ch = h("div", "chips"); F.chips.forEach((t, i) => {
+    const b = h("button", "chip", t); b.type = "button";
+    const on = F.multi ? (vals[k] || []).includes(t) : (vals[k] || F.chips[0]) === t;
+    b.setAttribute("aria-pressed", on);
+    b.onclick = () => { if (F.multi) { const v = vals[k] || []; vals[k] = v.includes(t) ? v.filter(x => x !== t) : [...v, t]; } else vals[k] = t; render(); };
+    ch.append(b);
+  }); w.append(ch); return w;
+}
+function mapBox() {
+  const n = node(), box = h("div", "map");
+  const art = h("div", "art"); [[20, 30], [55, 60], [70, 25], [38, 80], [85, 70], [12, 65]].forEach(([x, y]) => { const i = h("i"); i.style.left = x + "%"; i.style.top = y + "%"; art.append(i); });
+  box.append(art);
+  const info = h("div", "info"); info.id = "mapinfo"; box.append(info);
+  const go = h("button", "go", n ? "Show " + n.label.toLowerCase() + " on the map" : "Show everything on the map"); go.type = "button"; go.onclick = () => alert("Real build: opens index.html?" + qs());
+  const wrap = h("div"); wrap.append(go, box); return wrap;
+}
+function qs() {
+  const n = node(), p = []; if (n) p.push("scope=" + n.id);
+  Object.entries(vals).forEach(([k, v]) => { const x = Array.isArray(v) ? v.join(",") : v; if (x && x !== "Any" && n && (n.f || []).includes(k)) p.push(k + "=" + encodeURIComponent(x)); });
+  return p.join("&");
+}
+function map() {
+  const n = node(), el = $("#mapinfo"); if (!el) return;
+  el.innerHTML = (n ? "Map shows: <b>" + names().join(" › ") + "</b>" : "Map shows: <b>everything</b> (main map, no filter)") +
+    "<code>index.html" + (qs() ? "?" + qs() : "") + "</code>";
+}
+$("#all").onclick = () => { path = []; vals = {}; render(); alert("Real build: opens the main map with nothing filtered (index.html)."); };
+render();
+</script>
+</body>
+</html>
