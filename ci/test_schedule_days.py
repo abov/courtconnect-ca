@@ -18,7 +18,10 @@ CASES = {
     "Sat-Sun 7-10 AM": Sa | Su,
     "Weekdays 8:00 am-2:30 pm": M | T | W | Th | F,
     "Weekends 9 AM-1 PM": Sa | Su,
+    "Daily; many sessions from about 8 AM to 9 PM (see the club schedule)": 127,
     # unknown: never guessed
+    "Daily 9-12; Sunday 10-12 only": None,
+    "Daily; times and level groups vary by day": None,
     "Weekly; days and times are on Park Padel's live schedule": None,
     "Mon-Fri 2-9 pm, from Dec 1 2026 Mon-Fri 2-10 pm, Sunday closed": None,
     "Sep 2 - Nov 27, 2026; days and times not listed on the page. Centre hours Mon-Fri": None,
@@ -61,6 +64,7 @@ TIMES = {
     "Tuesday, Friday and Sunday nights": None,
     "Daily, 90-minute sessions (times on the club site)": None,
     "Wednesdays (time not known)": None,
+    "Daily; many sessions from about 8 AM to 9 PM (see the club schedule)": None,   # days read, clock is a hedge
     "Mon-Fri 2-9 pm, from Dec 1 2026 Mon-Fri 2-10 pm, Sunday closed": None,  # day unreadable, so no times either
     "": None,
 }
