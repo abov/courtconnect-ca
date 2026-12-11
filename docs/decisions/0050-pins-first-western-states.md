@@ -1,6 +1,6 @@
 # 0050. Pins first for the remaining western states
 
-Date: 2026-12-11. Status: proposed (needs the owner's ruling before any state starts under it). Amends ADR 0049 ("Order") and the "done" rule in `docs/new_region_checklist.md`; ADR 0049's scope (the 14 states, all of each) is unchanged.
+Date: 2026-12-11. Status: accepted (owner, 2026-12-11: "approve the split, keep ADR 0049's order"; items 3-5 below still open). Amends ADR 0049 ("Order") and the "done" rule in `docs/new_region_checklist.md`; ADR 0049's scope (the 14 states, all of each) is unchanged.
 
 ## Problem
 ADR 0049 builds 14 states one at a time, each to full parity (est. 35-55 sessions). Until a state is finished, it is not on the map at all, although its automatic pins (OSM + Overture) cost almost nothing once the data layer exists. Most of the cost is local research (park and rec pages, walls, groups, courts coming soon).
@@ -40,12 +40,14 @@ Split each state into two stages and run stage 1 for all 14 states first.
 - Raw-data size and extract time grow with 14 states. Mitigation: extract in batches; `make extract` is not run without the owner's go (CLAUDE.md).
 - A state stuck in stage 1 could look like coverage. Mitigation: a status line per state in `docs/status.md`, and a stage-1 label in the app.
 
+## Owner rulings (2026-12-11)
+1. The split is approved: stage 1 for all 14 states, then stage 2 per state.
+2. Stage 2 keeps ADR 0049's order (Colorado first).
+
 ## Open items for the owner
-1. Approve or reject the split (stage 1 for all 14, then stage 2 per state).
-2. Order of stage 2: keep ADR 0049's order, or by metro size.
 3. How stage 1 states show in the app: a "pins only" note in the region text, or a state-level badge.
 4. Louisiana and Alaska: in the first batch, or after the 12 simpler states.
 5. A date for the Overpass session on the owner's PC.
 
 ## Hand-off
-Draft only. If approved: mark ADR 0049's "Order" section as amended by this ADR, add `--stage1` to `ci/region_parity.py`, and start with the Overpass session. No data has been pulled.
+Next: the Overpass session on the owner's PC (relation IDs and bboxes for all 14 states), then the stage 1 data-layer PR. `ci/region_parity.py` needs a `--stage1` mode first. No data has been pulled.

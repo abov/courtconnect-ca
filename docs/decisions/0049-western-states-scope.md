@@ -16,6 +16,8 @@ Minnesota, Iowa, Missouri, Arkansas, Louisiana, Kansas, Nebraska, Oklahoma, Sout
 Each state follows `docs/new_region_checklist.md` in full: data layer, extract, home view, region text, research passes (facilities, walls, events, groups, padel, courts coming soon, leads) and `ci/region_parity.py --region XX --strict`. No state is "done" with an unlisted zero. Nothing about the checklist is relaxed for the larger or more remote states.
 
 ## Order
+*Amended by ADR 0050 (2026-12-11): the data layer and automatic pins for all 14 states come first (stage 1); the order below applies to each state's research and parity (stage 2).*
+
 One state at a time, one state per session (as in ADR 0038 and 0039). Order is by proximity to a finished region and by metro size, so the shared shortcuts and lessons carry forward:
 
 1. Colorado (borders NM and UT; Denver)
