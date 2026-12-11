@@ -32,7 +32,7 @@ jobs:
       - name: Pull and roll up the counts
         run: |
           if [ -z "$GOATCOUNTER_API_TOKEN" ]; then echo "::notice::no GOATCOUNTER_API_TOKEN repo secret; nothing to refresh"; exit 0; fi
-          export COURTCONNECT_DATA_DIR="$RUNNER_TEMP"   # the runner context is not available in job-level env
+          export RACKETCONNECT_DATA_DIR="$RUNNER_TEMP"   # the runner context is not available in job-level env
           python ingestion/extract_goatcounter.py --days 60
           python ingestion/usage_daily.py
           python ingestion/popular_views.py

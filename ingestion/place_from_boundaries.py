@@ -10,7 +10,7 @@ same table (state_fips = ISO code like MX-BCN; a municipio is named without " Co
 
     python ingestion/place_from_boundaries.py
 
-Needs a built courtconnect.duckdb with raw.census_boundaries loaded, and DuckDB's spatial extension (INSTALL spatial). A pin that moved gets
+Needs a built racketconnect.duckdb with raw.census_boundaries loaded, and DuckDB's spatial extension (INSTALL spatial). A pin that moved gets
 a new row; rows for pins that now have a city from elsewhere stay harmless (the model reads them only for pins still cityless). Seeds keep CRLF.
 """
 from __future__ import annotations
@@ -20,6 +20,7 @@ from datetime import date
 from pathlib import Path
 
 import duckdb
+from dbfile import db_path
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "transform" / "seeds" / "venue_place_boundary.csv"
@@ -30,7 +31,7 @@ NEAR_COUNTY_DEG = 0.01
 
 
 def main() -> None:
-    con = duckdb.connect(str(ROOT / "courtconnect.duckdb"), read_only=True)
+    con = duckdb.connect(str(db_path()), read_only=True)
     try:
         con.execute("load spatial")
     except duckdb.Error:

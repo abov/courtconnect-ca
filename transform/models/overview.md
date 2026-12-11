@@ -12,7 +12,7 @@ One map of racket-sport venues in California, Nevada, Oregon, Washington, Idaho,
 - **Core (`dim_*`, `bridge_*`).** Business entities: venues, courts, places, sports, walls.
 - **Marts (`mart_*`).** What the export and the reports read, such as `mart_venue_finder` and `mart_sport_coverage`.
 
-The `courtconnect_map` exposure shows which marts feed the live map. Tests guard the logic (clusters converge, every court has one venue, confirmed venues need evidence).
+The `racketconnect_map` exposure shows which marts feed the live map. Tests guard the logic (clusters converge, every court has one venue, confirmed venues need evidence).
 
 **About this site.** It is built in CI from a small sample dataset (the Pasadena area), so it shows structure, lineage and descriptions but no real venue data. The live numbers are on the [How it's built](../how-its-built.html) page; decisions are in the repository's `docs/decisions`.
 

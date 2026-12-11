@@ -7,7 +7,7 @@ needs no boundary data. `core.dim_venue.subregion` reads it, and only while the 
 
     python ingestion/subregion_from_boundaries.py
 
-Needs a built courtconnect.duckdb with raw.census_boundaries loaded (`make load` appends census_boundaries_mx.csv) and DuckDB's spatial
+Needs a built racketconnect.duckdb with raw.census_boundaries loaded (`make load` appends census_boundaries_mx.csv) and DuckDB's spatial
 extension. Nothing runs it automatically: run it after adding or moving Mexican pins and after every Mexican extract, then rebuild.
 Rows of unchanged pins are kept as they are. Nothing is downloaded. Seeds keep CRLF.
 """
@@ -18,6 +18,7 @@ from datetime import date
 from pathlib import Path
 
 import duckdb
+from dbfile import db_path
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "transform" / "seeds" / "venue_subregion.csv"
@@ -28,7 +29,7 @@ SOURCE = "Overture Maps divisions municipio boundary (CDLA-Permissive)"
 
 
 def main() -> None:
-    con = duckdb.connect(str(ROOT / "courtconnect.duckdb"), read_only=True)
+    con = duckdb.connect(str(db_path()), read_only=True)
     try:
         con.execute("load spatial")
     except duckdb.Error:

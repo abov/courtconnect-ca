@@ -35,7 +35,7 @@ CASES = [
     (pre("Read", file_path="C:/dev/x/app/data/venues.json"), "deny"),
     (pre("Read", file_path="C:/dev/x/app/data/venues.json", limit=5), "allow"),
     (pre("Read", file_path="transform/target/run_results.json"), "deny"),
-    (pre("Read", file_path="courtconnect.duckdb"), "deny"),
+    (pre("Read", file_path="racketconnect.duckdb"), "deny"),
     (pre("Read", file_path="C:/dev/x/app/index.html"), "deny"),
     (pre("Read", file_path="C:/dev/x/app/index.html", offset=10, limit=40), "allow"),
     (pre("Read", file_path="docs/screenshots/map.png"), "ask"),

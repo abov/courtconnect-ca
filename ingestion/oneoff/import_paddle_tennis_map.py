@@ -30,6 +30,7 @@ NS = {"k": "http://www.opengis.net/kml/2.2"}
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # shared helpers in ingestion/
 from useragent import HEADERS as UA
+from dbfile import db_path
 SEED = "transform/seeds/manual_venues.csv"
 COLS = ["venue_key", "venue_name", "sport", "city", "lat", "lon", "location_precision", "website", "surface_type", "setting", "offerings",
         "courts", "access", "rules", "confirmation", "confirmed_on", "evidence", "region"]
@@ -77,7 +78,7 @@ def main() -> None:
     load_dotenv()
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
-    ap.add_argument("--db", default="courtconnect.duckdb")
+    ap.add_argument("--db", default=str(db_path()))
     args = ap.parse_args()
     map_id = os.environ.get("PADDLE_TENNIS_MAP_ID", "").strip()
     if not map_id:

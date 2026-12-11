@@ -6,7 +6,7 @@
 
 A free local model (Ollama, http://localhost:11434) only PICKS one of the templates below and fills its parameters as JSON. It never writes SQL:
 a small model can return a confident wrong number, and these figures are inferred. DuckDB runs the chosen template on a read-only connection to
-courtconnect.duckdb, and the SQL, the caveat and the sport list check are always shown. Nothing leaves your machine. See docs/market_insights.md.
+racketconnect.duckdb, and the SQL, the caveat and the sport list check are always shown. Nothing leaves your machine. See docs/market_insights.md.
 Model: env OLLAMA_MODEL (default qwen2.5:3b).
 """
 from __future__ import annotations
@@ -21,8 +21,9 @@ from pathlib import Path
 import duckdb
 
 from overpass import REGIONS
+from dbfile import db_path
 
-DB = "courtconnect.duckdb"
+DB = str(db_path())
 SNAPSHOTS = Path(__file__).resolve().parent.parent / "docs" / "market_snapshots.csv"
 OLLAMA_URL = "http://localhost:11434/api/generate"
 CAVEAT = "Inferred from known venues only (private clubs undercounted), straight-line miles, no population data. A gap can mean missing data."

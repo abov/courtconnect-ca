@@ -16,6 +16,7 @@ from pathlib import Path
 import duckdb
 
 import setting_buckets_trend
+from dbfile import db_path
 
 TREND = Path("docs/data_quality_trend.csv")
 OUT = Path("docs/data_quality.md")
@@ -48,7 +49,7 @@ def days_since(ts) -> int | None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     strict = "--strict" in sys.argv
-    con = duckdb.connect("courtconnect.duckdb", read_only=True)
+    con = duckdb.connect(str(db_path()), read_only=True)
     q = lambda sql: con.execute(sql).fetchall()
     today = date.today().isoformat()
 

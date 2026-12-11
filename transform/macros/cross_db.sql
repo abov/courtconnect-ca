@@ -1,7 +1,7 @@
 {# Small adapter shims from the DuckDB + Snowflake days (ADR 0001). DuckDB is the only engine now (ADR 0018); kept as written. #}
 
 {% macro regex_extract(col, pattern) %}
-  {{ return(adapter.dispatch('regex_extract', 'courtconnect')(col, pattern)) }}
+  {{ return(adapter.dispatch('regex_extract', 'racketconnect')(col, pattern)) }}
 {% endmacro %}
 
 {% macro default__regex_extract(col, pattern) -%}
@@ -24,7 +24,7 @@
 {# Lowercase, non-alphanumerics -> single spaces, padded with spaces: ' pacific beach tennis club '.
    Lets us match whole words/phrases with  LIKE '% term %'  on both engines. #}
 {% macro normalize_name(col) %}
-  {{ return(adapter.dispatch('normalize_name', 'courtconnect')(col)) }}
+  {{ return(adapter.dispatch('normalize_name', 'racketconnect')(col)) }}
 {% endmacro %}
 
 {% macro default__normalize_name(col) -%}

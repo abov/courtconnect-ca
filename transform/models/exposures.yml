@@ -1,7 +1,7 @@
 version: 2
 
 exposures:
-  - name: courtconnect_map
+  - name: racketconnect_map
     label: RacketConnect map
     type: application
     maturity: medium

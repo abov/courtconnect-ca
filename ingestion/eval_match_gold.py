@@ -22,10 +22,11 @@ import csv
 import sys
 from collections import defaultdict
 from pathlib import Path
+from dbfile import db_path
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLD = ROOT / "ci" / "gold" / "place_osm_pairs.csv"
-DB = ROOT / "courtconnect.duckdb"
+DB = db_path()
 LABELS = {"same", "different"}
 COLUMNS = ["place_id", "osm_element", "label", "stratum", "evidence", "checked_on"]
 

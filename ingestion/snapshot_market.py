@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 
 import duckdb
+from dbfile import db_path
 
 OUT = Path("docs/market_snapshots.csv")
 FIELDS = ["date", "region", "city", "sport_name", "venues", "courts", "public_venues", "members_only_venues"]
@@ -20,7 +21,7 @@ FIELDS = ["date", "region", "city", "sport_name", "venues", "courts", "public_ve
 
 def main() -> None:
     today = date.today().isoformat()
-    con = duckdb.connect("courtconnect.duckdb", read_only=True)
+    con = duckdb.connect(str(db_path()), read_only=True)
     rows = con.execute(
         """
         select region, city, sport_name, venues_in_city, courts_in_city, public_venues_in_city, members_only_venues_in_city

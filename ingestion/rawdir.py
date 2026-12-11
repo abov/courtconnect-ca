@@ -3,7 +3,7 @@
 Worktrees (.claude/worktrees/*) used to each hold their own data/raw, which went stale and had to be copied by hand
 (a reload from an old copy once cut 888 walls to 263). Now every script resolves its default data folder here:
 
-    1. $COURTCONNECT_DATA_DIR, if set (any folder);
+    1. $RACKETCONNECT_DATA_DIR (old name: $COURTCONNECT_DATA_DIR), if set (any folder);
     2. else <main checkout>/data/raw, found through git's common dir, so a worktree uses the main checkout's folder;
     3. else <this repo>/data/raw (no git, or a plain clone: same as before).
 
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def raw_dir() -> Path:
-    env = os.environ.get("COURTCONNECT_DATA_DIR")
+    env = os.environ.get("RACKETCONNECT_DATA_DIR") or os.environ.get("COURTCONNECT_DATA_DIR")
     if env:
         return Path(env)
     try:

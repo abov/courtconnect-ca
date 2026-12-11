@@ -14,7 +14,7 @@ User-Agent, results stored, no grid sweeps. This sends pin coordinates only (no 
 A city names no street, so --cities also covers home-like pins. It asks Nominatim at town level (zoom 12) and stores the city on the pin's
 cache row (a new row gets status 'city_only', which int_venue_address never uses for a street).
 
-Needs a built courtconnect.duckdb (dbt build). Seeds keep CRLF line endings.
+Needs a built racketconnect.duckdb (dbt build). Seeds keep CRLF line endings.
 """
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "transform" / "seeds" / "nominatim_addresses.csv"
 from useragent import HEADERS as UA
+from dbfile import db_path
 URL = "https://nominatim.openstreetmap.org/reverse"
 FIELDS = ["venue_id", "lat", "lon", "status", "address_line", "city", "distance_m", "osm_ref", "queried_on"]   # lat/lon = the pin queried (a moved pin is re-queried and its old row ignored)
 MAX_DISTANCE_M = 150   # same bound as the Overture tier: farther is not "nearest address" for these courts
@@ -57,7 +58,7 @@ def save_cache(cache: dict[str, dict]) -> None:
 
 
 def blanks() -> list[tuple]:
-    con = duckdb.connect(str(ROOT / "courtconnect.duckdb"), read_only=True)
+    con = duckdb.connect(str(db_path()), read_only=True)
     # hash order = a fixed pseudo-random order, so a --limit sample mixes CA and NV and a rerun continues where it stopped
     return con.execute("""
         select a.venue_id, v.lat, v.lon, v.region
@@ -68,7 +69,7 @@ def blanks() -> list[tuple]:
 
 
 def cityless() -> list[tuple]:
-    con = duckdb.connect(str(ROOT / "courtconnect.duckdb"), read_only=True)
+    con = duckdb.connect(str(db_path()), read_only=True)
     return con.execute("""
         select a.venue_id, v.lat, v.lon from intermediate.int_venue_address a join core.dim_venue v using (venue_id)
         where (a.city is null or a.city = '') and v.lat is not null and v.lon is not null order by hash(a.venue_id)

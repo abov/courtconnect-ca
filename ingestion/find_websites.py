@@ -53,8 +53,9 @@ import requests
 from page_reader import html_to_text, robots_allows
 from rawdir import ROOT, raw_dir
 from useragent import USER_AGENT
+from dbfile import db_path
 
-DB = ROOT / "courtconnect.duckdb"
+DB = db_path()
 SEED = ROOT / "transform" / "seeds" / "venue_website_official.csv"
 OUT_DIR = ROOT / "data" / "website_proposals"
 CACHE_DIR = raw_dir().parent / "reader_cache"

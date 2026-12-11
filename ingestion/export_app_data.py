@@ -56,6 +56,7 @@ from opening_hours import parse as parse_hours, zone_for
 from open_play import week_table
 from overpass import region_at
 from schedule_days import weekday_mask, weekly_slots
+from dbfile import db_path
 
 OUT = Path("app/data/venues.json")
 HOLDBACK = Path(__file__).resolve().parent / "link_holdback.txt"   # domains whose website link is not published yet (batched by ci/check_new_links.py's 50-domain limit)
@@ -148,7 +149,7 @@ def check_region_drop(out_venues: list, allow: bool) -> None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     allow_drop = "--allow-drop" in sys.argv[1:]
-    con = duckdb.connect("courtconnect.duckdb", read_only=True)
+    con = duckdb.connect(str(db_path()), read_only=True)
 
     gaps = con.execute("""
         select g.sport_name, g.coverage_status, g.venues_found, g.recommended_next_source

@@ -2,7 +2,7 @@
 
     python ingestion/search_interest_report.py        (or: make interest)
 
-Also prints pins per million people per region (marts.mart_pins_per_million). Reads marts.mart_search_vs_coverage in courtconnect.duckdb (run `dbt build` first; the warehouse is not changed). Writes docs/search_interest_vs_coverage.csv,
+Also prints pins per million people per region (marts.mart_pins_per_million). Reads marts.mart_search_vs_coverage in racketconnect.duckdb (run `dbt build` first; the warehouse is not changed). Writes docs/search_interest_vs_coverage.csv,
 one row per metro and sport with data: no venue rows, commit it after a refresh (the Pages build has no warehouse and the dashboard reads this file).
 Interest is relative and sampled, not volumes; 'thin' sports are noisy. gap_score compares interest with the sport's share of the metro's pins,
 both against the average metro (mart_search_vs_coverage). A gap candidate is a place to look for missing venues, not proof of one.
@@ -13,9 +13,10 @@ import csv
 from pathlib import Path
 
 import duckdb
+from dbfile import db_path
 
 ROOT = Path(__file__).resolve().parent.parent
-DB = ROOT / "courtconnect.duckdb"
+DB = db_path()
 CSV = ROOT / "docs" / "search_interest_vs_coverage.csv"
 
 
@@ -46,7 +47,7 @@ def write_csv(con) -> None:
 
 def main() -> None:
     if not DB.exists():
-        raise SystemExit("courtconnect.duckdb not found: run `python ingestion/fresh_db.py`")
+        raise SystemExit("racketconnect.duckdb not found: run `python ingestion/fresh_db.py`")
     con = duckdb.connect(str(DB), read_only=True)
     write_csv(con)
     exported, = con.execute("select max(exported_on) from marts.mart_search_vs_coverage").fetchone()

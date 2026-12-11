@@ -1,11 +1,11 @@
-"""Set up a fresh cloud checkout (scheduled routines, docs/cloud_routines.md): deps, raw CSVs, courtconnect.duckdb.
+"""Set up a fresh cloud checkout (scheduled routines, docs/cloud_routines.md): deps, raw CSVs, racketconnect.duckdb.
 
 The raw extract CSVs are gitignored (655 MB), so cloud sessions and GitHub Actions get them from the `raw-data` release of
 this repo (gzipped assets, big files split in `.partNN` chunks; refreshed by `make push-data`), downloaded with `gh api` (REST, so it also works in Claude Code sessions).
 
     python ingestion/cloud_bootstrap.py [--data-repo PATH] [--no-build]
 
-Uses <folder>/raw when given (--data-repo or $COURTCONNECT_DATA_REPO, e.g. a checkout of the old data repo); otherwise downloads the
+Uses <folder>/raw when given (--data-repo or $RACKETCONNECT_DATA_REPO (old name: $COURTCONNECT_DATA_REPO), e.g. a checkout of the old data repo); otherwise downloads the
 release. No sibling-folder guessing any more: a stale old copy must not be picked up silently (2026-11-15). Unpacks it into the default raw folder (ingestion/rawdir.py, so no env var is needed afterwards); installs
 requirements.txt if dbt is missing; then runs ingestion/fresh_db.py (~1-2 min) unless --no-build.
 """
@@ -30,7 +30,7 @@ from rawdir import ROOT, raw_dir
 
 
 def find_data_repo(arg: str | None) -> Path:
-    cands = [arg, os.environ.get("COURTCONNECT_DATA_REPO")]
+    cands = [arg, os.environ.get("RACKETCONNECT_DATA_REPO") or os.environ.get("COURTCONNECT_DATA_REPO")]
     for c in cands:
         if c and (Path(c) / "raw").is_dir():
             return Path(c) / "raw"
@@ -89,7 +89,7 @@ PKG_DIR = ROOT / "transform" / "dbt_packages"
 def _get(url: str, tries: int = 3) -> bytes:
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "courtconnect-ca/0.1 (+https://github.com/abov/courtconnect-ca)"})
+            req = urllib.request.Request(url, headers={"User-Agent": "racketconnect/0.1 (+https://github.com/abov/courtconnect-ca)"})
             with urllib.request.urlopen(req, timeout=60) as r:  # honours HTTPS_PROXY and SSL_CERT_FILE; TLS stays verified
                 return r.read()
         except Exception as e:  # noqa: BLE001
@@ -166,12 +166,12 @@ def main() -> None:
         if a.no_build:
             print("bootstrap OK: raw data unpacked, dbt packages installed (build skipped)")
             return
-        step = "build courtconnect.duckdb (ingestion/fresh_db.py)"
+        step = "build racketconnect.duckdb (ingestion/fresh_db.py)"
         subprocess.run([sys.executable, str(ROOT / "ingestion" / "fresh_db.py")], cwd=ROOT, check=True)
     except (Exception, SystemExit) as e:
         print(f"BOOTSTRAP FAILED: {step} ({e})")
         sys.exit(1)
-    print("bootstrap OK: courtconnect.duckdb built")
+    print("bootstrap OK: racketconnect.duckdb built")
 
 
 if __name__ == "__main__":

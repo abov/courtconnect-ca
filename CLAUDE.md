@@ -14,7 +14,7 @@ Decisions are in `docs/decisions/` (numbered ADRs, one file each, status in its 
 
 ## Rules
 - NEVER read, print or commit `.env` (credentials; a hook blocks it). `.env.example` shows the keys.
-- Never put the owner's email or any personal contact in request headers, query strings or forms sent to outside services (geocoders, APIs, scrapers). Identify requests with the project contact only: `User-Agent: courtconnect-ca/0.1 (+https://github.com/abov/courtconnect-ca)`.
+- Never put the owner's email or any personal contact in request headers, query strings or forms sent to outside services (geocoders, APIs, scrapers). Identify requests with the project contact only: `User-Agent: racketconnect/0.1 (+https://github.com/abov/courtconnect-ca)`.
 - Never hand-edit `transform/seeds/all_racquet.csv`: the Google Sheet is the source, `make sync-sports` overwrites it. Run `make sync-sports` at every project sync (twice a month, `docs/monthly_refresh.md` step 2) and carry renames/new sports through seeds, scripts and the app.
 - Data edits go in seeds, then `make build`. Rows that assert a fact keep `evidence` + `verified_on`; the seed list and per-seed keys (`manual_venues`, `venue_actions`, `watch_events` (https only), `place_sport_overrides`, `sport_aliases`, `closed_places`, `venue_court_counts`, `venue_setting`, `venue_surface`, ...) are in `docs/working_practices.md`.
 - DuckDB only (ADR 0018): keep the existing `adapter.dispatch` macros, don't add engine-specific SQL without need.

@@ -111,7 +111,7 @@ NEXT = """Next (docs/fork_guide.md):
   1. ci/check_regions.py: replace the CA/NV test points with places inside and outside your area, then run it.
   2. ci/gold and ci/fixtures are California samples: swap them, or the match check and the CI build mean little for you.
   3. Sports: edit transform/seeds/all_racquet.csv directly (skip `make sync-sports`).
-  4. Set COURTCONNECT_USER_AGENT, the title/analytics code in app/index.html, and GitHub Pages.
+  4. Set RACKETCONNECT_USER_AGENT, the title/analytics code in app/index.html, and GitHub Pages.
   5. make setup && make extract --area <your metro> for a quick trial, then make load build app-data."""
 
 
