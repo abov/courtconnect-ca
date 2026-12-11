@@ -450,6 +450,7 @@ window.CC_CORE = fetch("data/map.json", {cache: "no-cache"}).then(r => r.ok ? r.
       <label class="meta playonly" id="dayKnownBox" hidden><input type="checkbox" id="dayKnown"> Hide places with no days listed</label>
     </div>
     <p class="meta" id="dayNote" hidden></p>
+    <div class="meta" id="dayNone" hidden></div>
     <div class="sportrow">
       <span class="sr" id="sportL">Sport (tick one or more)</span>
       <span id="sporticon" class="sico" aria-hidden="true"></span><select id="sport" hidden aria-hidden="true" tabindex="-1"></select>
@@ -2123,6 +2124,34 @@ function syncPicker() {   // one day picker on the day row, for every tab
     ? "Showing what is listed for " + what + ": events by the dates the organiser lists, get-togethers by the weekdays in their listing. Listings with no readable day stay, marked \"Day not listed\". Unchecked; changes and holidays are not known."
     : "Showing places that list " + what + " among their open days (posted hours or an official open-play schedule, unchecked), whether public, members or private." + (state.dayKnown ? " Places with no days listed are hidden." : " Places with no days listed (most courts) stay, marked \"Days not listed\".") + " Open is not bookable: check the place's page.";
 }
+// "Nothing listed for this date" (ADR 0047 item 2): said plainly, never padded with other dates' results; the nearest listed days are separate buttons that change the date.
+let dayVenuesKey = "", dayVenues = [];
+function listedCount(p) {   // how many listings (this tab, this sport) state the single-day pick `p`; places with no days listed never count (ruling 1)
+  const keep = pick, kept = new Map(whenDays); pick = p; let n = 0;
+  try {
+    if (state.mode === "trips") n = trips.filter(t => tripStatus(t) === "yes").length;
+    else if (state.mode === "watch") n = upcomingEvents().filter(ev => eventAt(ev) === "yes").length + socials.filter(s => isCurrentSocial(s) && socialAt(s) === "yes").length;
+    else {
+      const key = state.sport + "|" + venues.length;
+      if (key !== dayVenuesKey) { dayVenuesKey = key; dayVenues = venues.filter(v => (state.sport < 0 || v.p.some(q => q[0] === state.sport)) && listsDays(v, state.sport)); }
+      for (const v of dayVenues) if (whenAt(v, state.sport)) n++;
+    }
+  } finally { pick = keep; whenDays.clear(); for (const [k, v] of kept) whenDays.set(k, v); }
+  return n;
+}
+function syncDayNone() {
+  const box = $("dayNone"); box.replaceChildren(); box.hidden = true;
+  if (!dayOn() || !DATA || listedCount(pick) > 0) return;
+  box.hidden = false;
+  box.append(el("p", {text: "Nothing listed for " + DatePick.label(pick) + (state.mode === "play" ? " (places with no days listed are not counted)" : "") + ". Other dates are not shown here as results."}));
+  const near = DatePick.nearestListed(listedCount, pick, USER_ZONE, new Date(), 60), unit = state.mode === "trips" ? "trips" : state.mode === "watch" ? "listings" : "places";
+  for (const [lead, x] of [["Previous listed", near.prev], ["Next listed", near.next]]) {
+    if (!x) continue;
+    const b = el("button", {type: "button", text: lead + ": " + DatePick.fmt(x.iso) + ", " + x.n + " " + unit});
+    b.addEventListener("click", () => { pick = DatePick.dayOnly({mode: "date", from: x.iso}, new Date(), USER_ZONE); state.at = true; syncControls(); reSearch(false); trackD("filter", "date-nearest"); });
+    box.append(b, document.createTextNode(" "));
+  }
+}
 function syncControls() {
   renderActive();
   $("sport").value = String(state.sport); $("q").value = state.text;
@@ -2141,7 +2170,7 @@ function syncControls() {
   }
   $("litInfRow").hidden = !(state.on.has("lit") || state.on.has("litinf"));
   $("openNote").hidden = !state.on.has("opennow");
-  syncPicker();
+  syncPicker(); syncDayNone();
   $("todayChip").setAttribute("aria-pressed", state.today); $("todayNote").hidden = !state.today;
   $("nowChip").setAttribute("aria-pressed", state.now); $("nowNote").hidden = !state.now;
   $("atChip").setAttribute("aria-pressed", state.at);

@@ -95,6 +95,10 @@ assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "weekend"}, wed, LA), LA,
 assert.strictEqual(D.tripStatus({}, D.dayOnly({mode: "today"}, wed, LA), LA, wed), "unk");
 assert.strictEqual(D.tripStatus({ss: []}, D.dayOnly({mode: "today"}, wed, LA), LA, wed), "unk");
 assert.strictEqual(D.tripStatus(camp, D.dayOnly({mode: "any"}, wed, LA), LA, wed), "unk");
+const cnt = p1 => ({"2026-12-13": 3, "2026-12-20": 1}[p1.from] || 0), nl = D.nearestListed(cnt, D.dayOnly({mode: "date", from: "2026-12-16"}, wed, LA), LA, wed, 60);
+assert.deepStrictEqual(nl, {prev: {iso: "2026-12-13", n: 3}, next: {iso: "2026-12-20", n: 1}});
+assert.strictEqual(D.nearestListed(() => 0, D.dayOnly({mode: "today"}, wed, LA), LA, wed, 5).next, null);   // nothing near: no button
+assert.strictEqual(D.nearestListed(cnt, D.dayOnly({mode: "any"}, wed, LA), LA, wed).next, null);   // no day picked: nothing to offer
 console.log("date-pick js ok");
 """
 r = subprocess.run(["node", "-e", js, str(ROOT)], capture_output=True, text=True)

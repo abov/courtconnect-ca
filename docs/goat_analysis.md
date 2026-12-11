@@ -20,7 +20,7 @@ The [usage dashboard](https://abov.github.io/courtconnect-ca/dashboard/usage) sh
 | `event/sport-pick/<sport>` | a sport was picked (same as `event/sport`, but one row per sport) |
 | `event/empty-play/<sport>`, `event/empty-watch/<sport>` | a sport or filter pick left nothing on the map (`any sport` when none was picked) |
 | `event/search-miss/<reason>` | a search found nothing: `no-match`, `zip-outside`, `place-no-venues`, `place-no-events` |
-| `event/mode/<play or watch>`, `event/filter/<key>` | mode switches and filters turned on (surface, access, `offer-<code>`) |
+| `event/mode/<play or watch>`, `event/filter/<key>` | mode switches and filters turned on (surface, access, `offer-<code>`, the day picker's kind `date-<today|weekend|date|range>` and `date-nearest` = a "Next/Previous listed" button after "Nothing listed for this date"; never the date) |
 | `event/ref/<source>` | the shared link that brought the visit (`?ref=`) |
 | `event/demand-when/<weekday>-<am\|pm\|eve>`, `event/demand-where/<city> <state>`, `event/demand-sport-where/<sport> <city>` | looks at a venue by visitor weekday and part of day, venue city, and active sport filter (interest, not play; `docs/court_usage_plan.md`) |
 | `event/ask-open`, `event/ask-kind/<reply kind>`, `event/ask-empty/<kind>`, `event/ask-sport/<sport>`, `event/ask-where/<city or area>`, `event/ask-map/<sport>` | the ask box (ADR 0033): opened, "Show on map" pressed under an answer, what kind of reply each question got (venues, events, clarify, refuse, ...), a search reply with no results, and the sport and place the question named. Sport and place are names from our own lists (`meta` in `app/ask.js`), never the typed text |
