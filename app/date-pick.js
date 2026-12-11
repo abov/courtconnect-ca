@@ -115,6 +115,16 @@
     }
     return seen.size === 1 && seen.has("no") ? "no" : "unk";
   }
+  // Honesty layer (ADR 0047 item 2): when nothing is listed for the pick, the nearest single days that do list something, looked for within `span` days
+  // either side of the pick's first day. `count(onePick)` = how many listings that single-day pick matches. Only offered as separate choices, never as results.
+  function nearestListed(count, pick, userZone, now, span) {
+    const t = todayIn(userZone, now).iso, base = datesFor(pick, userZone, now)[0]; if (!base) return {prev: null, next: null};
+    const one = iso => { const n = count(clean({mode: "date", from: iso}, now, userZone)); return n > 0 ? {iso, n} : null; };
+    let next = null, prev = null;
+    for (let i = 1; i <= (span || 60) && !next; i++) next = one(addDays(base, i));
+    for (let i = 1; i <= (span || 60) && !prev; i++) { const iso = addDays(base, -i); if (iso < t) break; prev = one(iso); }
+    return {prev, next};
+  }
   const NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const fmt = iso => NAMES[dayIdx(iso)] + " " + +iso.slice(8) + " " + MON[+iso.slice(5, 7) - 1];
   const fmtDays = list => list.length > 6 ? fmt(list[0]) + " to " + fmt(list[list.length - 1]) + " (" + list.length + " days)" : list.map(fmt).join(", ");
@@ -122,6 +132,6 @@
     const t = pick.time ? " at " + pick.time : "";
     return pick.mode === "any" ? "any day" : pick.mode === "now" ? "now" : pick.mode === "today" ? "today" + t : pick.mode === "weekend" ? "this weekend" + t : pick.mode === "date" ? fmt(pick.from) + t : fmt(pick.from) + " to " + fmt(pick.to) + t;
   }
-  root.DatePick = {clean, dayOnly, datesFor, weekendDates, todayIn, serialize, parse, fromLegacyAt, instantFor, openDays, eventStatus, tripStatus, socialStatus, fmt, fmtDays, label, dayIdx, addDays, MAX_DAYS};
+  root.DatePick = {clean, dayOnly, datesFor, weekendDates, todayIn, serialize, parse, fromLegacyAt, instantFor, openDays, eventStatus, tripStatus, socialStatus, nearestListed, fmt, fmtDays, label, dayIdx, addDays, MAX_DAYS};
   if (typeof module !== "undefined") module.exports = root.DatePick;
 })(typeof window !== "undefined" ? window : globalThis);
