@@ -117,6 +117,20 @@ select detail as city, sum(count) as opens
 from courtconnect.events where event = 'demand-where' group by 1 order by 2 desc, 1 limit 10
 ```
 
+```sql most_viewed_city
+select detail as city, sum(count) as opens, sum(count) >= 20 as popular
+from courtconnect.events
+where event = 'demand-where' and cast(day as date) > (select max(cast(day as date)) from courtconnect.events) - interval 30 day
+group by 1 order by 2 desc, 1 limit 15
+```
+
+```sql most_viewed_sport
+select detail as sport_city, sum(count) as opens, sum(count) >= 20 as popular
+from courtconnect.events
+where event = 'demand-sport-where' and cast(day as date) > (select max(cast(day as date)) from courtconnect.events) - interval 30 day
+group by 1 order by 2 desc, 1 limit 15
+```
+
 ```sql when_parts
 select
   split_part(detail, '-', 1) as weekday,
@@ -288,6 +302,30 @@ Which venue cities visitors opened, and the visitor's weekday and part of day. T
 <BarChart data={when_weekday} x=weekday y=looks title="Venue looks by weekday" sort=false />
 
 <BarChart data={when_parts} x=weekday y=looks series=part type=stacked title="By part of day" sort=false />
+
+## Most viewed (last 30 days)
+
+Venue cities, and sport-in-city pairs, whose venues visitors opened most in the 30 days to the latest counted day (ADR 0048). These are **views, not play and not "busy"**: aggregate GoatCounter counts only, nothing about individual visitors, and ad blockers hide some visits. "Popular" is yes only at 20 or more opens in the window, the threshold the map would use for a "Popular on RacketConnect" tag (not built yet); below it a few clicks must not make a place look busy.
+
+{#if most_viewed_city.length > 0}
+
+<DataTable data={most_viewed_city} rows=15>
+  <Column id=city title="Venue city" />
+  <Column id=opens title="Opens, 30 days" fmt=num0 />
+  <Column id=popular title="Popular (20+)" />
+</DataTable>
+
+<DataTable data={most_viewed_sport} rows=15>
+  <Column id=sport_city title="Sport (filter on) and city" />
+  <Column id=opens title="Opens, 30 days" fmt=num0 />
+  <Column id=popular title="Popular (20+)" />
+</DataTable>
+
+{:else}
+
+No venue opens counted in the last 30 days.
+
+{/if}
 
 ## Who sends visitors
 
