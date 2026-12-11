@@ -19,6 +19,7 @@ import setting_buckets_trend
 
 TREND = Path("docs/data_quality_trend.csv")
 OUT = Path("docs/data_quality.md")
+APP_VENUES = Path("app/data/venues.json")
 RUN_RESULTS = Path("transform/target/run_results.json")
 
 # SLAs (days). Change here and the scorecard follows.
@@ -151,7 +152,28 @@ def main() -> None:
           "Likely-outdoor (untagged pitch) and inferred-indoor venues count as neither: they are guesses, labelled inferred on the map.", "",
           "| Region | Venues | Confirmed % | Unknown % | Indoor confirmed | Indoor inferred | Outdoor confirmed | Outdoor likely | Unknown |", "|---|---|---|---|---|---|---|---|---|"]
     L += [f"| {r[0]} | {r[1]:,} | {r[7]} | {r[8]} | {r[2]:,} | {r[3]:,} | {r[4]:,} | {r[5]:,} | {r[6]:,} |" for r in setting_rows]
-    L += ["", "Falling unknown % is the goal of each indoor/outdoor pass. History: [setting_buckets_trend.csv](setting_buckets_trend.csv).", "",
+    # Private lessons per region (ADR 0044), read from the committed export the map loads: confirmed = L offering (a venue's own page), likely = inferred `lk` tag, none = neither.
+    lesson = {}
+    try:
+        for v in json.loads(APP_VENUES.read_text(encoding="utf-8"))["venues"]:
+            c = lesson.setdefault(v.get("r") or "?", [0, 0, 0, 0])
+            c[0] += 1
+            c[1] += "L" in (v.get("o") or "")
+            c[2] += bool(v.get("lk")) and "L" not in (v.get("o") or "")
+    except (OSError, KeyError, ValueError):
+        lesson = {}
+    for c in lesson.values():
+        c[3] = c[0] - c[1] - c[2]
+    L += ["", "Falling unknown % is the goal of each indoor/outdoor pass. History: [setting_buckets_trend.csv](setting_buckets_trend.csv).", "", "## Private lessons (venues, ADR 0044)", ""]
+    if lesson:
+        L += ["Confirmed = the venue's own page says so (`L`). Likely = inferred from a club / academy / centre name with a website in a coaching sport (`lk`), never confirmed. None = neither (most are park courts, so \"none\" is not \"no lessons\").", "",
+              "| Region | Venues | Confirmed | Likely (inferred) | None |", "|---|---|---|---|---|"]
+        L += [f"| {r} | {c[0]:,} | {c[1]:,} | {c[2]:,} | {c[3]:,} |" for r, c in sorted(lesson.items(), key=lambda kv: (-kv[1][0], kv[0]))]
+        tot = [sum(c[i] for c in lesson.values()) for i in range(4)]
+        L.append(f"| all | {tot[0]:,} | {tot[1]:,} | {tot[2]:,} | {tot[3]:,} |")
+    else:
+        L.append("No `app/data/venues.json` found (run `make app-data`).")
+    L += ["",
           "## Trust labels (hand-curated venues)", "",
           "| Confirmation | Venues |", "|---|---|"]
     L += [f"| {k} | {v} |" for k, v in sorted(conf.items(), key=lambda kv: -kv[1])]
