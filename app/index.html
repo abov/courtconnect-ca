@@ -1108,6 +1108,19 @@ function renderTripList() {
   updateCount();
 }
 
+// League series carry no venue id, so the "Leagues" offer filter would miss them. A series marks a venue (offer E) only when its own point is a venue pin
+// (precision "venue...", not a town centre or an address geocode) and a venue sits within 25 m of it; anything looser stays unlinked rather than guessed.
+function linkLeagueSeries() {
+  const rad = Math.PI / 180;
+  for (const s of socials) {
+    if (s.k !== "league" || !isCurrentSocial(s) || !/^venue\b/.test(s.pr || "")) continue;
+    for (const v of venues) {
+      if (Math.abs(v.y - s.y) > 0.0005 || Math.abs(v.x - s.x) > 0.0005 || (v.o || "").includes("E")) continue;
+      const dy = (v.y - s.y) * 111320, dx = (v.x - s.x) * 111320 * Math.cos(s.y * rad);
+      if (dx * dx + dy * dy <= 625) v.o = (v.o || "") + "E";
+    }
+  }
+}
 // ---------- social get-togethers (recurring series, link-out only; ages and audiences are only what the organizer states) ----------
 const SOCIAL_KIND = {social_night: "Social night", open_play: "Open play", mixer: "Mixer", club_night: "Club night", match_play: "Match play", meetup: "Meetup", league: "League"};
 const SOCIAL_AGE = {all_ages: "All ages", juniors: "Juniors", "18_plus": "18+", "21_plus": "21+", "40_plus": "40+", "45_plus": "45+", "50_plus": "50+", "55_plus": "55+", "60_plus": "60+", "65_plus": "65+"};
@@ -2816,6 +2829,7 @@ function loadVenueData() {
 try { createMap(); } catch (e) { /* the map library did not load; initMap() tries again and the error shows on the loading screen */ }
 loadVenueData().then(async d => {
   DATA = d; sports = d.sports; venues = d.venues; HAS_UNLIT = venues.some(v => v.f & 16); HAS_PAID = venues.some(v => v.f & 32); events = d.events || []; socials = d.social || []; platforms = d.platforms || []; gear = d.gear || []; /* d.hours stays in DATA */
+  linkLeagueSeries();
   trips = (d.vacations || []).map(x => Object.assign(x, {c: x.d}));   // c = destination, so search and "closest name" treat a trip like any pinned place
   $("modeTrips").hidden = !trips.length;
   venues.forEach((v, i) => {
