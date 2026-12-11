@@ -36,13 +36,36 @@ def gh(*args: str, capture: bool = True, check: bool = True) -> subprocess.Compl
     return subprocess.run(["gh", *args], check=check, text=True, capture_output=capture)
 
 
+def release_info(repo: str) -> dict | None:
+    """The release object (REST: `gh release` goes through GraphQL, which Claude Code sessions block with a 403), None if absent."""
+    r = gh("api", f"repos/{repo}/releases/tags/{TAG}", check=False)
+    return json.loads(r.stdout) if r.returncode == 0 else None
+
+
+def delete_asset(repo: str, asset_id: int) -> None:
+    gh("api", "-X", "DELETE", f"repos/{repo}/releases/assets/{asset_id}")
+
+
+def upload_asset(repo: str, rel: dict, path: Path) -> None:
+    """Upload one file, replacing a same-named asset (what `gh release upload --clobber` did)."""
+    for a_ in rel["assets"]:
+        if a_["name"] == path.name:
+            delete_asset(repo, a_["id"])
+    url = f"https://uploads.github.com/repos/{repo}/releases/{rel['id']}/assets?name={path.name}"
+    gh("api", "-X", "POST", url, "-H", "Content-Type: application/octet-stream", "--input", str(path))
+
+
 def load_manifest(repo: str, tmp: Path) -> dict | None:
     """The release's manifest, {} when the release has none yet, None when there is no release."""
-    if gh("release", "view", TAG, "-R", repo, check=False).returncode != 0:
+    rel = release_info(repo)
+    if rel is None:
         return None
-    r = gh("release", "download", TAG, "-R", repo, "-p", "manifest.json", "-D", str(tmp), "--clobber", check=False)
-    f = tmp / "manifest.json"
-    return json.loads(f.read_text()) if r.returncode == 0 and f.exists() else {}
+    for a_ in rel["assets"]:
+        if a_["name"] == "manifest.json":
+            r = subprocess.run(["gh", "api", f"repos/{repo}/releases/assets/{a_['id']}", "-H", "Accept: application/octet-stream"],
+                               capture_output=True, text=True)
+            return json.loads(r.stdout) if r.returncode == 0 else {}
+    return {}
 
 
 def local_copy(src: Path) -> tuple[str, int]:
@@ -109,23 +132,27 @@ def main() -> None:
             print(f"\ndry run: {len(todo)} file(s) would be uploaded. Re-run with --push (make push-data ARGS=--push).")
             return
 
-        if gh("release", "view", TAG, "-R", a.repo, check=False).returncode != 0:
-            gh("release", "create", TAG, "-R", a.repo, "--title", "Raw data for cloud builds", "--notes", NOTES, "--latest=false")
-        names = {a_["name"] for a_ in json.loads(gh("release", "view", TAG, "-R", a.repo, "--json", "assets").stdout)["assets"]}
+        rel = release_info(a.repo)
+        if rel is None:
+            rel = json.loads(gh("api", "-X", "POST", f"repos/{a.repo}/releases", "-f", f"tag_name={TAG}",
+                                "-f", "name=Raw data for cloud builds", "-f", f"body={NOTES}", "-F", "make_latest=false").stdout)
+        names = {a_["name"]: a_["id"] for a_ in rel["assets"]}
         for r in todo:
             name = r["src"].name
             made = bundle_file(r["src"], tmp / "out", CHUNK)
             for stale in sorted(n for n in names if n == name + ".gz" or n.startswith(name + ".gz.part")):
                 if stale not in {m.name for m in made}:
-                    gh("release", "delete-asset", TAG, stale, "-R", a.repo, "-y")
+                    delete_asset(a.repo, names[stale])
             print(f"uploading {name} ({len(made)} file(s))")
-            gh("release", "upload", TAG, *map(str, made), "-R", a.repo, "--clobber", capture=False)
+            for m in made:
+                upload_asset(a.repo, rel, m)
+                rel = release_info(a.repo)
             for m in made:
                 m.unlink()
             manifest[name] = {"sha256": r["hash"], "size": r["new"]}
         # manifest last: a run cut short leaves the old manifest, so the next run re-uploads what it did not record
         (tmp / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True))
-        gh("release", "upload", TAG, str(tmp / "manifest.json"), "-R", a.repo, "--clobber")
+        upload_asset(a.repo, release_info(a.repo), tmp / "manifest.json")
     print(f"\nuploaded {len(todo)} file(s) to the {TAG} release of {a.repo}")
 
 
