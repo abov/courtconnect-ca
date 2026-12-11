@@ -68,8 +68,95 @@ POINTS = [
     (40.59, -105.08, "CO"),       # Fort Collins, near the Wyoming line
     (39.06, -108.55, "CO"),       # Grand Junction, near the Utah line
     (37.28, -107.88, "CO"),       # Durango, near the New Mexico line
-    (41.14, -104.82, None),       # Cheyenne, Wyoming
-    (40.52, -101.65, None),       # Imperial, Nebraska, east of the Colorado line
+    (41.14, -104.82, "WY"),       # Cheyenne, Wyoming, on the Colorado line (was None before WY)
+    (40.52, -101.65, "NE"),       # Imperial, Nebraska, east of the Colorado line (was None before NE)
+    # Stage 1 (ADR 0050): central and northern states. Census cartographic-boundary lines until the owner's Overpass session records OSM relation IDs.
+    (44.98, -93.27, "MN"),        # Minneapolis
+    (46.79, -92.10, "MN"),        # Duluth, across the bay from Superior, Wisconsin
+    (46.70, -92.10, None),        # Superior, Wisconsin
+    (44.02, -92.47, "MN"),        # Rochester, Minnesota
+    (46.87, -96.74, "MN"),        # Moorhead, Minnesota, across the Red River from Fargo
+    (46.88, -96.82, "ND"),        # Fargo, North Dakota
+    (46.81, -100.78, "ND"),       # Bismarck
+    (47.93, -97.05, "ND"),        # Grand Forks, North Dakota
+    (47.93, -96.98, "MN"),        # East Grand Forks, Minnesota, across the Red River
+    (43.65, -93.37, "MN"),        # Albert Lea, near the Iowa line
+    (43.15, -93.20, "IA"),        # Mason City, Iowa, just south of it
+    (49.90, -97.14, None),        # Winnipeg, Manitoba
+    (41.59, -93.62, "IA"),        # Des Moines
+    (41.98, -91.67, "IA"),        # Cedar Rapids
+    (41.52, -90.58, "IA"),        # Davenport, on the Mississippi
+    (41.50, -90.50, None),        # Moline, Illinois, across the river
+    (41.26, -95.82, "IA"),        # Council Bluffs, Iowa
+    (41.26, -96.00, "NE"),        # Omaha, Nebraska, across the Missouri River
+    (42.50, -96.40, "IA"),        # Sioux City, Iowa
+    (39.10, -94.55, "MO"),        # Kansas City, Missouri
+    (39.12, -94.70, "KS"),        # Kansas City, Kansas, across State Line Road
+    (38.98, -94.67, "KS"),        # Overland Park, Kansas
+    (38.63, -90.20, "MO"),        # St. Louis
+    (38.62, -90.08, None),        # East St. Louis, Illinois, across the Mississippi
+    (37.21, -93.29, "MO"),        # Springfield, Missouri
+    (37.08, -94.51, "MO"),        # Joplin, Missouri, near the Kansas and Oklahoma lines
+    (38.95, -92.33, "MO"),        # Columbia, Missouri
+    (39.77, -94.85, "MO"),        # St. Joseph, Missouri
+    (39.56, -95.12, "KS"),        # Atchison, Kansas, across the Missouri River
+    (39.71, -91.36, "MO"),        # Hannibal, Missouri
+    (39.93, -91.41, None),        # Quincy, Illinois, across the river
+    (36.24, -90.06, "MO"),        # Kennett, Missouri, near the Arkansas line
+    (34.75, -92.29, "AR"),        # Little Rock
+    (36.06, -94.16, "AR"),        # Fayetteville, Arkansas
+    (35.39, -94.40, "AR"),        # Fort Smith, on the Oklahoma line
+    (33.44, -94.10, "TX"),        # Texarkana, Texas
+    (33.43, -94.00, "AR"),        # Texarkana, Arkansas, across State Line Avenue
+    (35.15, -90.18, "AR"),        # West Memphis, Arkansas
+    (35.15, -90.00, None),        # Memphis, Tennessee, across the Mississippi
+    (32.51, -92.12, None),        # Monroe, Louisiana, south of the Arkansas line
+    (37.69, -97.34, "KS"),        # Wichita
+    (39.05, -95.68, "KS"),        # Topeka
+    (37.75, -100.02, "KS"),       # Dodge City
+    (39.35, -101.71, "KS"),       # Goodland, Kansas, near the Colorado line
+    (39.31, -102.27, "CO"),       # Burlington, Colorado, just west of it
+    (37.04, -100.92, "KS"),       # Liberal, Kansas, near the Oklahoma line
+    (36.68, -101.48, "OK"),       # Guymon, Oklahoma
+    (40.81, -96.70, "NE"),        # Lincoln
+    (41.87, -103.67, "NE"),       # Scottsbluff, Nebraska, near the Wyoming line
+    (41.14, -102.98, "NE"),       # Sidney, Nebraska
+    (40.63, -103.21, "CO"),       # Sterling, Colorado, just south of the Nebraska line
+    (36.15, -95.99, "OK"),        # Tulsa
+    (34.60, -98.39, "OK"),        # Lawton
+    (33.99, -96.37, "OK"),        # Durant, Oklahoma, across the Red River from Texas
+    (33.64, -96.61, "TX"),        # Sherman, Texas
+    (33.91, -98.49, "TX"),        # Wichita Falls, Texas, near the Oklahoma line
+    (36.06, -102.52, "TX"),       # Dalhart, Texas, Panhandle
+    (36.73, -102.51, "OK"),       # Boise City, Oklahoma, Panhandle
+    (36.45, -103.18, "NM"),       # Clayton, New Mexico, west of Oklahoma's Panhandle
+    (43.55, -96.73, "SD"),        # Sioux Falls, near the Minnesota and Iowa lines
+    (44.08, -103.23, "SD"),       # Rapid City
+    (45.46, -98.49, "SD"),        # Aberdeen, South Dakota
+    (44.49, -103.86, "SD"),       # Spearfish, near the Wyoming line
+    (44.41, -104.38, "WY"),       # Sundance, Wyoming, just west of it
+    (45.78, -108.50, "MT"),       # Billings
+    (46.87, -114.00, "MT"),       # Missoula
+    (45.68, -111.04, "MT"),       # Bozeman
+    (47.50, -111.30, "MT"),       # Great Falls
+    (48.20, -114.31, "MT"),       # Kalispell
+    (48.39, -115.55, "MT"),       # Libby, Montana, near the Idaho line
+    (48.28, -116.55, "ID"),       # Sandpoint, Idaho
+    (45.22, -112.64, "MT"),       # Dillon, Montana
+    (45.18, -113.90, "ID"),       # Salmon, Idaho, across the Continental Divide
+    (44.66, -111.10, "MT"),       # West Yellowstone, Montana, on the Idaho line
+    (44.80, -106.96, "WY"),       # Sheridan, Wyoming, just south of Montana
+    (49.69, -112.83, None),       # Lethbridge, Alberta
+    (42.85, -106.32, "WY"),       # Casper
+    (43.48, -110.76, "WY"),       # Jackson, Wyoming
+    (41.31, -105.59, "WY"),       # Laramie
+    (44.29, -105.50, "WY"),       # Gillette
+    (41.59, -109.20, "WY"),       # Rock Springs
+    (41.27, -110.96, "WY"),       # Evanston, Wyoming, on the Utah line
+    (40.65, -111.50, "UT"),       # Park City, Utah, just south of it
+    (42.72, -110.93, "WY"),       # Afton, Wyoming, near the Idaho line
+    (42.32, -111.30, "ID"),       # Montpelier, Idaho, just west of it
+    (40.46, -109.53, "UT"),       # Vernal, Utah, near the Colorado and Wyoming lines
     (36.80, -114.07, "NV"),       # Mesquite, Nevada, on the Arizona line
     (34.85, -114.61, "CA"),       # Needles, California, across the river from Arizona
     (32.5150, -117.0382, "MX"),   # Tijuana
@@ -94,7 +181,7 @@ POINTS = [
     (32.7357, -97.1081, "TX"),    # Arlington (DFW)
     (30.0, -94.0, "TX"),          # Beaumont area, near the Louisiana line
     (32.5007, -93.7502, None),    # Shreveport, Louisiana
-    (35.4676, -97.5164, None),    # Oklahoma City, Oklahoma
+    (35.4676, -97.5164, "OK"),    # Oklahoma City, Oklahoma (was None before OK)
     (31.6900, -106.4250, "MX"),   # Ciudad Juarez
     (21.1619, -86.8515, "MX"),    # Cancun
     (20.9674, -89.5926, "MX"),    # Merida
