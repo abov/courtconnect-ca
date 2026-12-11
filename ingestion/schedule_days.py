@@ -43,7 +43,7 @@ def weekday_mask(text: str | None) -> int | None:
     if not text:
         return None
     t = _clean(text)
-    if not _START.match(t) or _ABBR.search(t) or _BAD.search(t) or ";" in t and _DAILY.search(t):
+    if not _START.match(t) or _ABBR.search(t) or _BAD.search(t) or ";" in t and _DAILY.search(t) and _TOKEN.search(t):
         return None   # only a listing that opens with its days, free of dates, seasons and hedges, is read; anything else is "day not listed"
     hits = [(m.start(), m.end(), next(i for i in range(7) if m.group(f"d{i}"))) for m in _TOKEN.finditer(t)]
     if _DAILY.search(t):
@@ -116,8 +116,8 @@ def _range(a: str, b: str):
 def weekly_slots(text: str | None):
     """Per-day time ranges [Mon..Sun] of [startMin, endMin] (venue clock; the shape of the export's `hours` table), or None = "time not listed"."""
     mask = weekday_mask(text)
-    if mask is None:
-        return None
+    if mask is None or ";" in text and _DAILY.search(text):
+        return None   # "Daily; many sessions from about 8 AM to 9 PM": days are stated, the clock is a hedge, never read as a time
     t = _PAREN.sub(" ", _clean(text))
     ranges = []
     for m in _RANGE.finditer(t):
