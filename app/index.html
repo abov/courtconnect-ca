@@ -89,6 +89,7 @@
   #list button.qc { border-left-color: var(--pin-c); } #list button.qp { border-left-color: var(--pin-p); }
   #list button.qi { border-left-color: var(--pin-i); } #list button.qu { border-left-color: var(--pin-u); }
   #list button.qw { border-left-color: var(--pin-w); } #list button.qwr { border-left-color: var(--pin-wr); }
+  #list .qgame { padding: 6px 14px 6px 11px; line-height: 1.35; border-left: 4px solid var(--soc, #7a4fc2); } #list .qgame .btn { display: inline-block; margin-top: 4px; }
   #list button:hover, #list button:focus-visible { background: var(--hover); }
   .nm { font-weight: 600; }
   .meta { color: var(--muted); font-size: 13px; }
@@ -1903,6 +1904,17 @@ function renderList() {
   if (key !== renderList.key) listShown = LIST_STEP;   // a new view starts with 5 again
   const top = all.slice(0, listShown);
   ul.replaceChildren();
+  if (leadGames) {   // "Join a game" / "I need players" (ADR 0048): leagues, open play and social series first, each linking out to its organiser; venues follow
+    const games = socialFiltered().filter(s => b.contains([s.x, s.y])).sort((p, q) => (q.k === "league") - (p.k === "league") || nearCmp(p, q) || p.n.localeCompare(q.n));
+    for (const s of games.slice(0, 3)) {
+      const link = safeUrl(s.g || s.u || "");
+      ul.append(el("li", {}, el("div", {class: "qgame"},
+        el("div", {class: "nm", translate: "no"}, document.createTextNode(s.n)),
+        socialBadges(s), el("p", {class: "meta", text: [s.v, s.c, s.sc].filter(Boolean).join(" · ")}),
+        link ? el("a", {class: "btn", href: link, target: "_blank", rel: "noopener noreferrer", "data-kind": s.g ? "signup" : "details", text: s.g ? "Sign up (organiser's site)" : "Details (organiser's site)"}) : null)));
+    }
+    if (games.length > 3) { const more = el("button", {type: "button", text: "All " + games.length + " games and leagues in view"}); more.addEventListener("click", () => setMode("watch")); ul.append(el("li", {class: "empty"}, more)); }
+  }
   for (const v of top) {
     const wall = isWall(v);
     const btn = wall ? el("button", {type: "button", class: wallAccess(v.hw) === "restricted" ? "qwr" : "qw"},
@@ -1995,6 +2007,7 @@ function refresh() {
 // ---------- "Find my court" results view (ADR 0045 phase 3) ----------
 // Only a link from the questions (start.html adds from=start) opens it. writeHash never writes from=start back, so a copied or shared link opens the usual map.
 // The bar reads the same state the map filters by; "Show everything" runs the map's own Clear, and turning it off restores the picks from the link they were saved as.
+const leadGames = new URLSearchParams(location.hash.slice(1)).get("lead") === "games";   // set by start.html for Join a game and I need players
 let wiz = null;   // {simple: controls folded, all: "Show everything" on, saved: the hash of the picks while it is on}
 const titleCase = t => t.replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 function wizPicks() {

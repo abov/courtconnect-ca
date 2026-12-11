@@ -291,6 +291,7 @@ function link() {
   if (A.mi && (A.loc || radius())) p.set("mi", A.mi);   // distance limits every path (ADR 0046)
   if (A.loc) p.set("near", "1"); else if (A.q) p.set("q", A.q);
   if (!p.toString()) return "index.html#all";   // always a hash, so index.html never sends the visitor back here
+  if (A.a === "join" || A.a === "players") p.set("lead", "games");   // the results list leads with leagues, open play and social series, then venues (ADR 0048)
   p.set("from", "start");   // the map opens its simpler results view (ADR 0045 phase 3); the map never writes this key back, so shared links look as before
   return "index.html#" + p;
 }
