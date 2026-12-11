@@ -135,6 +135,64 @@ from courtconnect.issues group by 1 order by 1
 select cast(date as date) as date, open_now from courtconnect.issues order by 1
 ```
 
+```sql sla_pr
+select coalesce(sum(merged), 0) as merged, coalesce(sum(within_target), 0) as within,
+  sum(within_target) * 1.0 / nullif(sum(merged), 0) as share,
+  (select cast(sla_pr_share as double) from ${meta}) as target_share,
+  (select cast(sla_pr_minutes as double) from ${meta}) as target_min
+from ${prs_daily}
+```
+
+```sql sla_pr_weekly
+select date_trunc('week', cast(day as date)) as week, sum(within_target) * 1.0 / nullif(sum(merged), 0) as share
+from ${prs_daily} group by 1 order by 1
+```
+
+```sql green_wf
+select workflow, counted, failed, green_rate, verdict from (
+  select g.workflow, g.counted, g.failed, g.green_rate,
+    case when g.counted < m.min_runs then 'too few runs' when g.green_rate >= m.target then 'met' else 'missed' end as verdict
+  from (
+    select workflow, sum(runs) - sum(cancelled) as counted, sum(failed) as failed,
+      1 - sum(failed) * 1.0 / nullif(sum(runs) - sum(cancelled), 0) as green_rate
+    from ${runs_daily} where scope = 'main' group by 1
+  ) g cross join (select cast(sla_min_runs as integer) as min_runs, cast(sla_green as double) as target from ${meta}) m
+)
+order by case verdict when 'missed' then 0 when 'met' then 1 else 2 end, green_rate, workflow
+```
+
+```sql green_all
+select coalesce(sum(runs) - sum(cancelled), 0) as counted, coalesce(sum(failed), 0) as failed,
+  1 - sum(failed) * 1.0 / nullif(sum(runs) - sum(cancelled), 0) as green_rate,
+  (select cast(sla_green as double) from ${meta}) as target
+from ${runs_daily} where scope = 'main'
+```
+
+```sql green_weekly
+select date_trunc('week', cast(day as date)) as week, 1 - sum(failed) * 1.0 / nullif(sum(runs) - sum(cancelled), 0) as green_rate
+from ${runs_daily} where scope = 'main' group by 1 order by 1
+```
+
+```sql sla_rows
+select 'PR merge time' as service_level,
+  'at least ' || cast(round(target_share * 100) as integer) || '% of PRs merged within ' || cast(round(target_min / 60, 1) as varchar) || ' h' as target,
+  case when merged = 0 then 'no data' else cast(round(share * 100, 1) as varchar) || '% (' || cast(within as integer) || ' of ' || cast(merged as integer) || ')' end as actual,
+  case when merged = 0 then 'no data' when share >= target_share then 'met' else 'missed' end as status
+from ${sla_pr}
+union all
+select 'Main branch green',
+  'at least ' || cast(round(target * 100) as integer) || '% of runs on main do not fail',
+  case when counted = 0 then 'no data' else cast(round(green_rate * 100, 1) as varchar) || '% (' || cast(failed as integer) || ' failed of ' || cast(counted as integer) || ')' end,
+  case when counted = 0 then 'no data' when green_rate >= target then 'met' else 'missed' end
+from ${green_all}
+```
+
+```sql sla_totals
+select count(*) filter (where status = 'met') as met, count(*) filter (where status != 'no data') as total,
+  (select count(*) from ${green_wf} where verdict = 'missed') as wf_missed
+from ${sla_rows}
+```
+
 > **{build[0].env} build** · built {build[0].built_at} · commit {build[0].commit} · GitHub data read {meta[0].generated_at}
 
 [Map](https://abov.github.io/courtconnect-ca/) · [Data quality](https://abov.github.io/courtconnect-ca/dashboard/quality) · [All dashboards](https://abov.github.io/courtconnect-ca/dashboard/) · [Usage](https://abov.github.io/courtconnect-ca/dashboard/usage) · **Operations** · [Hub](https://abov.github.io/courtconnect-ca/hub.html) · [Source](https://github.com/abov/courtconnect-ca)
@@ -144,6 +202,49 @@ How the project is run, not what it holds: open pull requests and issues, workfl
 {#if meta[0].error}
 
 **The GitHub read did not finish** ({meta[0].error}). Sections below may be empty or partial.
+
+{/if}
+
+## Service levels
+
+<BigValue data={sla_totals} value=met title="Service levels met" fmt=num0 />
+<BigValue data={sla_totals} value=total title="Measured" fmt=num0 />
+<BigValue data={sla_totals} value=wf_missed title="Workflows under the green target" fmt=num0 />
+
+{sla_totals[0].met} of {sla_totals[0].total} measured service levels are met. The targets are proposals for the owner to confirm; they sit at the top of `ingestion/export_ops_data.py` and are the only place to change them.
+
+<DataTable data={sla_rows} rows=5>
+  <Column id=service_level title="Service level" />
+  <Column id=target />
+  <Column id=actual />
+  <Column id=status />
+</DataTable>
+
+**PR merge time.** A merged PR counts as on time when it merged within {meta[0].sla_pr_minutes} minutes of being opened. Over the {meta[0].window_days} days read.
+
+<LineChart data={sla_pr_weekly} x=week y=share yFmt=pct0 yMin=0 yMax=1 title="Share of PRs merged on time, by week">
+  <ReferenceLine y={meta[0].sla_pr_share} label="Target" />
+</LineChart>
+
+**Main branch green.** Each workflow's completed runs on main that did not fail or time out; cancelled runs are left out. A workflow needs at least {meta[0].sla_min_runs} counted runs to get a verdict. It reads GitHub's latest 500 runs, so quiet workflows can have too few.
+
+{#if green_wf.length > 0}
+
+<DataTable data={green_wf} rows=15>
+  <Column id=workflow />
+  <Column id=counted title="Runs" fmt=num0 />
+  <Column id=failed fmt=num0 />
+  <Column id=green_rate title="Green rate" fmt=pct1 />
+  <Column id=verdict />
+</DataTable>
+
+<LineChart data={green_weekly} x=week y=green_rate yFmt=pct0 yMin=0 yMax=1 title="Share of runs on main that did not fail, by week, all workflows">
+  <ReferenceLine y={meta[0].sla_green} label="Target" />
+</LineChart>
+
+{:else}
+
+No runs on main were read.
 
 {/if}
 

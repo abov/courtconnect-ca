@@ -4,6 +4,8 @@ Answers "what is slowing the project down?" with data the other monitors do not 
 
 **On the web:** the same questions, read from GitHub on every Pages build, are on the [operations dashboard](https://abov.github.io/courtconnect-ca/dashboard/ops) (`dashboard/pages/ops.md`, `ingestion/export_ops_data.py`): blocked PRs and failing or stale workflows first, then flow and backlog. This script stays the deeper local report (dbt node timings, Claude token use).
 
+**Service levels** (ops dashboard, top section): PR merge time (>= 90% of merged PRs within 4 h of opening) and main branch green (>= 95% of completed, non-cancelled runs on main do not fail). Targets are proposals until the owner confirms; they are the `SLA_*` constants in `ingestion/export_ops_data.py`.
+
 ```bash
 python ingestion/ops_metrics.py                         # last 14 days, all sections (about 5 min: one gh call per merged PR, plus session logs)
 python ingestion/ops_metrics.py --days 7 --only runs    # sections: prs, runs, build, tokens
