@@ -30,6 +30,12 @@ Today `start.html` opens with "What are you here for?" and five cards (0046), th
 | Meetups / Events / Open play, leagues, tournaments | `social_events` kinds, `watch_events` |
 | Watch tournaments | Watch & Social, `watch_events` |
 
+## Side blurbs (owner idea 2026-12-11, proposed)
+Small optional "Did you know?" notes beside the content, one per spot, never blocking the choice. On wide screens they sit to the right; on phones they sit under the choices. Mockup: `BLURBS` in `docs/mockups/start-v2.html`.
+- **Page 1 (first blurb):** "Did you know there are 84 registered racket and paddle sports? Want to see which ones you can play in your area, or browse them all?" with two buttons, **What can I play near me?** (sports with a listed venue near the visitor) and **Show me all 84** (the sports list, using the sheet's Blurb column). The number is the row count of `all_racquet.csv`, read at build time, never typed in. This is also the home for "Try a new sport" (see the open question below).
+- **Others:** Practice (lessons only where the venue lists them), hitting walls (practise alone), court sizes (a tennis court fits two pickleball courts), Find new games (the "Not sure which sport?" switch), Watch (verified dates only).
+- Rules: every blurb states only what we can back, makes no availability or player-count claim, and can be closed or ignored. Wording is a proposal for the owner's review.
+
 ## Honesty rules (unchanged from 0046/0048)
 - "Find players" and "Find set games needing players" list venues, groups and series with a link to the organiser. We list no individual players or games, and the labels say "series", not "games".
 - No claim of court availability, player counts or game times we do not have; empty results say "Nothing listed" and do not show other dates.
