@@ -1,6 +1,6 @@
 # 0052. Rename the technical names to RacketConnect
 
-Date: 2026-12-11. Status: proposed (owner request 2026-12-11: "Refactor everything to RacketConnect including the repo (I think) and update LinkedIn too", this weekend). Would reverse the "Kept" part of ADR 0029. Nothing is renamed by this ADR; the repo rename is the owner's call.
+Date: 2026-12-11. Status: accepted (owner, chat 2026-12-11: option c, repo last; defaults for the open questions accepted). Owner request 2026-12-11: "Refactor everything to RacketConnect including the repo (I think) and update LinkedIn too". Reverses the "Kept" part of ADR 0029. The repo rename is the last step and the owner's action.
 
 ## Problem
 ADR 0029 changed the display name only. Everything technical still says `courtconnect`, so the brand and the places people meet it (repo, site URL, User-Agent, dashboards) disagree. ADR 0029 kept the old names because renaming breaks worktrees, CI, routines and published links for no visitor-facing gain.
@@ -47,11 +47,11 @@ ADR 0029 changed the display name only. Everything technical still says `courtco
 - Links: website and Featured/Projects entries to the new Pages URL, the GitHub link to the renamed repo, About text and logo if they still say CourtConnect.
 - Do it after step 5 so links are not dead; refresh the link preview in LinkedIn's Post Inspector.
 
-## Open questions for the owner (recommended default first)
-1. Scope: (c), internal first, repo last. Alternative: stop at (b).
-2. Repo name: `racketconnect`. Alternative: keep `courtconnect-ca` until a custom domain.
-3. Custom domain now? Default no (cost, new origin); revisit once the names settle.
-4. Old Pages URL: keep a stub forever (default).
-5. GoatCounter site code `courts`: keep (default).
-6. `courtconnect-data` repo: keep the name (default).
-7. Timing: this weekend only if no PR is mid-flight; no merges to `main` between steps 4 and 6.
+## Decisions (owner, 2026-12-11)
+1. Scope: (c), internal names first, GitHub repo rename last.
+2. Repo name: `racketconnect` (Pages path `/racketconnect/`). **Open check:** that the GitHub name `racketconnect` is free under `abov` is still not verified; do it before the rename.
+3. No custom domain now; revisit once the names settle.
+4. Keep a stub at the old Pages path forever.
+5. GoatCounter site code stays `courts`.
+6. `courtconnect-data` repo keeps its name.
+7. Timing: PR 1 (internal names) and PR 2 (user-facing) can land any time; PR 3 and the rename only with no PR mid-flight and no merges to `main` between steps 4 and 6.
