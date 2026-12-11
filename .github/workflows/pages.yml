@@ -66,7 +66,20 @@ jobs:
       - run: mkdir -p app/dashboard && cp -r dashboard/build/. app/dashboard/
       # The map loads venues.json in two parts: map.json (pins, list, search, filters) first, details.json after. Not committed; the test checks they rebuild venues.json exactly.
       - run: python ingestion/split_app_data.py && node ci/test_split_data.js
-      - uses: actions/configure-pages@v6
+      # Retries after pauses for GitHub API rate-limit blips ("Get Pages site failed"); fails the job if all three attempts fail.
+      - id: configure_pages
+        uses: actions/configure-pages@v6
+        continue-on-error: true
+      - if: steps.configure_pages.outcome == 'failure'
+        run: sleep 120
+      - id: configure_pages_2
+        if: steps.configure_pages.outcome == 'failure'
+        uses: actions/configure-pages@v6
+        continue-on-error: true
+      - if: steps.configure_pages.outcome == 'failure' && steps.configure_pages_2.outcome == 'failure'
+        run: sleep 300
+      - if: steps.configure_pages.outcome == 'failure' && steps.configure_pages_2.outcome == 'failure'
+        uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: {path: app}
   deploy:
