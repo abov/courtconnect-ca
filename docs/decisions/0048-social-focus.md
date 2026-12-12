@@ -1,6 +1,6 @@
 # 0048. Social focus: find games, leagues and people, and show what is popular
 
-Date: 2026-12-09. Status: proposed (owner asked for this direction on 2026-12-09; nothing built). Invitations decided (owner 2026-12-09): A now, B after the beta. Builds on ADR 0015 (mission), 0040 (open play), 0045-0047 (question flow and dates).
+Date: 2026-12-09. Status: partly built (owner asked for this direction on 2026-12-09). Built 2026-12-11: social-first ordering, dashboard "Most viewed", the "Popular on RacketConnect" tag; leagues pass partly done; "Start one" kit (B) deferred, accounts (C) not planned; see Phases. Invitations decided (owner 2026-12-09): A now, B after the beta. Builds on ADR 0015 (mission), 0040 (open play), 0045-0047 (question flow and dates).
 
 ## Context
 The owner wants RacketConnect to lean social: besides finding a court or an event, a visitor should find leagues, open play and other games to join, and see which places and activities are popular. A check of the export on 2026-12-09 shows how far the data goes:
