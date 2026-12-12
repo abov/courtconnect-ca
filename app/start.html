@@ -603,7 +603,7 @@ function update() {
     $("optSel").replaceChildren(...[["", "All: " + sub.label.toLowerCase()], ...opts.map(([k, o]) => [k, o.label])].map(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; return o; }));
   }
   if (opts.length) $("optSel").value = A.opt;
-  $("h3").textContent = view && view.k === "near" ? "What can I play near me?" : view ? "Closest " + view.sport + " venue" : node ? node.label : "Narrow it down";
+  $("h3").textContent = view && view.k === "near" ? "What's near me?" : view ? "Closest " + view.sport + " venue" : node ? node.label : "Narrow it down";
   $("scopeNote").textContent = view ? view.msg || (view.k === "near" ? "A place is required: your location, a ZIP or a city. The map opens there with no sport picked." : "Tell us where you are. We open the nearest venue we list for " + view.sport + ".") : step === 3 && node && node.note || "";
   $("sum3").textContent = view ? w : "All optional. " + [A.s.length && f.includes("sport") && !wall() ? A.s.join(", ") : "", f.includes("where") ? w : ""].filter(Boolean).join(" · ");
   for (const b of document.querySelectorAll("[data-mi]")) b.setAttribute("aria-pressed", +b.dataset.mi === A.mi);
@@ -644,7 +644,7 @@ $("prev").addEventListener("click", () => {
 // ---------- page-1 side note and its two buttons (ADR 0051 slice 3) ----------
 // Notes state only what we can back: none claims availability, game times or how many people play.
 const BLURBS = {
-  welcome: {t: "Did you know?", x: "There are 80+ racket and paddle sports. Want to see which ones you can play in your area, or browse them all?", acts: [["What can I play near me?", () => openView({k: "near"})], ["Show me them all", () => openView({k: "sports"})]]},
+  welcome: {t: "Did you know?", x: "RacketConnect covers 80+ racket and paddle sports. See which ones are near you, or browse the full list.", acts: [["What's near me?", () => openView({k: "near"})], ["Browse all sports", () => openView({k: "sports"})]]},
   practice: {t: "Good to know", x: "Lessons and clinics are listed only where the venue's own page says so. If your sport is missing, try the venue's page or call: we link out and take no bookings."},
   "practice.wall": {t: "Did you know?", x: "A hitting wall lets you practise alone with no partner and no court booking. Tennis, squash and pickleball all use them."},
   "set.size": {t: "Did you know?", x: "A tennis court is large enough to be lined for two pickleball courts. That is why so many pickleball players start on tennis courts."},
