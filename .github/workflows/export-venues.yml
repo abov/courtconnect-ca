@@ -153,7 +153,14 @@ jobs:
           done
           if [ -z "$run_id" ]; then echo "::error::ci run for $branch did not start; PR left open"; exit 1; fi
           if gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --interval 20 --exit-status > /dev/null; then
-            gh pr merge "$branch" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+            # The required dbt-build check can still read "in progress" for a moment after the run reports success (2026-12-12, #1440: merge
+            # refused by the base branch policy, merged by hand minutes later). Retry for up to ~5 min; never bypass the policy.
+            merged=""
+            for _ in $(seq 1 15); do
+              if gh pr merge "$branch" --repo "$GITHUB_REPOSITORY" --squash --delete-branch; then merged=yes; break; fi
+              sleep 20
+            done
+            if [ -z "$merged" ]; then echo "::error::$branch is still not mergeable after retries; PR left open"; exit 1; fi
           else
             echo "::error::ci failed on $branch (run $run_id); PR left open, the map keeps the last good export"; exit 1
           fi
