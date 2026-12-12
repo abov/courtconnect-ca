@@ -537,12 +537,37 @@ const ROUTES = [   // first match wins: [scope id, pattern]
 ];
 const RACKET = /\b(rackets?|racquets?|paddles?|courts?|balls?|shuttle\w*|strings?|grips?|shoes?|nets?|rules?|scor\w*|sports?|play\w*|game)\b/;
 function pickScope(id) { Object.assign(A, splitScope(id)); go(A.top === "play" && !A.sub ? 2 : A.top === "play" || A.top ? 3 : 1); }
-$("askF").addEventListener("submit", e => {
+// "nearest padel courts in 90245", "closest pickleball near Fresno": a sport plus a ZIP or a place opens the closest venue, as the side note does
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function typedSport(t) {   // the longest sport name (or alias) the text names as whole words
+  const names = [...sports.map(s => [fold(s.n), s.n]), ...Object.entries(ALIASES)].filter(([k]) => new RegExp("\\b" + esc(k) + "\\b").test(t));
+  return names.sort((a, b) => b[0].length - a[0].length)[0]?.[1] || "";
+}
+async function typedPlace(t) {   // a 5-digit ZIP, or the words after "in" / "near" / "around" that name a Census place
+  const z = t.match(/\b(\d{5})\b/);
+  if (z) { const zs = await loadZips(); return zs[z[1]] ? {q: z[1], c: {lat: zs[z[1]][0], lng: zs[z[1]][1], label: "ZIP " + z[1], kind: "ZIP"}} : {q: z[1], c: null}; }
+  const m = t.match(/\b(?:in|near|around)\s+(.+?)[\s?.!]*$/);
+  if (!m) return null;
+  const pl = await loadPlaces(), words = m[1].replace(/,.*$/, "").trim();
+  const hit = pl.find(p => fold(p[0]) === words);
+  return hit ? {q: hit[0], c: {lat: hit[2], lng: hit[3], label: hit[0] + ", " + hit[1], kind: "city"}} : {q: m[1], c: null};
+}
+const CLOSEST = /\b(nearest|closest|near|nearby|around|where|in|close to)\b/;
+$("askF").addEventListener("submit", async e => {
   e.preventDefault();
   const raw = $("tq").value.trim(), t = fold(raw), note = $("tqNote");
   if (!raw) { note.textContent = ""; return; }
-  const hit = ROUTES.find(([, re]) => re.test(t));
   note.replaceChildren();
+  const sport = D && CLOSEST.test(t) ? typedSport(t) : "";
+  const place = sport ? await typedPlace(t) : null;
+  if (place) {
+    trackD("start-typed", "closest");
+    A.q = place.q; A.loc = false; pos = null; centre = place.c; $("wq").value = place.q;
+    if (centre) openClosest(sport);
+    else { openView({k: "closest", sport}); say("We couldn't find " + place.q + ". Pick a city or ZIP from the list, or use your location."); }
+    return;
+  }
+  const hit = ROUTES.find(([, re]) => re.test(t));
   if (hit) { trackD("start-typed", "scopes"); pickScope(hit[0]); }   // lands on that pick's page; the dropdown and Back change it
   else if (RACKET.test(t) || sports.some(s => t.includes(fold(s.n))) || Object.keys(ALIASES).some(k => t.includes(k))) {
     trackD("start-typed", "chatbot");
