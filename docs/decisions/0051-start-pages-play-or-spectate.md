@@ -1,6 +1,6 @@
 # 0051. Start pages: Welcome, then Play or Spectate, then one narrowing choice at a time
 
-Date: 2026-12-11. Status: proposed, open questions decided 2026-12-11 (owner: "you pick"); mockup `docs/mockups/start-v2.html` to be reviewed and the owner's go given before anything is built or reaches prod; nothing built. Replaces step 1 of 0046 (five cards) and the question order of 0045 if accepted; the map, dates (0047), social focus (0048) and the "no bookings, no accounts" rules stand.
+Date: 2026-12-11. Status: accepted 2026-12-12 (owner: "yep" to reviewing the mockup and giving the go). Slice 1 built (`app/scope.js`, the map reads `#scope=`, `ci/test_scope.py`); slice 2, the `start.html` rebuild, is next, see Build slices. Open questions decided 2026-12-11 (owner: "you pick"); mockup `docs/mockups/start-v2.html`. Replaces step 1 of 0046 (five cards) and the question order of 0045; the map, dates (0047), social focus (0048) and the "no bookings, no accounts" rules stand.
 
 ## Context
 Today `start.html` opens with "What are you here for?" and five cards (0046), then sport and distance, then filters. The owner wants a friendlier front door and a map that always shows exactly what the visitor last picked, with filters that fit that pick and nothing else.
@@ -62,3 +62,8 @@ The owner wants everything renamed to RacketConnect, including the repo, and Lin
 1. Owner reviews `docs/mockups/start-v2.html` and says go; status becomes accepted.
 2. Build in `app/start.html` and the map's `scope` handling as one PR. Nothing ships to prod before the review.
 3. Update any doc or tool-dictionary row that describes the old five cards.
+
+## Build slices (2026-12-12)
+1. **Built: the map's `scope`.** `app/scope.js` is the one tree; each pick maps onto existing link keys (`mode`, `solo`, `offer`, `lead`, plus `open=players|court` for the map's own boxes). `#scope=practice.wall` opens the map on that pick; keys written in the link win. No new data. Day-of-week and the "Show: games / groups / venues" toggles in the mockup matrix have no map filter yet, so the date picker stands in for day; add them only if the dashboard shows the need.
+2. **Next: rebuild `app/start.html`** on `Scope.TREE`: page 1 Welcome (Play or Spectate, "Planning a trip?" link, the first blurb), page 2 Play's three cards (Spectate skips it), page 3 the dropdown and `Scope.filtersFor(id)` only, "Show ... on the map" on every page, where and distance among the filters; map `cc.start` answers (`join`, `players`, `practice`, `watch`, `group`, `trips`) onto scopes; keep the ask box (routes re-pointed at scopes), the date picker and the usage events (`start-intent/<scope>`).
+3. **Then:** the page-1 blurb buttons ("What can I play near me?", "Show me them all" with Learn more / Closest venue), the other side blurbs, dashboard and `docs/goat_analysis.md` rows, and the 0046 header note.

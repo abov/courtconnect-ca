@@ -674,6 +674,7 @@ fetch("data/popular.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null
 <script src="opening-hours.js"></script>
 <script src="open-play.js"></script>
 <script src="date-pick.js"></script>
+<script src="scope.js"></script>
 <script src="ask.js"></script>
 <script src="ask-widget.js"></script>
 <script type="importmap">{"imports":{"maplibre-gl":"https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs"},"integrity":{"https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs":"sha384-WjYP49XXainFWgjVvmNPQTymOSyf+IjkeoWzDZrDDU6YMJBCcKfn6nwpRILu29/I"}}</script>
@@ -2028,7 +2029,7 @@ function refresh() {
 // ---------- "Find my court" results view (ADR 0045 phase 3) ----------
 // Only a link from the questions (start.html adds from=start) opens it. writeHash never writes from=start back, so a copied or shared link opens the usual map.
 // The bar reads the same state the map filters by; "Show everything" runs the map's own Clear, and turning it off restores the picks from the link they were saved as.
-const leadGames = new URLSearchParams(location.hash.slice(1)).get("lead") === "games";   // set by start.html for Join a game and I need players
+const leadGames = Scope.expand(new URLSearchParams(location.hash.slice(1))).get("lead") === "games";   // set by start.html (or a #scope=) for the picks that list games and leagues first
 let wiz = null;   // {simple: controls folded, all: "Show everything" on, saved: the hash of the picks while it is on}
 const titleCase = t => t.replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 function wizPicks() {
@@ -2098,7 +2099,7 @@ function writeHash() {
   store.set("hash", p.toString());   // so a return visit with no link can pick up where they left off
 }
 function readHash() {
-  const p = new URLSearchParams(location.hash.slice(1));
+  const p = Scope.expand(new URLSearchParams(location.hash.slice(1)));   // #scope=practice.wall fills the keys that pick stands for (ADR 0051); keys in the link win
   if (p.get("mode") === "trips" && trips.length) state.mode = "trips";
   if (["watch", "social"].includes(p.get("mode"))) state.mode = "watch";   // #mode=social links (before the two views were merged) land on Watch & Social
   // old #mode=walls links land on the wall sport
@@ -2847,6 +2848,8 @@ loadVenueData().then(async d => {
   if (resumed) showResume();
   if (fromStart) initWiz();
   initMap();
+  { const o = Scope.expand(new URLSearchParams(location.hash.slice(1))).get("open");   // #scope=set.players / set.size open the map's own players or court-size box (ADR 0051); never written back
+    if (o === "players") openPlayers(pickedSports(), "scope"); else if (o === "court") openCourt("scope"); }
   if (askNear && !resumed) $("nearMe").click();
   const askBox = window.AskWidget ? AskWidget.mount(d, askContext, {ready: () => loadDetails().catch(() => {}), opened: trackAskOpen, answered: trackAsk, feedback: trackAskFeedback, showOnMap: askShowOnMap}) : null;   // ask pop-up (ADR 0033); the page works without it
   const askParam = new URLSearchParams(location.search).get("ask");   // ?ask opens the box (the old Ask the data page sends visitors here); ?ask=<question> asks it
