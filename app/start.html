@@ -705,17 +705,25 @@ function nearestVenue(name, c) {   // the closest named, non-members venue that 
   const ids = new Set([i, ...(sports[i].b || [])]);
   let best = null, bd = Infinity;
   for (const v of venues) {
-    if (!v.i || !v.n || v.q === "u" || (v.f & 8) || !v.p.some(p => ids.has(p[0]))) continue;
+    if (!v.n || v.q === "u" || (v.f & 8) || !v.p.some(p => ids.has(p[0]))) continue;
     const d = distKm(v, c); if (d < bd) { bd = d; best = v; }
   }
   return best;
 }
 const say = msg => { view.msg = msg; view.mk = A.q + "|" + A.loc; update(); };   // a message goes away once the place changes
-function openClosest(name) {   // no place yet: ask for one; else open the map on the nearest venue, or say there is none
+let detailsP = null;
+function loadDetails() {   // ids, addresses, links: only when the map.json core was used (venues.json already has them)
+  if (!detailsP) detailsP = fetch("data/details.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(det => VenueData.mergeDetails(venues, det)).catch(() => { detailsP = null; });
+  return detailsP;
+}
+async function openClosest(name) {   // no place yet: ask for one; else open the map on the nearest venue, or say there is none
   const c = placeCentre();
   if (!c) { if (!view || view.k !== "closest") openView({k: "closest", sport: name}); else say(A.q ? "Pick a city or ZIP from the list, or use your location, so we can measure the distance." : "Add a place first: use your location, or type a city or ZIP."); return; }
   const v = nearestVenue(name, c);
   if (!v) { if (!view) openView({k: "closest", sport: name}); say("No venue listed yet for " + name + "."); return; }
+  if (!v.i) await loadDetails();   // map.json has no ids: they come with details.json, as on the map
+  if (!v.i) { say("Couldn't load the venue list. Try again, or open the map."); return; }
   trackEnd("closest-venue", "closest-venue");
   location.href = "index.html#" + new URLSearchParams({sport: name, venue: v.i, from: "start"});
 }
