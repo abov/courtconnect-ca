@@ -28,15 +28,14 @@ FIELDS = ["osm_type", "osm_id", "lat", "lon", "name", "sport", "surface", "lit",
 
 
 def build_query(bbox) -> str:
+    # Exact-tag clauses only: the name-regex clauses (handball + "wall|court|backboard", tennis + "practice wall") made
+    # Overpass scan every element in a tile (Iowa, 8 tiles: 799 s -> 100 s, same 2 walls).
     return f"""
     {overpass.header(bbox)}
     (
       nwr["leisure"="practice_wall"];
       nwr["tennis"="hitting_wall"];
       nwr["sport"~"(^|;)(american_handball|wallball)($|;)"];
-      nwr["sport"~"(^|;)handball($|;)"]["name"~"wall|court|backboard",i];
-      nwr["sport"~"(^|;)handball($|;)"]["sport"~"racquetball|squash|tennis|wallball"];
-      nwr["sport"~"(^|;)(tennis|racquetball|squash|pickleball|paddle_tennis|paddleball)($|;)"]["name"~"practice wall|backboard|hitting wall",i];
     );
     out center tags;
     """
