@@ -95,16 +95,6 @@ select detail as reply, sum(count) as questions
 from courtconnect.events where event = 'ask-kind' group by 1 order by 2 desc
 ```
 
-```sql ask_sports
-select detail as sport, sum(count) as questions
-from courtconnect.events where event = 'ask-sport' group by 1 order by 2 desc limit 10
-```
-
-```sql ask_places
-select detail as place, sum(count) as questions
-from courtconnect.events where event = 'ask-where' group by 1 order by 2 desc limit 10
-```
-
 ```sql sport_view
 select sport, venues, completeness, hand_checked_share, picks, linkouts, asks, demand,
   demand * 1.0 / nullif(sum(demand) over (), 0) as demand_share,
@@ -259,16 +249,6 @@ Counts from the map's ask box, which has no AI model behind it. Only the kind of
 <BarChart data={ask_kinds} x=reply y=questions title="What kind of reply each question got" swapXY=true />
 
 Many "refuse" or "clarify" replies mean people ask things the box does not handle yet; those are the next rules to write. "Searches with no results" are places or sports people asked for that the map does not have.
-
-<DataTable data={ask_sports} rows=10>
-  <Column id=sport title="Sport asked about" />
-  <Column id=questions fmt=num0 />
-</DataTable>
-
-<DataTable data={ask_places} rows=10>
-  <Column id=place title="Place asked about" />
-  <Column id=questions fmt=num0 />
-</DataTable>
 
 {:else}
 
