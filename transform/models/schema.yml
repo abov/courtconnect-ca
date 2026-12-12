@@ -1061,10 +1061,13 @@ models:
       - name: court_id
         tests: [unique, not_null]
       - name: surface_type
+        description: OSM surface group. A surface=sand tag on a court tagged only with sports whose sheet row lists a surface but not sand (Tennis, Pickleball) is dropped to 'unknown' (surface_sand_dropped).
         tests:
           - accepted_values:
               arguments:
                 values: ['hard', 'clay', 'grass', 'turf', 'sand', 'carpet', 'wood', 'other', 'unknown']
+      - name: surface_sand_dropped
+        description: True where the OSM tag said sand but no tagged sport of the court plays on sand (a mis-tag, not a sand court).
       - name: setting
         tests:
           - accepted_values:
