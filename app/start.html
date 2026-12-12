@@ -117,6 +117,19 @@
   .tripq { text-align: center; margin: 14px 0 0; font-size: 14px; }
   .optsel { display: block; width: 100%; font: inherit; font-size: 16px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--text); margin-top: 8px; }
   .blk { margin-top: 4px; }
+  .side { position: relative; margin: 22px 0 0; padding: 12px 34px 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--tint); font-size: 13px; }
+  .side b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .side .x { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: none; background: none; font-size: 20px; line-height: 1; color: var(--muted); border-radius: 16px; }
+  .side .sbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .side .sbtns button, .srow button { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--accent); background: var(--panel); color: var(--accent); font-size: 14px; font-weight: 600; }
+  @media (min-width: 940px) { .side { position: fixed; top: 150px; left: calc(50% + 296px); width: 260px; margin: 0; } }   /* wide screens: right of the column; phones: under the choices */
+  .sportlist { list-style: none; margin: 14px 0 0; padding: 0; }
+  .srow { padding: 12px 4px; border-top: 1px solid var(--soft); display: flex; flex-direction: column; gap: 2px; }
+  .srow:first-child { border-top: none; }
+  .srow small { font-size: 12px; color: var(--muted); }
+  .srow .racts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+  .srow .racts a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--accent); background: var(--panel); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .srow .none { font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -140,6 +153,13 @@
         <div class="field"><input id="tq" type="search" enterkeyhint="go" aria-describedby="tqNote" placeholder="e.g. Where can I hit against a wall?"><button type="submit" class="go">Go</button></div>
       </form>
       <p class="note" id="tqNote" aria-live="polite"></p>
+    </section>
+
+    <!-- Page 1, "Show me them all": every sport on the map's sports list -->
+    <section id="sv" hidden>
+      <div class="head"><h1 tabindex="-1">All the sports</h1><p class="sub">Pick one to learn about it or to find the closest venue.</p></div>
+      <ul class="sportlist" id="sportList"></ul>
+      <p class="note" id="svNote" aria-live="polite"></p>
     </section>
 
     <!-- Page 2: Play only -->
@@ -221,6 +241,7 @@
       </div>
       <p class="note" id="stillNote">Many places don't list lights, cost, setting or surface yet, so these filters can hide places that would fit.</p>
     </section>
+    <aside class="side" id="aside" aria-label="Side note" hidden></aside>
   </main>
   <footer>
     <a class="btn gold" id="now" href="index.html#all"><span id="nowTxt">Show everything on the map</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -241,6 +262,7 @@ const store = {
   set(v) { try { localStorage.setItem("cc.start", JSON.stringify(v)); } catch { /* storage blocked */ } },
 };
 const saved = store.get() || {};
+const closed = new Set(Array.isArray(saved.bl) ? saved.bl.filter(x => typeof x === "string").slice(0, 20) : []);   // side notes the visitor closed
 // The day pick (ADR 0047 ruling 6, owner 2026-12-10): days only. A saved date that has passed expires back to "any day".
 function savedDay(d) {
   if (!d || !["today", "weekend", "date", "range"].includes(d.mode)) return {mode: "any", from: "", to: ""};
@@ -259,13 +281,14 @@ const oldScope = saved.top !== undefined ? (saved.top === "play" ? (saved.sub ? 
 const A = Object.assign(FROM === "change" ? splitScope(oldScope) : {top: "", sub: "", opt: ""},   // the saved path comes back only for "Change my answers"; sport, place, day and distance always do
   {n: !!saved.n, s: Array.isArray(saved.s) ? saved.s : [], loc: false, q: saved.q || "", mi: [5, 10, 25].includes(saved.mi) ? saved.mi : 0, d: savedDay(saved.d),
    kd: new Set(Array.isArray(saved.kd) ? saved.kd.filter(k => k in Scope.OPT_OFFERS) : []), st: ["indoor", "outdoor"].includes(saved.st) ? saved.st : "", sf: ["hard", "clay", "grass", "sand"].includes(saved.sf) ? saved.sf : "", lit: !!saved.lit, fr: !!saved.fr});
-const save = () => store.set({top: A.top, sub: A.sub, opt: A.opt, n: A.n, s: A.s, q: A.q, mi: A.mi, d: A.d, kd: [...A.kd], st: A.st, sf: A.sf, lit: A.lit, fr: A.fr});
+const save = () => store.set({top: A.top, sub: A.sub, opt: A.opt, n: A.n, s: A.s, q: A.q, mi: A.mi, d: A.d, kd: [...A.kd], st: A.st, sf: A.sf, lit: A.lit, fr: A.fr, bl: [...closed]});
 const STEPS = ["Welcome", "What kind of play", "Narrow it down"];
+let view = null;   // null | {k:"near"} | {k:"sports"} | {k:"closest", sport}: the page-1 side-note buttons (ADR 0051)
 let step = FROM === "change" && A.top ? (A.top === "play" && !A.sub ? 2 : 3) : 1;
 let D = null, sports = [], venues = [], pos = null, centre = null, places = null, zips = null;   // pos: this tab only, never stored or sent
 // The scope the map follows: the LAST choice made, and only that (ADR 0051). Going back widens it; page 1 is everything.
-const scopeNow = () => step === 1 || !A.top ? "" : A.top !== "play" ? A.top : step === 2 || !A.sub ? "play" : A.sub + (A.opt ? "." + A.opt : "");
-const filters = () => Scope.filtersFor(scopeNow());
+const scopeNow = () => view || step === 1 || !A.top ? "" : A.top !== "play" ? A.top : step === 2 || !A.sub ? "play" : A.sub + (A.opt ? "." + A.opt : "");
+const filters = () => view ? (view.k === "sports" ? [] : ["where"]) : Scope.filtersFor(scopeNow());
 const has = f => filters().includes(f);
 const mp = () => Scope.params(scopeNow()) || {};
 const mode = () => mp().mode || "play";
@@ -276,7 +299,7 @@ const surfOk = () => !A.s.length || (A.s.length === 1 && A.s[0] === "Tennis");  
 
 // ---------- anonymous usage counts (ADR 0013, ADR 0045 phase 4): same GoatCounter site, rules and owner flag as index.html ----------
 // Events: start-open/<first-visit|change|link>, start-step/step-N (first time a page is reached), start-finish/step-N + start-finish-via/<button>,
-// start-skip/step-N, start-intent/<scope id> once on finish (e.g. practice.wall, none; ADR 0051), start-typed/<scopes|chatbot|none>
+// start-skip/step-N, start-intent/<scope id> once on finish (e.g. practice.wall, none; ADR 0051; near-me, all-sports and closest-venue for the page-1 side-note buttons), start-typed/<scopes|chatbot|none>
 // for the "ask in your own words" field (never the text), start-date/<kind> and start-sport/<sport> on finish. Never the place typed, the distance or the location.
 const GOATCOUNTER_CODE = "courts";
 const ANALYTICS_ON = !!GOATCOUNTER_CODE && navigator.doNotTrack !== "1" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -300,10 +323,11 @@ if (ANALYTICS_ON) {
 const reached = new Set([1]);
 function trackStep(n) { if (!reached.has(n)) { reached.add(n); trackD("start-step", "step-" + n); } }
 let intentSent = false;
-function trackEnd(how) {   // how: "show-on-map" or "skip"
+const viewIntent = () => !view ? "" : view.k === "near" ? "near-me" : view.k === "closest" ? "closest-venue" : "all-sports";
+function trackEnd(how, intent) {   // how: "show-on-map", "closest-venue", "learn-more" or "skip"
   if (how === "skip") { trackD("start-skip", "step-" + step); return; }
   trackD("start-finish", "step-" + step); trackD("start-finish-via", how);
-  if (!intentSent) { intentSent = true; trackD("start-intent", scopeNow() || "none"); }   // the scope id only, never a place or text
+  if (!intentSent) { intentSent = true; trackD("start-intent", intent || viewIntent() || scopeNow() || "none"); }   // the scope id only, never a place or text
   if (A.d.mode !== "any" && has("date")) trackD("start-date", A.d.mode);   // only the kind, never the date
   if (has("sport") && !wall()) A.s.forEach(s => trackD("start-sport", s));
 }
@@ -315,6 +339,7 @@ function link() {
   if (has("kind") && A.kd.size) p.set("offer", [...A.kd].join(""));
   if (has("date") && A.d.mode !== "any") p.set("date", DatePick.serialize(DatePick.dayOnly(A.d)));   // days only
   if (has("where")) {
+    if (view && view.k === "near" && !A.mi && (A.loc || radius())) p.set("mi", 25);   // "near me" always has a radius
     if (A.mi && (A.loc || radius())) p.set("mi", A.mi);   // distance limits every path (ADR 0046)
     if (A.loc) p.set("near", "1"); else if (A.q) p.set("q", A.q);
   }
@@ -560,12 +585,14 @@ function renderStepper() {
 }
 function update() {
   save();
-  const sc = scopeNow(), node = Scope.find(sc), f = filters(), sub = Scope.find(A.top === "play" ? A.sub : A.top), w = where();
+  if (view && view.msg && view.mk !== A.q + "|" + A.loc) view.msg = "";
+  const sc = scopeNow(), node = Scope.find(sc), f = filters(), sub = view ? null : Scope.find(A.top === "play" ? A.sub : A.top), w = where(), sv = view && view.k === "sports";
   { const m = A.d.mode, t = DatePick.todayIn(null).iso;
     $("dpMode").value = m; $("dpFrom").value = A.d.from; $("dpTo").value = A.d.to;
     $("dpFrom").min = t; $("dpTo").min = A.d.from || t;
     $("dpFrom").hidden = !(m === "date" || m === "range"); $("dpTo").hidden = m !== "range"; }
-  for (let i = 1; i <= 3; i++) $("s" + i).hidden = i !== step;
+  for (let i = 1; i <= 3; i++) $("s" + i).hidden = i !== step || sv;
+  $("sv").hidden = !sv;
   for (const b of document.querySelectorAll("[data-f]")) b.hidden = step !== 3 || !f.includes(b.dataset.f) || (b.dataset.f === "surface" && !surfOk());
   $("stillNote").hidden = !(step === 3 && f.some(k => ["lit", "free", "setting", "surface"].includes(k)));
   // the dropdown: the options under the chosen card, "All <card>" first
@@ -576,9 +603,9 @@ function update() {
     $("optSel").replaceChildren(...[["", "All: " + sub.label.toLowerCase()], ...opts.map(([k, o]) => [k, o.label])].map(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; return o; }));
   }
   if (opts.length) $("optSel").value = A.opt;
-  $("h3").textContent = node ? node.label : "Narrow it down";
-  $("scopeNote").textContent = step === 3 && node && node.note || "";
-  $("sum3").textContent = "All optional. " + [A.s.length && f.includes("sport") && !wall() ? A.s.join(", ") : "", f.includes("where") ? w : ""].filter(Boolean).join(" · ");
+  $("h3").textContent = view && view.k === "near" ? "What can I play near me?" : view ? "Closest " + view.sport + " venue" : node ? node.label : "Narrow it down";
+  $("scopeNote").textContent = view ? view.msg || (view.k === "near" ? "A place is required: your location, a ZIP or a city. The map opens there with no sport picked." : "Tell us where you are. We open the nearest venue we list for " + view.sport + ".") : step === 3 && node && node.note || "";
+  $("sum3").textContent = view ? w : "All optional. " + [A.s.length && f.includes("sport") && !wall() ? A.s.join(", ") : "", f.includes("where") ? w : ""].filter(Boolean).join(" · ");
   for (const b of document.querySelectorAll("[data-mi]")) b.setAttribute("aria-pressed", +b.dataset.mi === A.mi);
   for (const b of document.querySelectorAll("[data-kd]")) b.setAttribute("aria-pressed", A.kd.has(b.dataset.kd));
   for (const b of document.querySelectorAll("[data-st]")) b.setAttribute("aria-pressed", b.dataset.st === A.st);
@@ -591,17 +618,98 @@ function update() {
   $("wqNote").textContent = !A.q || A.loc || !A.mi || radius() ? "" : centre ? "A venue opens on the map; the distance limit needs a city, ZIP or your location." : "Pick a city or ZIP to use the distance limit; otherwise the map zooms to what you typed.";
   renderStepper();
   const n = count();
-  $("count").textContent = n === null ? "Counting…" : n.toLocaleString("en-US") + " " + noun(n) + (sc ? " listed" : " on the map");
-  $("stepTxt").textContent = "Step " + step + " of 3 · " + STEPS[step - 1];
-  $("prev").hidden = step === 1;
+  $("count").textContent = view && view.k !== "near" ? "" : n === null ? "Counting…" : n.toLocaleString("en-US") + " " + noun(n) + (sc ? " listed" : " on the map");
+  $("stepTxt").textContent = view ? "" : "Step " + step + " of 3 · " + STEPS[step - 1];
+  $("prev").hidden = step === 1 && !view;
   $("now").href = link();
-  $("nowTxt").textContent = sc && node ? "Show " + node.label + " on the map" : "Show everything on the map";
+  $("nowTxt").textContent = view && view.k === "near" ? "Show sports near here on the map" : view && view.k === "closest" ? "Open the closest " + view.sport + " venue" : sc && node ? "Show " + node.label + " on the map" : "Show everything on the map";
+  renderAside(); if (sv) renderSports2();
 }
-function go(n) { step = n; trackStep(n); hideSugg(); hideSportSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
-$("now").addEventListener("click", () => trackEnd("show-on-map"));
+function go(n) { view = null; step = n; trackStep(n); hideSugg(); hideSportSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
+$("now").addEventListener("click", e => {
+  if (view && view.k === "near") {
+    if (!(A.loc || A.q)) { e.preventDefault(); say("Add a place first: use your location, or type a city or ZIP."); return; }
+  } else if (view && view.k === "closest") {
+    e.preventDefault(); openClosest(view.sport); return;
+  }
+  trackEnd("show-on-map");
+});
 $("skip").addEventListener("click", () => trackEnd("skip"));
 document.querySelector(".brand").addEventListener("click", () => trackEnd("skip"));   // the logo also opens #all: counted as a skip
-$("prev").addEventListener("click", () => go(step === 3 && A.top !== "play" ? 1 : step - 1));   // going back widens the map to the earlier choice
+$("prev").addEventListener("click", () => {
+  if (view && view.k === "closest") { openView({k: "sports"}); return; }
+  go(view || (step === 3 && A.top !== "play") ? 1 : step - 1);
+});   // going back widens the map to the earlier choice
+
+// ---------- page-1 side note and its two buttons (ADR 0051 slice 3) ----------
+// Notes state only what we can back: none claims availability, game times or how many people play.
+const BLURBS = {
+  welcome: {t: "Did you know?", x: "There are 80+ racket and paddle sports. Want to see which ones you can play in your area, or browse them all?", acts: [["What can I play near me?", () => openView({k: "near"})], ["Show me them all", () => openView({k: "sports"})]]},
+  practice: {t: "Good to know", x: "Lessons and clinics are listed only where the venue's own page says so. If your sport is missing, try the venue's page or call: we link out and take no bookings."},
+  "practice.wall": {t: "Did you know?", x: "A hitting wall lets you practise alone with no partner and no court booking. Tennis, squash and pickleball all use them."},
+  "set.size": {t: "Did you know?", x: "A tennis court is large enough to be lined for two pickleball courts. That is why so many pickleball players start on tennis courts."},
+  new: {t: "Not sure which sport?", x: "Switch on \"Not sure which sport?\" in the sport filter to see sports you have not tried, the organized ones and the casual ones.", acts: [["Try a new sport", () => { A.n = true; A.s = []; renderSports(); update(); $("newTog").scrollIntoView({block: "center"}); $("newTog").focus({preventScroll: true}); }]]},
+  spectate: {t: "Good to know", x: "We list a match or tournament only with a date we have checked on the organiser's page. If a date has nothing listed, we say so rather than show other days."},
+};
+function renderAside() {
+  const box = $("aside"), id = view ? "" : step === 1 ? "welcome" : step === 3 ? scopeNow() : "", B = Object.prototype.hasOwnProperty.call(BLURBS, id) ? BLURBS[id] : null;
+  if (!B || closed.has(id)) { box.hidden = true; box.dataset.id = ""; return; }
+  box.hidden = false;
+  if (box.dataset.id === id) return;
+  box.dataset.id = id;
+  const t = document.createElement("b"), x = document.createElement("span"), c = document.createElement("button");
+  t.textContent = B.t; x.textContent = B.x;
+  c.type = "button"; c.className = "x"; c.setAttribute("aria-label", "Close this note"); c.textContent = "×";
+  c.addEventListener("click", () => { closed.add(id); save(); renderAside(); });
+  box.replaceChildren(t, x, c);
+  if (B.acts) {
+    const row = document.createElement("div"); row.className = "sbtns";
+    for (const [label, fn] of B.acts) { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", fn); row.append(b); }
+    box.append(row);
+  }
+}
+function openView(v) {
+  view = v; step = v.k === "sports" ? 1 : 3;
+  if (v.k !== "sports" && !A.mi) A.mi = 25;   // near me needs a radius (the chips show it)
+  trackStep(step); hideSugg(); hideSportSugg(); update(); window.scrollTo(0, 0);
+  const h = v.k === "sports" ? $("sv").querySelector("h1") : $("h3"); if (h) h.focus({preventScroll: true});
+}
+const placeCentre = () => A.loc && pos ? pos : centre;   // any place with a position, a venue name included
+function nearestVenue(name, c) {   // the closest named, non-members venue that lists the sport (or the sport it is played on)
+  const i = sports.findIndex(s => s.n === name); if (i < 0) return null;
+  const ids = new Set([i, ...(sports[i].b || [])]);
+  let best = null, bd = Infinity;
+  for (const v of venues) {
+    if (!v.i || !v.n || v.q === "u" || (v.f & 8) || !v.p.some(p => ids.has(p[0]))) continue;
+    const d = distKm(v, c); if (d < bd) { bd = d; best = v; }
+  }
+  return best;
+}
+const say = msg => { view.msg = msg; view.mk = A.q + "|" + A.loc; update(); };   // a message goes away once the place changes
+function openClosest(name) {   // no place yet: ask for one; else open the map on the nearest venue, or say there is none
+  const c = placeCentre();
+  if (!c) { if (!view || view.k !== "closest") openView({k: "closest", sport: name}); else say(A.q ? "Pick a city or ZIP from the list, or use your location, so we can measure the distance." : "Add a place first: use your location, or type a city or ZIP."); return; }
+  const v = nearestVenue(name, c);
+  if (!v) { if (!view) openView({k: "closest", sport: name}); say("No venue listed yet for " + name + "."); return; }
+  trackEnd("closest-venue", "closest-venue");
+  location.href = "index.html#" + new URLSearchParams({sport: name, venue: v.i, from: "start"});
+}
+let listFor = null;
+function renderSports2() {   // every sport of the map data, each with its own blurb; built once the data is in
+  const ul = $("sportList"); if (!D || listFor === sports) return; listFor = sports;
+  ul.replaceChildren(...sports.slice().sort((a, b) => fold(a.n).localeCompare(fold(b.n))).map(s => {
+    const li = document.createElement("li"), n = document.createElement("b"), d = document.createElement("small"), a = document.createElement("div");
+    li.className = "srow"; a.className = "racts"; n.textContent = s.n; d.textContent = s.d || ""; li.append(n); if (s.d) li.append(d);
+    const url = s.u && /^https:\/\//.test(s.u.l || "") ? s.u.l : "", learn = document.createElement(url ? "a" : "button");   // the About this sport link-out; no link of its own: the map's About panel
+    learn.textContent = "Learn more";
+    if (url) { learn.href = url; learn.target = "_blank"; learn.rel = "noopener noreferrer"; }
+    else { learn.type = "button"; learn.addEventListener("click", () => { trackEnd("learn-more", "all-sports"); location.href = "index.html#" + new URLSearchParams({sport: s.n, from: "start"}); }); }
+    a.append(learn);
+    if (s.v > 0) { const c = document.createElement("button"); c.type = "button"; c.textContent = "Closest venue"; c.addEventListener("click", () => openClosest(s.n)); a.append(c); }
+    else { const m = document.createElement("span"); m.className = "none"; m.textContent = "No venue listed yet"; a.append(m); }
+    li.append(a); return li;
+  }));
+}
 
 // Data: map.json on the live site (or locally after make app-data), else the full venues.json, as on the map.
 window.CC_CORE.then(core => core && core.vc ? VenueData.decodeCore(core) : fetch("data/venues.json", {cache: "no-cache"}).then(r => r.json()))
