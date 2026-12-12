@@ -1,6 +1,6 @@
 # 0026. Where the change feed gets its "what changed" for OSM and Overture
 
-Date: 2026-10-29. Status: **proposed** (owner decides). Step 1 of ADR 0025 (the public `app/data/changes.json`, no personal data) needs a source for "a court or place appeared, closed or moved". Follow-up named in `docs/scale.md`. Built since: the Overture and OSM diff scripts, the closure lead (updates below) and `app/data/changes.json` (`ingestion/build_changes.py`); the "What's new" strip (step d) waits for the beta. Status stays proposed until the owner rules.
+Date: 2026-10-29. Status: **accepted** (owner, chat 2026-12-12: accept the recommendation); steps (a)-(c) built, step (d) "What's new" strip after the beta. Step 1 of ADR 0025 (the public `app/data/changes.json`, no personal data) needs a source for "a court or place appeared, closed or moved". Follow-up named in `docs/scale.md`. Built since: the Overture and OSM diff scripts, the closure lead (updates below) and `app/data/changes.json` (`ingestion/build_changes.py`); the "What's new" strip (step d) waits for the beta. Accepted 2026-12-12.
 
 ## Context
 The pipeline refreshes twice a month (the extracts, then dbt). A change feed only needs to say what differs between two refreshes. Two outside sources move between them:
