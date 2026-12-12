@@ -60,10 +60,6 @@
   .chip { font-size: 14px; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); display: inline-flex; align-items: center; }
   .chip[aria-pressed=true] { border: 2px solid var(--accent); padding: 0 13px; background: var(--tint); color: var(--accent); font-weight: 600; }
   .chip.more { border: 1px dashed var(--accent); background: transparent; color: var(--accent); }
-  .td { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 7px; flex: none; }
-  .t1 { background: var(--accent); } .t2 { background: var(--ev); } .t3 { background: var(--casual); }
-  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 11px; color: var(--muted); }
-  .legend .td { margin-right: 4px; }
   .note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
   .locbtn { width: 100%; min-height: 56px; border-radius: 12px; border: none; background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px; }
   .locbtn[aria-pressed=true] { background: var(--ok); }
@@ -206,8 +202,7 @@
           <input id="sq" type="search" autocomplete="off" enterkeyhint="done" aria-describedby="sqNote" aria-controls="sportSugg" placeholder="e.g. Squash, Racquetball, Pickleball"></div>
         <ul class="sugg" id="sportSugg" hidden></ul>
         <p class="note" id="sqNote" aria-live="polite"></p>
-        <div class="legend"><span><span class="td t1"></span>Established</span><span><span class="td t2"></span>Organized</span><span><span class="td t3"></span>Casual</span><span>(inferred from how widely each sport is organized)</span></div>
-        <div class="switches"><button type="button" class="row" role="switch" aria-checked="false" id="newTog"><span><b>Not sure which sport?</b><small>Show sports I haven't played: the organized and casual ones</small></span><span class="tog" aria-hidden="true"></span></button></div>
+        <p class="note">Not sure which sport? <button type="button" class="link" id="browseAll">Browse all 80+ sports</button> (what each one is, how to learn it, the closest venue)</p>
       </div>
 
       <div class="blk" data-f="date">
@@ -279,9 +274,9 @@ function splitScope(id) {   // "practice.wall" -> {top: "play", sub: "practice",
 const FROM = location.hash === "#first" ? "first-visit" : location.hash === "#change" ? "change" : "link";   // index.html: #first on a first visit, #change from "Change my answers"
 const oldScope = saved.top !== undefined ? (saved.top === "play" ? (saved.sub ? saved.sub + (saved.opt ? "." + saved.opt : "") : "play") : saved.top) : OLD_CARD[saved.a] || "";
 const A = Object.assign(FROM === "change" ? splitScope(oldScope) : {top: "", sub: "", opt: ""},   // the saved path comes back only for "Change my answers"; sport, place, day and distance always do
-  {n: !!saved.n, s: Array.isArray(saved.s) ? saved.s : [], loc: false, q: saved.q || "", mi: [5, 10, 25].includes(saved.mi) ? saved.mi : 0, d: savedDay(saved.d),
+  {s: Array.isArray(saved.s) ? saved.s : [], loc: false, q: saved.q || "", mi: [5, 10, 25].includes(saved.mi) ? saved.mi : 0, d: savedDay(saved.d),
    kd: new Set(Array.isArray(saved.kd) ? saved.kd.filter(k => k in Scope.OPT_OFFERS) : []), st: ["indoor", "outdoor"].includes(saved.st) ? saved.st : "", sf: ["hard", "clay", "grass", "sand"].includes(saved.sf) ? saved.sf : "", lit: !!saved.lit, fr: !!saved.fr});
-const save = () => store.set({top: A.top, sub: A.sub, opt: A.opt, n: A.n, s: A.s, q: A.q, mi: A.mi, d: A.d, kd: [...A.kd], st: A.st, sf: A.sf, lit: A.lit, fr: A.fr, bl: [...closed]});
+const save = () => store.set({top: A.top, sub: A.sub, opt: A.opt, s: A.s, q: A.q, mi: A.mi, d: A.d, kd: [...A.kd], st: A.st, sf: A.sf, lit: A.lit, fr: A.fr, bl: [...closed]});
 const STEPS = ["Welcome", "What kind of play", "Narrow it down"];
 let view = null;   // null | {k:"near"} | {k:"sports"} | {k:"closest", sport}: the page-1 side-note buttons (ADR 0051)
 let step = FROM === "change" && A.top ? (A.top === "play" && !A.sub ? 2 : 3) : 1;
@@ -335,7 +330,7 @@ function trackEnd(how, intent) {   // how: "show-on-map", "closest-venue", "lear
 // ---------- the map link: Scope.params(last choice) + the filters that fit it, same hash keys as writeHash/readHash in index.html ----------
 function link() {
   const sc = scopeNow(), p = new URLSearchParams(Scope.params(sc) || {}), on = [];
-  if (has("sport") && !wall()) { if (A.s.length) p.set("sport", A.s.join("|")); else if (A.n) p.set("tier", "2,3"); }
+  if (has("sport") && !wall()) { if (A.s.length) p.set("sport", A.s.join("|")); }   // no tier filter: the wizard never narrows by the inferred tier (ADR 0051, 2026-12-12)
   if (has("kind") && A.kd.size) p.set("offer", [...A.kd].join(""));
   if (has("date") && A.d.mode !== "any") p.set("date", DatePick.serialize(DatePick.dayOnly(A.d)));   // days only
   if (has("where")) {
@@ -359,9 +354,9 @@ const distKm = (p, c) => Math.hypot((p.x - c.lng) * Math.cos(c.lat * Math.PI / 1
 function count() {
   if (!D) return null;
   const f = filters(), solo = wall(), m = mode(), prm = mp();
-  const names = f.includes("sport") && A.s.length && !solo ? new Set(A.s) : null, tier = f.includes("sport") && !names && A.n && !solo ? new Set([2, 3]) : null;
+  const names = f.includes("sport") && A.s.length && !solo ? new Set(A.s) : null;
   const c = f.includes("where") && A.mi ? radius() : null, near = p => !c || distKm(p, c) <= A.mi * 1.609344;   // as inRadius on the map
-  const sOk = n => { if (names) return names.has(n); if (!tier) return true; const s = sports.find(x => x.n === n); return !!s && tier.has(s.t); };
+  const sOk = n => !names || names.has(n);
   if (m === "trips") return (D.vacations || []).filter(t => (!names || t.sp.some(x => names.has(x))) && near(t)).length;
   if (m === "watch") {
     const t = today();
@@ -374,7 +369,6 @@ function count() {
   for (const v of venues) {
     if (solo && !soloWallCount(v)) continue;
     if (idx && !v.p.some(p => idx.has(p[0]))) continue;
-    if (tier && !v.p.some(p => tier.has(sports[p[0]].t) && !(sports[p[0]].b || []).length)) continue;
     if (of.size && ![...of].some(k => (v.o || "").includes(k))) continue;
     if (lit && !(v.f & 1)) continue;
     if (fee && !(v.f & 4)) continue;
@@ -398,14 +392,15 @@ const where = () => A.loc ? "near you" : A.q ? (centre && centre.label) || A.q :
 
 // ---------- step 1 ----------
 const TOP = ["Tennis", "Padel"];   // always the first two chips (owner 2026-12-08)
-const TIERS = [[1, 2], [2, 3], [3, 2]];   // then 7 at random: 2 established, 3 organized, 2 casual
+const TIERS = [[1, 2], [2, 3], [3, 2]];   // then 7 at random, mixed by the inferred tier (2/3/2) so the chips show some variety; the tier is never shown or filtered on here
 let shown = [];
 function draw() {
   const pool = sports.filter(s => !(s.b || []).length && s.v > 0 && [1, 2, 3].includes(s.t) && !A.s.includes(s.n) && !TOP.includes(s.n));   // sports with venues of their own
   const take = (xs, n) => { xs = xs.slice(); for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; } return xs.slice(0, n); };
   const byName = n => sports.find(s => s.n === n);
   const kept = A.s.filter(n => !TOP.includes(n)).map(byName).filter(Boolean);   // picks stay on screen
-  shown = [...TOP.map(byName).filter(Boolean), ...kept, ...take(TIERS.flatMap(([t, n]) => take(pool.filter(s => s.t === t), n)), 7)];
+  const fam = s => s.n.split(":")[0], one = xs => xs.filter((s, i) => xs.findIndex(x => fam(x) === fam(s)) === i);   // one chip per family, e.g. a single "Basque Pelota: ..."
+  shown = [...TOP.map(byName).filter(Boolean), ...kept, ...take(TIERS.flatMap(([t, n]) => one(take(pool.filter(s => s.t === t), 99)).slice(0, n)), 7)];
   renderSports();
 }
 function renderSports() {
@@ -413,8 +408,8 @@ function renderSports() {
   box.replaceChildren(...shown.map(s => {
     const b = document.createElement("button"), on = A.s.includes(s.n);
     b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", on);
-    b.innerHTML = '<span class="td t' + s.t + '" aria-hidden="true"></span>'; b.append(s.n);
-    b.addEventListener("click", () => { A.s = on ? A.s.filter(x => x !== s.n) : [...A.s, s.n]; if (A.s.length) A.n = false; renderSports(); update(); });
+    b.textContent = s.n;
+    b.addEventListener("click", () => { A.s = on ? A.s.filter(x => x !== s.n) : [...A.s, s.n]; renderSports(); update(); });
     return b;
   }));
   const more = document.createElement("button");
@@ -433,7 +428,7 @@ function sportMatches(raw) {
 }
 function hideSportSugg() { $("sportSugg").hidden = true; $("sportSugg").replaceChildren(); }
 function pickSport(name) {
-  if (!A.s.includes(name)) A.s = [...A.s, name]; A.n = false;
+  if (!A.s.includes(name)) A.s = [...A.s, name];
   if (!shown.some(s => s.n === name)) shown.splice(TOP.length, 0, sports.find(s => s.n === name));   // its chip lands right after Tennis and Padel
   $("sq").value = ""; $("sqNote").textContent = name + " added."; hideSportSugg(); renderSports(); update(); $("sq").focus();
 }
@@ -460,7 +455,7 @@ $("sportSugg").addEventListener("keydown", e => {
   if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? bs[i - 1] : $("sq")).focus(); }
   if (e.key === "Escape") { hideSportSugg(); $("sq").focus(); }
 });
-$("newTog").addEventListener("click", () => { A.n = !A.n; if (A.n) { A.s = []; renderSports(); } update(); });
+$("browseAll").addEventListener("click", () => openView({k: "sports"}));
 
 // ---------- step 2 ----------
 $("useLoc").addEventListener("click", () => {
@@ -611,7 +606,6 @@ function update() {
   for (const b of document.querySelectorAll("[data-st]")) b.setAttribute("aria-pressed", b.dataset.st === A.st);
   for (const b of document.querySelectorAll("[data-sf]")) b.setAttribute("aria-pressed", b.dataset.sf === A.sf);
   for (const b of document.querySelectorAll("[data-tog]")) b.setAttribute("aria-checked", !!A[b.dataset.tog]);
-  $("newTog").setAttribute("aria-checked", A.n && !A.s.length);
   $("useLoc").setAttribute("aria-pressed", A.loc); $("locTxt").textContent = A.loc ? "Using your location" : "Use my location";
   $("whereQ").textContent = mode() === "watch" ? "Where are you?" : mode() === "trips" ? "Where from, or where to?" : "Where do you want to play?";
   $("distNote").hidden = !(A.mi && !radius());
@@ -648,7 +642,7 @@ const BLURBS = {
   practice: {t: "Good to know", x: "Lessons and clinics are listed only where the venue's own page says so. If your sport is missing, try the venue's page or call: we link out and take no bookings."},
   "practice.wall": {t: "Did you know?", x: "A hitting wall lets you practise alone with no partner and no court booking. Tennis, squash and pickleball all use them."},
   "set.size": {t: "Did you know?", x: "A tennis court is large enough to be lined for two pickleball courts. That is why so many pickleball players start on tennis courts."},
-  new: {t: "Not sure which sport?", x: "Switch on \"Not sure which sport?\" in the sport filter to see sports you have not tried, the organized ones and the casual ones.", acts: [["Try a new sport", () => { A.n = true; A.s = []; renderSports(); update(); $("newTog").scrollIntoView({block: "center"}); $("newTog").focus({preventScroll: true}); }]]},
+  new: {t: "Not sure which sport?", x: "Browse every sport we list: what each one is, how to learn it and the closest venue.", acts: [["Browse all sports", () => openView({k: "sports"})]]},
   spectate: {t: "Good to know", x: "We list a match or tournament only with a date we have checked on the organiser's page. If a date has nothing listed, we say so rather than show other days."},
 };
 function renderAside() {
