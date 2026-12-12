@@ -622,7 +622,7 @@ function update() {
   $("stepTxt").textContent = view ? "" : "Step " + step + " of 3 · " + STEPS[step - 1];
   $("prev").hidden = step === 1 && !view;
   $("now").href = link();
-  $("nowTxt").textContent = view && view.k === "near" ? "Show sports near here on the map" : view && view.k === "closest" ? "Open the closest " + view.sport + " venue" : sc && node ? "Show " + node.label + " on the map" : "Show everything on the map";
+  $("nowTxt").textContent = view && view.k === "near" ? "Show sports near here on the map" : view && view.k === "closest" ? "Open the closest " + view.sport + " venue" : sc && node ? "Show " + (node.short || node.label) + " on the map" : "Show everything on the map";
   renderAside(); if (sv) renderSports2();
 }
 function go(n) { view = null; step = n; trackStep(n); hideSugg(); hideSportSugg(); update(); window.scrollTo(0, 0); const h = $("s" + step).querySelector("h1"); if (h) h.focus({preventScroll: true}); }
